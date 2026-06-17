@@ -1,0 +1,1133 @@
+     1→//+------------------------------------------------------------------+
+     2→//|                                             IndicatorLibrary.mq5 |
+     3→//|                                    Copyright 2024, Dillon Grech. |
+     4→//|                   YouTube: https://www.youtube.com/c/DillonGrech |
+     5→//|                           GitHub: https://github.com/DillonGrech |
+     6→//|                           Discord: https://discord.gg/xs3KpdUjSu |
+     7→//+------------------------------------------------------------------+
+     8→//|                                                  Version Notes 1 |
+     9→//| This file contains a list of indicators which can be used for    |
+    10→//| triggers (entry or exit triggers), filters and getting indicator |
+    11→//| values.                                                          |
+    12→//|                                                                  |
+    13→//+------------------------------------------------------------------+
+    14→//|                                                    Patch Notes 3 |
+    15→//| Added further indicators to this library. See library contents.  |
+    16→//|                                                                  |
+    17→//|                                                                  |
+    18→//|                                                                  |
+    19→//+------------------------------------------------------------------+
+    20→//|                                                            NOTES |
+    21→//| STRUCTURE                                                        |
+    22→//| Indicators must be set up in the following way:                  |
+    23→//|    - 1st value specifies the indicator name. Eg Sma              |
+    24→//|    - 2nd value is a reference to the indicator conditions        |
+    25→//|    - 3rd value onwards is specific indicator parametres          |
+    26→//|    - Note. All values must be delimited by '_' charater          |
+    27→//|                                                                  |
+    28→//| LEGEND                                                           |
+    29→//| Indicator and parametres are stored in IndicatorArray[]          |
+    30→//|    - IndicatorArray[0]    = name                                 |
+    31→//|    - IndicatorArray[1]    = indicator conditions (eg. 'A')       |
+    32→//|    - IndicatorArray[2..n] = parameter for n parameters           |
+    33→//|                                                                  |
+    34→//| EXAMPLE                                                          |
+    35→//| Macd_A_12_26_9                                                   |
+    36→//|    - IndicatorArray[0] = MACD indicator                          |
+    37→//|    - IndicatorArray[1] = Conditions 'A' defined in library below |
+    38→//|    - IndicatorArray[2] = 12 - refering to fast MA on MACD        |
+    39→//|    - IndicatorArray[3] = 24 - refering to slow MA on MACD        |
+    40→//|    - IndicatorArray[4] =  9 - refering to signal line on MACD    |
+    41→//|                                                                  |
+    42→//| LIBRARY CONTENTS                                                 |
+    43→//|---TREND FOLLOWING INDICATORS                                     |
+    44→//|   Sma_A_Period - Trigger, Filter - [A,B]                         |
+    45→//|   Ema_A_Period - Trigger, Filter - [A,B]                         |
+    46→//|   Smma_A_Period - Trigger, Filter - [A,B]                        |
+    47→//|   Lwma_A_Period - Trigger, Filter - [A,B]                        |
+    48→//|   Frama_A_Period - Trigger, Filter - [A,B]                       |
+    49→//|   SmaX_A_Fast_Slow - Trigger, Filter - [A,B]                     |
+    50→//|   EmaX_A_Fast_Slow - Trigger, Filter - [A,B]                     |
+    51→//|   SmmaX_A_Fast_Slow - Trigger, Filter - [A,B]                    |
+    52→//|   LwmaX_A_Fast_Slow - Trigger, Filter - [A,B]                    |
+    53→//|---MOMENTUM INDICATORS                                            |
+    54→//|   Rsi_A_Period_UpperThreshold_LowerThreshold - Filter - [A,B]    |
+    55→//|---VOLATILITY INDICATORS                                          |
+    56→//|   Bb_A_Period_SD_NoCloses - Trigger - [A,B]                      |
+    57→//|   Atr_A_Period - NA - [A]                                        |
+    58→//|   Adma_A_MaPeriod - Filter - [A]                                 |
+    59→//|---OSCILLATOR INDICATORS                                          |
+    60→//|   Macd_A_Fast_Slow_Signal - Trigger, Filter - [A,B]              |
+    61→//|   Ac_A - Trigger, Filter - [A,B]                                 |
+    62→//|---PRICE ACTION INDICATORS                                        |
+    63→//|   Don_A_Period - Trigger - [A]                                   |
+    64→//|---OTHER INDICATORS                                               |
+    65→//|                                                                  |
+    66→//+------------------------------------------------------------------+
+    67→#property library
+    68→#property copyright "Copyright 2024, Dillon Grech"
+    69→#property version   "1.04"
+    70→//+------------------------------------------------------------------+
+    71→//| Set up Inidcator Handle                                          |
+    72→//+------------------------------------------------------------------+
+    73→int GetIndicatorHandle(string Indicator, string CurrentSymbol, ENUM_TIMEFRAMES CurrentPeriod) export
+    74→{
+    75→//---SET UP
+    76→   //Declare variables
+    77→   int    Handle = 0;          //stores indicator handle
+    78→   string IndicatorArray[];    //stores indicator array and parameters
+    79→   int    NumberOfParameters;  //stores number of indicator parameters, including indicator name
+    80→   string IndicatorDetails = "";
+    81→   //Get indicator name and parametres
+    82→   NumberOfParameters = StringSplit(Indicator, '_', IndicatorArray); //Split indicator and parametres
+    83→   ArrayResize(IndicatorArray,NumberOfParameters);                   //Resize array to number of paramentres
+    84→   //Print result
+    85→   for(int n=0; n < NumberOfParameters; n++)
+    86→      IndicatorDetails = IndicatorDetails + IntegerToString(n) + ") " + IndicatorArray[n] + " ";
+    87→   Print("EA will process indicator: ", IndicatorDetails, " with ", NumberOfParameters, " parameters for symbol ", CurrentSymbol);
+    88→
+    89→//---CHECK FOR NA INDICATOR
+    90→   //If Na Indicator
+    91→   if(IndicatorArray[0] == "Na")
+    92→   {
+    93→      //Get indicator handle
+    94→      Print("Handle for " + Indicator + " for " + CurrentSymbol + " created. Handle ID ",Handle,".");
+    95→      //Return value
+    96→      return 0;
+    97→   }
+    98→
+    99→//---TREND FOLLOWING INDICATORS
+   100→   //Simple Moving Average Handle
+   101→   if(IndicatorArray[0] == "Sma")
+   102→   {
+   103→      //Get indicator handle
+   104→      Handle = iMA(CurrentSymbol,CurrentPeriod,StringToInteger(IndicatorArray[2]),0,MODE_SMA,PRICE_CLOSE);
+   105→      //Error handling
+   106→      if(Handle == INVALID_HANDLE)
+   107→         MessageBox("Failed to create handle for " + Indicator + " indicator for " + CurrentSymbol + ". Error Code " + IntegerToString(GetLastError()));
+   108→      else
+   109→         Print("Handle for " + Indicator + " for " + CurrentSymbol + " created. Handle ID ",Handle,".");
+   110→      //Return value
+   111→      return Handle;
+   112→   }
+   113→
+   114→   //Exponential Moving Average Handle
+   115→   if(IndicatorArray[0] == "Ema")
+   116→   {
+   117→      //Get indicator handle
+   118→      Handle = iMA(CurrentSymbol,CurrentPeriod,StringToInteger(IndicatorArray[2]),0,MODE_EMA,PRICE_CLOSE);
+   119→      //Error handling
+   120→      if(Handle == INVALID_HANDLE)
+   121→         MessageBox("Failed to create handle for " + Indicator + " indicator for " + CurrentSymbol + ". Error Code " + IntegerToString(GetLastError()));
+   122→      else
+   123→         Print("Handle for " + Indicator + " for " + CurrentSymbol + " created. Handle ID ",Handle,".");
+   124→      //Return value
+   125→      return Handle;
+   126→   }
+   127→
+   128→   //Smoothed Moving Average Handle
+   129→   if(IndicatorArray[0] == "Smma")
+   130→   {
+   131→      //Get indicator handle
+   132→      Handle = iMA(CurrentSymbol,CurrentPeriod,StringToInteger(IndicatorArray[2]),0,MODE_SMMA,PRICE_CLOSE);
+   133→      //Error handling
+   134→      if(Handle == INVALID_HANDLE)
+   135→         MessageBox("Failed to create handle for " + Indicator + " indicator for " + CurrentSymbol + ". Error Code " + IntegerToString(GetLastError()));
+   136→      else
+   137→         Print("Handle for " + Indicator + " for " + CurrentSymbol + " created. Handle ID ",Handle,".");
+   138→      //Return value
+   139→      return Handle;
+   140→   }
+   141→
+   142→   //Linear Weighting Moving Average
+   143→   if(IndicatorArray[0] == "Lwma")
+   144→   {
+   145→      //Get indicator handle
+   146→      Handle = iMA(CurrentSymbol,CurrentPeriod,StringToInteger(IndicatorArray[2]),0,MODE_LWMA,PRICE_CLOSE);
+   147→      //Error handling
+   148→      if(Handle == INVALID_HANDLE)
+   149→         MessageBox("Failed to create handle for " + Indicator + " indicator for " + CurrentSymbol + ". Error Code " + IntegerToString(GetLastError()));
+   150→      else
+   151→         Print("Handle for " + Indicator + " for " + CurrentSymbol + " created. Handle ID ",Handle,".");
+   152→      //Return value
+   153→      return Handle;
+   154→   }
+   155→
+   156→   //Fractal Adaptive Moving Average
+   157→   if(IndicatorArray[0] == "Frama")
+   158→   {
+   159→      //Get indicator handle
+   160→      Handle = iFrAMA(CurrentSymbol,CurrentPeriod,StringToInteger(IndicatorArray[2]),0,PRICE_CLOSE);
+   161→      //Error handling
+   162→      if(Handle == INVALID_HANDLE)
+   163→         MessageBox("Failed to create handle for " + Indicator + " indicator for " + CurrentSymbol + ". Error Code " + IntegerToString(GetLastError()));
+   164→      else
+   165→         Print("Handle for " + Indicator + " for " + CurrentSymbol + " created. Handle ID ",Handle,".");
+   166→      //Return value
+   167→      return Handle;
+   168→   }
+   169→   
+   170→   //Simple Moving Average Cross Handle
+   171→   if(IndicatorArray[0] == "SmaX")
+   172→   {
+   173→      //Get indicator handle
+   174→      Handle = iCustom(CurrentSymbol,CurrentPeriod,"Custom\\MovingAverageCross",MODE_SMA,StringToInteger(IndicatorArray[2]),StringToInteger(IndicatorArray[3]),PRICE_CLOSE);
+   175→      //Error handling
+   176→      if(Handle == INVALID_HANDLE)
+   177→         MessageBox("Failed to create handle for " + Indicator + " indicator for " + CurrentSymbol + ". Error Code " + IntegerToString(GetLastError()));
+   178→      else
+   179→         Print("Handle for " + Indicator + " for " + CurrentSymbol + " created. Handle ID ",Handle,".");
+   180→      //Return value
+   181→      return Handle;
+   182→   }
+   183→   
+   184→   //Exponential Moving Average Cross Handle
+   185→   if(IndicatorArray[0] == "EmaX")
+   186→   {
+   187→      //Get indicator handle
+   188→      Handle = iCustom(CurrentSymbol,CurrentPeriod,"Custom\\MovingAverageCross",MODE_EMA,StringToInteger(IndicatorArray[2]),StringToInteger(IndicatorArray[3]),PRICE_CLOSE);
+   189→      //Error handling
+   190→      if(Handle == INVALID_HANDLE)
+   191→         MessageBox("Failed to create handle for " + Indicator + " indicator for " + CurrentSymbol + ". Error Code " + IntegerToString(GetLastError()));
+   192→      else
+   193→         Print("Handle for " + Indicator + " for " + CurrentSymbol + " created. Handle ID ",Handle,".");
+   194→      //Return value
+   195→      return Handle;
+   196→   }
+   197→       
+   198→   //Smoothed Moving Average Cross Handle
+   199→   if(IndicatorArray[0] == "SmmaX")
+   200→   {
+   201→      //Get indicator handle
+   202→      Handle = iCustom(CurrentSymbol,CurrentPeriod,"Custom\\MovingAverageCross",MODE_SMMA,StringToInteger(IndicatorArray[2]),StringToInteger(IndicatorArray[3]),PRICE_CLOSE);
+   203→      //Error handling
+   204→      if(Handle == INVALID_HANDLE)
+   205→         MessageBox("Failed to create handle for " + Indicator + " indicator for " + CurrentSymbol + ". Error Code " + IntegerToString(GetLastError()));
+   206→      else
+   207→         Print("Handle for " + Indicator + " for " + CurrentSymbol + " created. Handle ID ",Handle,".");
+   208→      //Return value
+   209→      return Handle;
+   210→   }
+   211→   
+   212→   //Linear Weighting Moving Cross Handle
+   213→   if(IndicatorArray[0] == "LwmaX")
+   214→   {
+   215→      //Get indicator handle
+   216→      Handle = iCustom(CurrentSymbol,CurrentPeriod,"Custom\\MovingAverageCross",MODE_LWMA,StringToInteger(IndicatorArray[2]),StringToInteger(IndicatorArray[3]),PRICE_CLOSE);
+   217→      //Error handling
+   218→      if(Handle == INVALID_HANDLE)
+   219→         MessageBox("Failed to create handle for " + Indicator + " indicator for " + CurrentSymbol + ". Error Code " + IntegerToString(GetLastError()));
+   220→      else
+   221→         Print("Handle for " + Indicator + " for " + CurrentSymbol + " created. Handle ID ",Handle,".");
+   222→      //Return value
+   223→      return Handle;
+   224→   }
+   225→      
+   226→//---MOMENTUM INDICATORS
+   227→   //RSI Handle
+   228→   if(IndicatorArray[0] == "Rsi")
+   229→   {
+   230→      //Get indicator handle
+   231→      Handle = iRSI(CurrentSymbol,CurrentPeriod,StringToInteger(IndicatorArray[2]),PRICE_CLOSE);
+   232→      //Error handling
+   233→      if(Handle == INVALID_HANDLE)
+   234→         MessageBox("Failed to create handle for " + Indicator + " indicator for " + CurrentSymbol + ". Error Code " + IntegerToString(GetLastError()));
+   235→      else
+   236→         Print("Handle for " + Indicator + " for " + CurrentSymbol + " created. Handle ID ",Handle,".");
+   237→      //Return value
+   238→      return Handle;
+   239→   }
+   240→
+   241→//---VOLATILITY INDICATORS
+   242→   //Bollinger Bands
+   243→   if(IndicatorArray[0] == "Bb")
+   244→   {
+   245→      //Get indicator handle
+   246→      Handle = iBands(CurrentSymbol,CurrentPeriod,StringToInteger(IndicatorArray[2]),0,StringToInteger(IndicatorArray[3]),PRICE_CLOSE);
+   247→      //Error handling
+   248→      if(Handle == INVALID_HANDLE)
+   249→         MessageBox("Failed to create handle for " + Indicator + " indicator for " + CurrentSymbol + ". Error Code " + IntegerToString(GetLastError()));
+   250→      else
+   251→         Print("Handle for " + Indicator + " for " + CurrentSymbol + " created. Handle ID ",Handle,".");
+   252→      //Return value
+   253→      return Handle;
+   254→   }
+   255→
+   256→   //Average True Range Handle
+   257→   if(IndicatorArray[0] == "Atr")
+   258→   {
+   259→      //Get indicator handle
+   260→      Handle = iATR(CurrentSymbol,CurrentPeriod,StringToInteger(IndicatorArray[2]));
+   261→      //Error handling
+   262→      if(Handle == INVALID_HANDLE)
+   263→         MessageBox("Failed to create handle for " + Indicator + " indicator for " + CurrentSymbol + ". Error Code " + IntegerToString(GetLastError()));
+   264→      else
+   265→         Print("Handle for " + Indicator + " for " + CurrentSymbol + " created. Handle ID ",Handle,".");
+   266→      //Return value
+   267→      return Handle;
+   268→   }
+   269→
+   270→   //Accumulation/Distribution with Moving Average
+   271→   if(IndicatorArray[0] == "Adma")
+   272→   {
+   273→      //Get indicator handle
+   274→      Handle = iCustom(CurrentSymbol,CurrentPeriod,"Custom\\AdMa",VOLUME_TICK,StringToInteger(IndicatorArray[2]));
+   275→      //Error handling
+   276→      if(Handle == INVALID_HANDLE)
+   277→         MessageBox("Failed to create handle for " + Indicator + " indicator for " + CurrentSymbol + ". Error Code " + IntegerToString(GetLastError()));
+   278→      else
+   279→         Print("Handle for " + Indicator + " for " + CurrentSymbol + " created. Handle ID ",Handle,".");
+   280→      //Return value
+   281→      return Handle;
+   282→   }
+   283→
+   284→//---OSCILLATOR INDICATORS
+   285→   //Macd Handles
+   286→   if(IndicatorArray[0] == "Macd")
+   287→   {
+   288→      //Get indicator handle
+   289→      Handle = iMACD(CurrentSymbol,CurrentPeriod,StringToInteger(IndicatorArray[2]),StringToInteger(IndicatorArray[3]),StringToInteger(IndicatorArray[4]),PRICE_CLOSE);
+   290→      //Error handling
+   291→      if(Handle == INVALID_HANDLE)
+   292→         MessageBox("Failed to create handle for " + Indicator + " indicator for " + CurrentSymbol + ". Error Code " + IntegerToString(GetLastError()));
+   293→      else
+   294→         Print("Handle for " + Indicator + " for " + CurrentSymbol + " created. Handle ID ",Handle,".");
+   295→      //Return value
+   296→      return Handle;
+   297→   }
+   298→
+   299→   //Accelerator Oscillator
+   300→   if(IndicatorArray[0] == "Ac")
+   301→   {
+   302→      //Get indicator handle
+   303→      Handle = iAC(CurrentSymbol,CurrentPeriod);
+   304→      //Error handling
+   305→      if(Handle == INVALID_HANDLE)
+   306→         MessageBox("Failed to create handle for " + Indicator + " indicator for " + CurrentSymbol + ". Error Code " + IntegerToString(GetLastError()));
+   307→      else
+   308→         Print("Handle for " + Indicator + " for " + CurrentSymbol + " created. Handle ID ",Handle,".");
+   309→      //Return value
+   310→      return Handle;
+   311→   }
+   312→
+   313→//---PRICE ACTION INDICATORS
+   314→   //Donchian Channel
+   315→   if(IndicatorArray[0] == "Don")
+   316→   {
+   317→      //Get indicator handle
+   318→      Handle = iCustom(CurrentSymbol,CurrentPeriod,"Custom\\DonchianChannel",StringToInteger(IndicatorArray[2]));
+   319→      //Error handling
+   320→      if(Handle == INVALID_HANDLE)
+   321→         MessageBox("Failed to create handle for " + Indicator + " indicator for " + CurrentSymbol + ". Error Code " + IntegerToString(GetLastError()));
+   322→      else
+   323→         Print("Handle for " + Indicator + " for " + CurrentSymbol + " created. Handle ID ",Handle,".");
+   324→      //Return value
+   325→      return Handle;
+   326→   }
+   327→   
+   328→//---OTHER INDICATORS
+   329→//---ERROR HANDLING
+   330→   else
+   331→   {
+   332→      Print("No Handle created for " + Indicator + " for " + CurrentSymbol + ". Handle ID ",Handle,".");
+   333→      return 0;
+   334→   }
+   335→}
+   336→//+------------------------------------------------------------------+
+   337→//Set up Indicator Trigger Signals
+   338→//+------------------------------------------------------------------+
+   339→string GetIndicatorTrigger(string Indicator, int IndicatorHandle, string CurrentSymbol, ENUM_TIMEFRAMES CurrentPeriod) export
+   340→{
+   341→//---SET UP
+   342→   //Declare variables
+   343→   string IndicatorArray[];   //stores indicator array and parameters
+   344→   int    NumberOfParameters; //stores number of indicator parameters, including indicator name
+   345→   //Get indicator name and parametres
+   346→   NumberOfParameters = StringSplit(Indicator, '_', IndicatorArray); //Split indicator and parametres
+   347→   ArrayResize(IndicatorArray,NumberOfParameters);                   //Resize array to number of paramentres
+   348→
+   349→//---CHECK FOR NA INDICATOR
+   350→   if(IndicatorArray[0] == "Na")
+   351→   {
+   352→      return "NA";
+   353→   }
+   354→
+   355→//---TREND FOLLOWING INDICATORS
+   356→   //Moving average indicator triggers
+   357→   //A: Price crosses above moving average (long) or price crosses below moving average (short)
+   358→   //B: Price crossed above moving average (short) or price crosses below moving average (long)
+   359→   if(IndicatorArray[0] == "Sma" || IndicatorArray[0] == "Ema" || IndicatorArray[0] == "Smma" || IndicatorArray[0] == "Lwma" ||  IndicatorArray[0] == "Frama")
+   360→   {
+   361→      //Set symbol and indicator buffers
+   362→      double    BufferMA[];
+   363→      //Define indicator line(s), from not confirmed candle 0, for 3 candles, and store results. NOTE:[prior,current,new]
+   364→      bool      FillMA   = CopyBuffer(IndicatorHandle,0,0,3,BufferMA);
+   365→      //Error handling for copy buffer
+   366→      if(FillMA==false)
+   367→      {
+   368→         return "Fill Error";
+   369→      }
+   370→      //Find required signal lines and normalize to 10 places to prevent rounding errors in crossovers
+   371→      double    CurrentMA    = NormalizeDouble(BufferMA[1],10);
+   372→      double    CurrentPrice = NormalizeDouble(iClose(CurrentSymbol,CurrentPeriod,1), 10); //1 is current confirmed candle closed (0 is new candle)
+   373→      double    PriorMA      = NormalizeDouble(BufferMA[0],10);
+   374→      double    PriorPrice   = NormalizeDouble(iClose(CurrentSymbol,CurrentPeriod,2), 10); //2 is prior candle closed
+   375→      //A: Price crosses above moving average (long) or price crosses below moving average (short)
+   376→      if(IndicatorArray[1] == "A")
+   377→      {
+   378→         if(PriorPrice <= PriorMA && CurrentPrice > CurrentMA)
+   379→         {
+   380→            return   "Long";
+   381→         }
+   382→         else if(PriorPrice >= PriorMA && CurrentPrice < CurrentMA)
+   383→         {
+   384→            return   "Short";
+   385→         }
+   386→         else
+   387→         {
+   388→            return   "No Trade";
+   389→         }
+   390→      }
+   391→      //B: Price crossed above moving average (short) or price crosses below moving average (long)
+   392→      else if(IndicatorArray[1] == "B")
+   393→      {
+   394→         if(PriorPrice <= PriorMA && CurrentPrice > CurrentMA)
+   395→         {
+   396→            return   "Short";
+   397→         }
+   398→         else if(PriorPrice >= PriorMA && CurrentPrice < CurrentMA)
+   399→         {
+   400→            return   "Long";
+   401→         }
+   402→         else
+   403→         {
+   404→            return   "No Trade";
+   405→         }
+   406→      }
+   407→      //Error handling - if indicator array[1] indicator condition is not found
+   408→      else
+   409→      {
+   410→         return   "Error";
+   411→      }
+   412→   }
+   413→   
+   414→   //Moving average cross triggers
+   415→   //A: Fast moving average cross above slow moving average (long) or fast moving average cross below slow moving average (short)
+   416→   //B: Fast moving average cross above slow moving average (short) or fast moving average cross below slow moving average (long)
+   417→   if(IndicatorArray[0] == "SmaX" || IndicatorArray[0] == "EmaX" || IndicatorArray[0] == "SmmaX" || IndicatorArray[0] == "LwmaX" ||  IndicatorArray[0] == "FramaX")
+   418→   {
+   419→      //Set symbol and indicator buffers
+   420→      double    BufferFastMa[];
+   421→      double    BufferSlowMa[];
+   422→      //Define indicator line(s), from not confirmed candle 0, for 3 candles, and store results. NOTE:[prior,current,new]
+   423→      bool      FillFastMa = CopyBuffer(IndicatorHandle,0,0,3,BufferFastMa);
+   424→      bool      FillSlowMa = CopyBuffer(IndicatorHandle,1,0,3,BufferSlowMa);
+   425→      //Error handling for copy buffer
+   426→      if(FillFastMa==false || FillSlowMa==false)
+   427→      {
+   428→         return "Fill Error";
+   429→      }
+   430→      //Find required signal lines and normalize to 10 places to prevent rounding errors in crossovers
+   431→      double    CurrentFastMa = NormalizeDouble(BufferFastMa[1],10);
+   432→      double    CurrentSlowMa = NormalizeDouble(BufferSlowMa[1],10);
+   433→      double    PriorFastMa   = NormalizeDouble(BufferFastMa[0],10);
+   434→      double    PriorSlowMa   = NormalizeDouble(BufferSlowMa[0],10);
+   435→      //A: Fast moving average cross above slow moving average (long) or fast moving average cross below slow moving average (short)
+   436→      if(IndicatorArray[1] == "A")
+   437→      {
+   438→         if(PriorFastMa <= PriorSlowMa && CurrentFastMa > CurrentSlowMa)
+   439→         {
+   440→            return   "Long";
+   441→         }
+   442→         else if(PriorFastMa >= PriorSlowMa && CurrentFastMa < CurrentSlowMa)
+   443→         {
+   444→            return   "Short";
+   445→         }
+   446→         else
+   447→         {
+   448→            return   "No Trade";
+   449→         }
+   450→      }
+   451→      if(IndicatorArray[1] == "B")
+   452→      {
+   453→         if(PriorFastMa <= PriorSlowMa && CurrentFastMa > CurrentSlowMa)
+   454→         {
+   455→            return   "Short";
+   456→         }
+   457→         else if(PriorFastMa >= PriorSlowMa && CurrentFastMa < CurrentSlowMa)
+   458→         {
+   459→            return   "Long";
+   460→         }
+   461→         else
+   462→         {
+   463→            return   "No Trade";
+   464→         }
+   465→      }
+   466→      //Error handling - if indicator array[1] indicator condition is not found
+   467→      else
+   468→      {
+   469→         return   "Error";
+   470→      }
+   471→   }
+   472→//---MOMENTUM INDICATORS
+   473→//---VOLATILITY INDICATORS
+   474→   //Bollinger Bands with n consecutive candle close lookback
+   475→   //A: n candle closes above upper band (long) or n candle closed below lower band (short) - trend following
+   476→   //B: n candle closes above upper band (short) or n candle closed below lower band (long) - mean reversion
+   477→   if(IndicatorArray[0] == "Bb")
+   478→   {
+   479→      //Set symbol and indicator buffers
+   480→      double  BufferBbUpper[];
+   481→      double  BufferBbMid[];
+   482→      double  BufferBbLower[];
+   483→      int     BbLength    = StringToInteger(IndicatorArray[4]);
+   484→      int     ArrayLength = BbLength +2; //add 2 for array length to factor in start candle and new candle
+   485→      //Define indicator line(s), from not confirmed candle 0, for n candles, and store results. NOTE:[start n,...,prior,current,new] INDEX: [0,...,n-3,n-2,n-1]
+   486→      //Eg. For 3 candle closes, add 2 to the buffer array to factor in start candle and new candle either side - [Start0,Candle1,Candle2,Candle3,new] INDEX: [0,1,2,3,4]
+   487→      bool      FillBbUpper   = CopyBuffer(IndicatorHandle,1,0,ArrayLength,BufferBbUpper);
+   488→      bool      FillBbMid     = CopyBuffer(IndicatorHandle,0,0,ArrayLength,BufferBbMid);
+   489→      bool      FillBbLower   = CopyBuffer(IndicatorHandle,2,0,ArrayLength,BufferBbLower);
+   490→      //Error handling for copy buffer
+   491→      if(FillBbUpper==false || FillBbMid==false || FillBbLower==false)
+   492→      {
+   493→         return "Fill Error";
+   494→      }
+   495→      //Run candle closes loop for upper band signal
+   496→      //Note only need to run for BbLength number of candles, dont run for start and new candles
+   497→      bool UpperSignal = true; //store intial starting signal
+   498→      for(int n=1; n <= BbLength; n++)
+   499→      {
+   500→         //Get main variables
+   501→         double nPrice   = NormalizeDouble(iClose(CurrentSymbol,CurrentPeriod,ArrayLength-n-1), 10);
+   502→         double nBbUpper = NormalizeDouble(BufferBbUpper[n],10);
+   503→         //Run initial cross over check when n = 1
+   504→         if(n==1)
+   505→         {
+   506→            //Get initial start variables
+   507→            double  StartPrice     = NormalizeDouble(iClose(CurrentSymbol,CurrentPeriod,ArrayLength-n), 10);
+   508→            double  StartBbUpper   = NormalizeDouble(BufferBbUpper[0],10);
+   509→            //If there was no crossover, then update Long Signal from Long to NA
+   510→            if(!(StartPrice <= StartBbUpper && nPrice > nBbUpper))
+   511→            {
+   512→               UpperSignal = false;
+   513→            }
+   514→         }
+   515→         //else, run check for consecutive candle closes against BB
+   516→         else
+   517→         {
+   518→            //If price is not less than BB, then update Long Signal from Long to NA
+   519→            if(!(nPrice > nBbUpper))
+   520→            {
+   521→               UpperSignal = false;
+   522→            }
+   523→         }
+   524→         //Print conditions for testing
+   525→         //Print(n, ") nPrice " , nPrice, " nBbUpper ", nBbUpper, " UpperSignal ", UpperSignal);
+   526→      }
+   527→      //Run candle loop for lower band signal
+   528→      //Note only need to run for BbLength number of candles, dont run for start and new candles
+   529→      bool LowerSignal = true; //store starting signal
+   530→      for(int n=1; n <= BbLength; n++)
+   531→      {
+   532→         //Get main variables
+   533→         double nPrice   = NormalizeDouble(iClose(CurrentSymbol,CurrentPeriod,ArrayLength-n-1), 10);
+   534→         double nBbLower = NormalizeDouble(BufferBbLower[n],10);
+   535→         //Run initial cross over check when n = 1
+   536→         if(n==1)
+   537→         {
+   538→            //Get initial start variables
+   539→            double  StartPrice     = NormalizeDouble(iClose(CurrentSymbol,CurrentPeriod,ArrayLength-n), 10);
+   540→            double  StartBbLower   = NormalizeDouble(BufferBbLower[0],10);
+   541→            //If there was no crossover, then update Short Signal from Short to NA
+   542→            if(!(StartPrice >= StartBbLower && nPrice < nBbLower))
+   543→            { 
+   544→               LowerSignal = false;
+   545→            }
+   546→         }
+   547→         //else, run check for consecutive candle closes against BB
+   548→         else
+   549→         {
+   550→            //If price is not less than BB, then update Short Signal from Short to NA
+   551→            if(!(nPrice < nBbLower))
+   552→            {
+   553→               LowerSignal = false;
+   554→            }
+   555→         }
+   556→         //Print conditions for testing
+   557→         //Print(n, ") nPrice " , nPrice, " nBbLower ", nBbLower, " LowerBand ", LowerBand);
+   558→      }
+   559→      //A: n candle closes above upper band (long) or n candle closed below lower band (short) - trend following
+   560→      if(IndicatorArray[1] == "A")
+   561→      {
+   562→         if(UpperSignal == true)
+   563→         {
+   564→            return   "Long";
+   565→         }
+   566→         else if(LowerSignal == true)
+   567→         {
+   568→            return   "Short";
+   569→         }
+   570→         else
+   571→         {
+   572→            return  "No Trade";
+   573→         }
+   574→      }
+   575→      //B: Price crossed above moving average (short) or price crosses below moving average (long)
+   576→      else if(IndicatorArray[1] == "B")
+   577→      {
+   578→         if(UpperSignal == true)
+   579→         {
+   580→            return   "Short";
+   581→         }
+   582→         else if(LowerSignal == true)
+   583→         {
+   584→            return   "Long";
+   585→         }
+   586→         else
+   587→         {
+   588→            return  "No Trade";
+   589→         }
+   590→      }
+   591→      //Error handling - if indicator array[1] indicator condition is not found
+   592→      else
+   593→      {
+   594→         return   "Error";
+   595→      }
+   596→   }
+   597→
+   598→//---OSCILLATOR INDICATORS
+   599→   //Macd
+   600→   //A: Macd and signal line crossover and cross occurs below 0 line (long) or Macd and signal line crossunder and cross occurs above 0 line (short)
+   601→   //B: Macd and signal line crossover and cross occurs below 0 line (short) or Macd and signal line crossunder and cross occurs above 0 line (long)
+   602→   if(IndicatorArray[0] == "Macd")
+   603→   {
+   604→      //Set symbol and indicator buffers
+   605→      double    BufferMacd[];
+   606→      double    BufferSignal[];
+   607→      //Define indicator line(s), from not confirmed candle 0, for 3 candles, and store results. NOTE:[prior,current,new]
+   608→      bool      FillMacd   = CopyBuffer(IndicatorHandle,0,0,3,BufferMacd);
+   609→      bool      FillSignal = CopyBuffer(IndicatorHandle,1,0,3,BufferSignal);
+   610→      //Error handling for copy buffer
+   611→      if(FillMacd==false || FillSignal==false)
+   612→      {
+   613→         return "Fill Error";
+   614→      }
+   615→      //Find required signal lines and normalize to 10 places to prevent rounding errors in crossovers
+   616→      double    CurrentMacd   = NormalizeDouble(BufferMacd[1],10);
+   617→      double    CurrentSignal = NormalizeDouble(BufferSignal[1],10);
+   618→      double    PriorMacd     = NormalizeDouble(BufferMacd[0],10);
+   619→      double    PriorSignal   = NormalizeDouble(BufferSignal[0],10);
+   620→
+   621→      //A: Macd and signal line crossover and cross occurs below 0 line (long) or Macd and signal line crossunder and cross occurs above 0 line (short)
+   622→      if(IndicatorArray[1] == "A")
+   623→      {
+   624→         if((PriorMacd <= PriorSignal && CurrentMacd > CurrentSignal) && (CurrentMacd < 0 && CurrentSignal < 0))
+   625→         {
+   626→            return   "Long";
+   627→         }
+   628→         else if((PriorMacd >= PriorSignal && CurrentMacd < CurrentSignal) && (CurrentMacd > 0 && CurrentSignal > 0))
+   629→         {
+   630→            return   "Short";
+   631→         }
+   632→         else
+   633→         {
+   634→            return   "No Trade";
+   635→         }
+   636→      }
+   637→      //B: Macd and signal line crossover and cross occurs below 0 line (short) or Macd and signal line crossunder and cross occurs above 0 line (long)
+   638→      else if(IndicatorArray[1] == "B")
+   639→      {
+   640→         if((PriorMacd <= PriorSignal && CurrentMacd > CurrentSignal) && (CurrentMacd < 0 && CurrentSignal < 0))
+   641→         {
+   642→            return   "Short";
+   643→         }
+   644→         else if((PriorMacd >= PriorSignal && CurrentMacd < CurrentSignal) && (CurrentMacd > 0 && CurrentSignal > 0))
+   645→         {
+   646→            return   "Long";
+   647→         }
+   648→         else
+   649→         {
+   650→            return   "No Trade";
+   651→         }
+   652→      }
+   653→      //Error handling - if indicator array[1] indicator condition is not found
+   654→      else
+   655→      {
+   656→         return   "Error";
+   657→      }
+   658→   }
+   659→
+   660→   //Accelerator Oscillator
+   661→   //A: AC line crosses over with 0 line (long) or AC line crosses under 0 line (short)
+   662→   //B: AC line crosses over with 0 line (short) or AC line crosses under 0 line (long)
+   663→   if(IndicatorArray[0] == "Ac")
+   664→   {
+   665→      //Set symbol and indicator buffers
+   666→      double    BufferAc[];
+   667→      //Define indicator line(s), from not confirmed candle 0, for 3 candles, and store results. NOTE:[prior,current,new]
+   668→      bool      FillAc   = CopyBuffer(IndicatorHandle,0,0,3,BufferAc);
+   669→      //Error handling for copy buffer
+   670→      if(FillAc==false)
+   671→      {
+   672→         return "Fill Error";
+   673→      }
+   674→      //Find required signal lines and normalize to 10 places to prevent rounding errors in crossovers
+   675→      double    CurrentAc   = NormalizeDouble(BufferAc[1],10);
+   676→      double    PriorAc     = NormalizeDouble(BufferAc[0],10);
+   677→      //A: AC line crosses over with 0 line (long) or AC line crosses under 0 line (short)
+   678→      if(IndicatorArray[1] == "A")
+   679→      {
+   680→         if(PriorAc <= 0 && CurrentAc > 0)
+   681→         {
+   682→            return   "Long";
+   683→         }
+   684→         else if(PriorAc >= 0 && CurrentAc < 0)
+   685→         {
+   686→            return   "Short";
+   687→         }
+   688→         else
+   689→         {
+   690→            return   "No Trade";
+   691→         }
+   692→      }
+   693→      //B: AC line crosses over with 0 line (short) or AC line crosses under 0 line (long)
+   694→      else if(IndicatorArray[1] == "B")
+   695→      {
+   696→         if(PriorAc <= 0 && CurrentAc > 0)
+   697→         {
+   698→            return   "Short";
+   699→         }
+   700→         else if(PriorAc >= 0 && CurrentAc < 0)
+   701→         {
+   702→            return   "Long";
+   703→         }
+   704→         else
+   705→         {
+   706→            return   "No Trade";
+   707→         }
+   708→      }
+   709→      //Error handling - if indicator array[1] indicator condition is not found
+   710→      else
+   711→      {
+   712→         return   "Error";
+   713→      }
+   714→   }
+   715→
+   716→//---PRICE ACTION INDICATORS
+   717→   //Doncian trigger signal cross with price and no new high or low
+   718→   //A: Price crosses above upper channel and price has not made a recent high (long) or Price crosses under lower channel and price has not made a recent low (short) - trend
+   719→   //B: Price crosses above upper channel and price has not made a recent high (short) or Price crosses under lower channel and price has not made a recent low (long) - mean reversion
+   720→   if(IndicatorArray[0] == "Don")
+   721→   {
+   722→      //Set symbol and indicator buffers
+   723→      double  BufferDonUpper[];
+   724→      double  BufferDonLower[];
+   725→      int     DonLength = StringToInteger(IndicatorArray[1]);
+   726→      //Define indicator line(s), from not confirmed candle 0, for n candles, and store results. NOTE:[start n,...,prior,current,new] INDEX: [0,...,n-3,n-2,n-1]
+   727→      bool    FillDonUpper   = CopyBuffer(IndicatorHandle,0,0,DonLength,BufferDonUpper);
+   728→      bool    FillDonLower   = CopyBuffer(IndicatorHandle,2,0,DonLength,BufferDonLower);
+   729→      //Error handling for copy buffer
+   730→      if(FillDonUpper==false || FillDonLower==false)
+   731→      {
+   732→         return "Fill Error";
+   733→      }
+   734→      //Find required signal lines and normalize to 10 places to prevent rounding errors in crossovers
+   735→      double    CurrentDonUpper = NormalizeDouble(BufferDonUpper[DonLength-2],10);
+   736→      int       IndexMin        = ArrayMinimum(BufferDonUpper); // get minimum donchain value over don length n days (-1 removing new candle) for upper band
+   737→      double    MinDonUpper     = NormalizeDouble(BufferDonUpper[IndexMin],10);
+   738→      double    CurrentDonLower = NormalizeDouble(BufferDonLower[DonLength-2],10);
+   739→      int       IndexMax        = ArrayMaximum(BufferDonLower); // get maximum donchain value over don length n days (-1 removing new candle) for upper band
+   740→      double    MaxDonLower     = NormalizeDouble(BufferDonLower[IndexMax],10);
+   741→      double    CurrentPrice    = NormalizeDouble(iClose(CurrentSymbol,CurrentPeriod,1), 10); //1 is current confirmed candle closed (0 is new candle)
+   742→      //Print conditions for testing
+   743→      //Print("past" , NormalizeDouble(BufferDonUpper[0],10), " CurrentDonUpper ", CurrentDonUpper,". MinDonUpper ", MinDonUpper, ". IndexMin ", IndexMin);
+   744→      //Print("past" , NormalizeDouble(BufferDonLower[0],10), " CurrentDonLower ", CurrentDonLower,". MaxDonLower ", MaxDonLower, ". IndexMax ", IndexMax);
+   745→      //A: Price crosses above upper channel and price has not made a recent high (long) or Price crosses under lower channel and price has not made a recent low (short) - trend
+   746→      if(IndicatorArray[1] == "A")
+   747→      {
+   748→         //check for trend following
+   749→         if(CurrentPrice > CurrentDonUpper && CurrentDonUpper == MinDonUpper)
+   750→         {
+   751→            return   "Long";
+   752→         }
+   753→         else if(CurrentPrice < CurrentDonLower && CurrentDonLower == MaxDonLower) 
+   754→         {
+   755→            return   "Short";
+   756→         }
+   757→         else
+   758→         {
+   759→            return  "No Trade";
+   760→         }
+   761→      }
+   762→      //B: Price crosses above upper channel and price has not made a recent high (short) or Price crosses under lower channel and price has not made a recent low (long) - mean reversion
+   763→      else if(IndicatorArray[1] == "B")
+   764→      {
+   765→         if(CurrentPrice > CurrentDonUpper && CurrentDonUpper == MinDonUpper)
+   766→         {   
+   767→            return   "Short";
+   768→         }
+   769→         else if(CurrentPrice < CurrentDonLower && CurrentDonLower == MaxDonLower)
+   770→         {
+   771→            return   "Long";
+   772→         }
+   773→         else
+   774→         {
+   775→            return  "No Trade";
+   776→         }
+   777→      }
+   778→      //Error handling - if indicator array[1] indicator condition is not found
+   779→      else
+   780→      {
+   781→         return   "Error";
+   782→      }
+   783→   }
+   784→
+   785→
+   786→//---OTHER INDICATORS
+   787→//---ERROR HANDLING
+   788→   //if indicator array[0] indicator is not found
+   789→   else
+   790→   {
+   791→      return   "Error";
+   792→   }
+   793→}
+   794→//+------------------------------------------------------------------+
+   795→//| Set up Indicator Filter Signals                                  |
+   796→//+------------------------------------------------------------------+
+   797→string GetIndicatorFilter(string Indicator, int IndicatorHandle, string CurrentSymbol, ENUM_TIMEFRAMES CurrentPeriod) export
+   798→{
+   799→//---SET UP
+   800→   // Declare variables
+   801→   string IndicatorArray[];   //stores indicator array and parameters
+   802→   int    NumberOfParameters; //stores number of indicator parameters, including indicator name
+   803→   //Get indicator name and parametres
+   804→   NumberOfParameters = StringSplit(Indicator, '_', IndicatorArray); //Split indicator and parametres
+   805→   ArrayResize(IndicatorArray,NumberOfParameters);                   //Resize array to number of paramentres
+   806→
+   807→//---CHECK FOR NA INDICATOR
+   808→   //If Na Indicator
+   809→   if(IndicatorArray[0] == "Na")
+   810→   {
+   811→      return "NA";
+   812→   }
+   813→
+   814→//---TREND FOLLOWING INDICATORS
+   815→   //Moving average indicator triggers
+   816→   //A: Price is above moving average (long) or price is below moving average (short)
+   817→   //B: Price is above moving average (short) or price is below moving average (long)
+   818→   if(IndicatorArray[0] == "Sma" || IndicatorArray[0] == "Ema" || IndicatorArray[0] == "Smma" || IndicatorArray[0] == "Lwma" ||  IndicatorArray[0] == "Frama")
+   819→   {
+   820→      //Set symbol and indicator buffers
+   821→      double    BufferMA[];
+   822→      //Define indicator line(s), from not confirmed candle 0, for 2 candles, and store results. NOTE:[current,new]
+   823→      bool      FillMA   = CopyBuffer(IndicatorHandle,0,0,2,BufferMA);
+   824→      //Error handling for copy buffer
+   825→      if(FillMA==false)
+   826→      {
+   827→         return "Fill Error";
+   828→      }
+   829→      //Find required signal lines and normalize to 10 places to prevent rounding errors in crossovers
+   830→      double    CurrentMA   = NormalizeDouble(BufferMA[0],10);
+   831→      double    CurrentPrice = NormalizeDouble(iClose(CurrentSymbol,CurrentPeriod,1), 10); //1 is current confirmed candle closed (0 is new candle)
+   832→      //A: Price is above moving average (long) or price is below moving average (short)
+   833→      if(IndicatorArray[1] == "A")
+   834→      {
+   835→         if(CurrentPrice > CurrentMA)
+   836→         {
+   837→            return   "Long";
+   838→         }
+   839→         else if(CurrentPrice < CurrentMA)
+   840→         {
+   841→            return   "Short";
+   842→         }
+   843→         else
+   844→         { 
+   845→            return   "No Trade";
+   846→         }
+   847→      }
+   848→      //B: Price is above moving average (short) or price is below moving average (long)
+   849→      else if(IndicatorArray[1] == "B")
+   850→      {
+   851→         if(CurrentPrice > CurrentMA)
+   852→         {
+   853→            return   "Short";
+   854→         }
+   855→         else if(CurrentPrice < CurrentMA)
+   856→         {
+   857→            return   "Long";
+   858→         }
+   859→         else
+   860→         {
+   861→            return   "No Trade";
+   862→         }
+   863→      }
+   864→      //Error handling - if indicator array[1] indicator condition is not found
+   865→      else
+   866→      {
+   867→         return   "Error";
+   868→      }
+   869→   }
+   870→
+   871→//---MOMENTUM INDICATORS
+   872→   //Rsi
+   873→   //A: Rsi is above upper band threshold (long) or Rsi is below upper band threshold (short) - Trend
+   874→   //B: Rsi is above upper band threshold (short) or Rsi is below upper band threshold (long) - Mean reversion
+   875→   if(IndicatorArray[0] == "Rsi")
+   876→   {
+   877→      //Set symbol and indicator buffers
+   878→      double    BufferRsi[];
+   879→      //Define indicator line(s), from not confirmed candle 0, for 2 candles, and store results. NOTE:[current,new]
+   880→      bool      FillRsi   = CopyBuffer(IndicatorHandle,0,0,2,BufferRsi);
+   881→      //Error handling for copy buffer
+   882→      if(FillRsi==false)
+   883→      {
+   884→         return "Fill Error";
+   885→      }
+   886→      //Find required signal lines and normalize to 10 places to prevent rounding errors in crossovers
+   887→      double CurrentRsi  = NormalizeDouble(BufferRsi[0],10);
+   888→      int    UpperBand   = StringToInteger(IndicatorArray[3]);
+   889→      int    LowerBand   = StringToInteger(IndicatorArray[4]);
+   890→      //A: Rsi is above upper band threshold (long) or Rsi is below upper band threshold (short) - Trend
+   891→      if(IndicatorArray[1] == "A")
+   892→      {
+   893→         if(CurrentRsi > UpperBand)
+   894→         {
+   895→            return   "Long";
+   896→         }
+   897→         else if(CurrentRsi < LowerBand)
+   898→         {
+   899→            return   "Short";
+   900→         }
+   901→         else
+   902→         {
+   903→            return   "No Trade";
+   904→         }
+   905→      }
+   906→      //B: Rsi is above upper band threshold (short) or Rsi is below upper band threshold (long) - Mean reversion
+   907→      else if(IndicatorArray[1] == "B")
+   908→      {
+   909→         if(CurrentRsi > UpperBand)
+   910→         {
+   911→            return   "Short";
+   912→         }
+   913→         else if(CurrentRsi < LowerBand)
+   914→         {
+   915→            return   "Long";
+   916→         }
+   917→         else
+   918→         {
+   919→            return   "No Trade";
+   920→         }
+   921→      }
+   922→      //Error handling - if indicator array[1] indicator condition is not found
+   923→      else
+   924→      {
+   925→         return   "Error";
+   926→      }    
+   927→   }
+   928→
+   929→//---VOLATILITY INDICATORS
+   930→   //Accumulation/Distribution with Moving Average
+   931→   //A: Ac line is above moving average (long) or Ac line is below moving average (short)
+   932→   //B: Ac line is above moving average (short) or Ac line is below moving average (long)  
+   933→   if(IndicatorArray[0] == "Adma")
+   934→   {
+   935→      //Set symbol and indicator buffers
+   936→      double    BufferAd[];
+   937→      double    BufferMa[];
+   938→      //Define indicator line(s), from not confirmed candle 0, for 2 candles, and store results. NOTE:[current,new]
+   939→      bool      FillAd   = CopyBuffer(IndicatorHandle,0,0,2,BufferAd);
+   940→      bool      FillMa   = CopyBuffer(IndicatorHandle,1,0,2,BufferMa);
+   941→      //Error handling for copy buffer
+   942→      if(FillAd==false || FillMa==false)
+   943→      {
+   944→         return "Fill Error";
+   945→      }
+   946→      //Find required signal lines and normalize to 10 places to prevent rounding errors in crossovers
+   947→      double    CurrentAd = NormalizeDouble(BufferAd[0],10);
+   948→      double    CurrentMa = NormalizeDouble(BufferMa[0],10);
+   949→      //A: Ac line is above moving average (long) or Ac line is below moving average (short)
+   950→      if(IndicatorArray[1] == "A")
+   951→      {
+   952→         if(CurrentAd > CurrentMa)
+   953→         {
+   954→            return   "Long";
+   955→         }
+   956→         else if(CurrentAd < CurrentMa)
+   957→         {
+   958→            return   "Short";
+   959→         }
+   960→         else
+   961→         {
+   962→            return   "No Trade";
+   963→         }
+   964→      }
+   965→      //B: Ac line is above moving average (short) or Ac line is below moving average (long) 
+   966→      else if(IndicatorArray[1] == "B")
+   967→      {
+   968→         if(CurrentAd > CurrentMa)
+   969→         {
+   970→            return   "Short";
+   971→         }
+   972→         else if(CurrentAd < CurrentMa)
+   973→         {
+   974→            return   "Long";
+   975→         }
+   976→         else
+   977→         {
+   978→            return   "No Trade";
+   979→         }
+   980→      }
+   981→      //Error handling - if indicator array[1] indicator condition is not found
+   982→      else
+   983→      {
+   984→         return   "Error";
+   985→      }
+   986→   }
+   987→
+   988→//---OSCILLATOR INDICATORS
+   989→   //Macd
+   990→   //A: Macd is above signal line crossover (long) or Macd is below signal line (short)
+   991→   //B: Macd is above signal line crossover (short) or Macd is below signal line (long)
+   992→   if(IndicatorArray[0] == "Macd")
+   993→   {
+   994→      //Set symbol and indicator buffers
+   995→      double    BufferMacd[];
+   996→      double    BufferSignal[];
+   997→      //Define indicator line(s), from not confirmed candle 0, for 2 candles, and store results. NOTE:[current,new]
+   998→      bool      FillMacd   = CopyBuffer(IndicatorHandle,0,0,2,BufferMacd);
+   999→      bool      FillSignal = CopyBuffer(IndicatorHandle,1,0,2,BufferSignal);
+  1000→      //Error handling for copy buffer
+  1001→      if(FillMacd==false || FillSignal==false)
+  1002→      {
+  1003→         return "Fill Error";
+  1004→      }
+  1005→      //Find required signal lines and normalize to 10 places to prevent rounding errors in crossovers
+  1006→      double    CurrentMacd   = NormalizeDouble(BufferMacd[0],10);
+  1007→      double    CurrentSignal = NormalizeDouble(BufferSignal[0],10);
+  1008→      //A: Macd is above signal line crossover (long) or Macd is below signal line (short)
+  1009→      if(IndicatorArray[1] == "A")
+  1010→      {
+  1011→         if(CurrentMacd > CurrentSignal)
+  1012→         {
+  1013→            return   "Long";
+  1014→         }
+  1015→         else if(CurrentMacd < CurrentSignal)
+  1016→         {    
+  1017→            return   "Short";
+  1018→         }
+  1019→         else
+  1020→         {
+  1021→            return   "No Trade";
+  1022→         }
+  1023→      }
+  1024→      //B: Macd is above signal line crossover (short) or Macd is below signal line (long)
+  1025→      else if(IndicatorArray[1] == "B")
+  1026→      {
+  1027→         if(CurrentMacd > CurrentSignal)
+  1028→         {
+  1029→            return   "Short";
+  1030→         }
+  1031→         else if(CurrentMacd < CurrentSignal)
+  1032→         {       
+  1033→            return   "Long";
+  1034→         }
+  1035→         else
+  1036→         {
+  1037→            return   "No Trade";
+  1038→         }
+  1039→      }
+  1040→      //Error handling - if indicator array[1] indicator condition is not found
+  1041→      else
+  1042→      {
+  1043→         return   "Error";
+  1044→      }
+  1045→   }
+  1046→
+  1047→   //Accelerator Oscillator
+  1048→   //A: AC line moves over with 0 line (long) or AC line moves under 0 line (short)
+  1049→   //B: AC line moves over with 0 line (short) or AC line moves under 0 line (long)
+  1050→   if(IndicatorArray[0] == "Ac")
+  1051→   {
+  1052→      //Set symbol and indicator buffers
+  1053→      double    BufferAc[];
+  1054→      //Define indicator line(s), from not confirmed candle 0, for 2 candles, and store results. NOTE:[current,new]
+  1055→      bool      FillAc   = CopyBuffer(IndicatorHandle,0,0,2,BufferAc);
+  1056→      //Error handling for copy buffer
+  1057→      if(FillAc==false)
+  1058→      {
+  1059→         return "Fill Error";
+  1060→      }
+  1061→      //Find required signal lines and normalize to 10 places to prevent rounding errors in crossovers
+  1062→      double    CurrentAc   = NormalizeDouble(BufferAc[1],10);
+  1063→      //A: AC line crosses over with 0 line (long) or AC line crosses under 0 line (short)
+  1064→      if(IndicatorArray[1] == "A")
+  1065→      {
+  1066→         if(CurrentAc > 0)
+  1067→         {
+  1068→            return   "Long";
+  1069→         }
+  1070→         else if(CurrentAc < 0)
+  1071→         {
+  1072→            return   "Short";
+  1073→         }
+  1074→         else
+  1075→         {
+  1076→            return   "No Trade";
+  1077→         }
+  1078→      }
+  1079→      //B: AC line crosses over with 0 line (short) or AC line crosses under 0 line (long)
+  1080→      else if(IndicatorArray[1] == "B")
+  1081→      {
+  1082→         if(CurrentAc > 0)
+  1083→         {
+  1084→            return   "Short";
+  1085→         }
+  1086→         else if(CurrentAc < 0)
+  1087→         {
+  1088→            return   "Long";
+  1089→         }
+  1090→         else
+  1091→         {
+  1092→            return   "No Trade";
+  1093→         }
+  1094→      }
+  1095→      //Error handling - if indicator array[1] indicator condition is not found
+  1096→      else
+  1097→      {
+  1098→         return   "Error";
+  1099→      }
+  1100→   }
+  1101→
+  1102→//---PRICE ACTION INDICATORS
+  1103→//---OTHER INDICATORS
+  1104→//---ERROR HANDLING
+  1105→   //if indicator array[0] indicator is not found
+  1106→   else
+  1107→   {
+  1108→      return   "Error";
+  1109→   }
+  1110→
+  1111→}
+  1112→
+  1113→//+------------------------------------------------------------------+
+  1114→//| Get Indicator Value                                              |
+  1115→//+------------------------------------------------------------------+
+  1116→//Get indicator value from handle and indicator buffer value to be returned
+  1117→double GetIndicatorValue(int IndicatorHandle, int BufferValue) export
+  1118→{
+  1119→   //Set symbol and indicator buffers
+  1120→   double Buffer[];
+  1121→   //Define indicator line(s), from not confirmed candle 0, for 2 candles, and store results. NOTE:[current,new]
+  1122→   bool Fill   = CopyBuffer(IndicatorHandle,BufferValue,0,2,Buffer);
+  1123→   if(Fill==false)
+  1124→   {
+  1125→      return(0);
+  1126→   }
+  1127→   //Find value
+  1128→   double Value = NormalizeDouble(Buffer[0],10);
+  1129→   //Return value
+  1130→   return(Value);
+  1131→}
+  1132→//+------------------------------------------------------------------+
+  1133→
