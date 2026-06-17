@@ -108,12 +108,17 @@ export function runBacktest(cfg: BacktestConfig): BacktestResult {
   // Generate signals (using full candle history)
   const ctx = { symbol: cfg.symbol, candles: cfg.candles, params: cfg.params }
   let signals: Signal[]
-  // SMC strategy needs the SMC analysis passed in via extra arg
-  // For backtest, we generate a minimal SMC analysis inline using findSwings
-  // (real SMC analysis comes from the sidecar in live mode)
+  // SMC strategy requires real SMC analysis from the sidecar (smartmoneyconcepts library).
+  // The caller MUST pass the SMC analysis in cfg.params.__smcData — otherwise the
+  // SMC strategy returns no signals (we never fabricate SMC data).
   if (cfg.strategyId === 'smc_ob_retest') {
-    // Use candle-based swing detection + simple OB construction for backtest
-    signals = gen(ctx, buildSimpleSMCForBacktest(cfg.candles, cfg.params))
+    const smcData = (cfg.params as any).__smcData
+    if (!smcData) {
+      // No SMC data provided — skip
+      signals = []
+    } else {
+      signals = gen(ctx, smcData)
+    }
   } else {
     signals = gen(ctx)
   }

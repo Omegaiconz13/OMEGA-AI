@@ -5,11 +5,9 @@ MT5 Sidecar — Python FastAPI server that wraps the MetaTrader5 SDK
 Runs on the user's Windows PC alongside MT5 Terminal.
 The Next.js app talks to this over HTTP (localhost:8001).
 
-Phase 2 additions:
-- /mt5/symbol_info  → tick_value, tick_size, volume min/max/step, digits
-- /mt5/news         → high-impact economic calendar events
-- /mt5/closes       → historical close prices (for correlation)
-- /smc/analyze      → full SMC analysis (FVG, OB, BOS/CHoCH, liquidity, sessions, swings, retracements)
+NO MOCK DATA. If MT5 is not connected, endpoints return proper errors.
+Follows the metatrader-mcp-server return envelope pattern:
+  {"error": bool, "message": str, "data": Any}
 """
 import asyncio
 import logging
@@ -24,23 +22,23 @@ from fastapi import FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 
-# Try to import MetaTrader5 — if it fails, we run in MOCK mode
+# Try to import MetaTrader5 — required, no fallback
 try:
     import MetaTrader5 as mt5
     MT5_AVAILABLE = True
 except ImportError:
     MT5_AVAILABLE = False
-    print("⚠ MetaTrader5 package not available — running in MOCK mode", file=sys.stderr)
+    print("FATAL: MetaTrader5 package not installed. Install with: pip install MetaTrader5", file=sys.stderr)
+    sys.exit(1)
 
-# Try to import smartmoneyconcepts — falls back to None
+# Try to import smartmoneyconcepts — required for /smc/* endpoints
 try:
-    # Add the vendored smart-money-concepts package to path
     sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "smart-money-concepts"))
     from smartmoneyconcepts import smc as smc_lib
     SMC_AVAILABLE = True
 except ImportError:
     SMC_AVAILABLE = False
-    print("⚠ smartmoneyconcepts not available — SMC analysis will return mock data", file=sys.stderr)
+    print("WARNING: smartmoneyconcepts not available. /smc/* endpoints will return errors.", file=sys.stderr)
 
 # ────────────────────────────────────────────────────────────────────────────
 # Config
@@ -52,57 +50,87 @@ TERMINAL_PATH = os.environ.get("MT5_PATH", "")
 HOST = os.environ.get("SIDECAR_HOST", "0.0.0.0")
 PORT = int(os.environ.get("SIDECAR_PORT", "8001"))
 
-VERSION = "0.2.0"
+VERSION = "0.5.0"  # No-mock version
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(message)s")
 log = logging.getLogger("mt5-sidecar")
 
 
 # ────────────────────────────────────────────────────────────────────────────
-# Connection management
+# Connection management — following metatrader-mcp-server pattern
 # ────────────────────────────────────────────────────────────────────────────
 class MT5Connection:
     def __init__(self):
         self.connected = False
         self.last_error: Optional[str] = None
+        self.login = LOGIN
+        self.password = PASSWORD
+        self.server = SERVER
+        self.path = TERMINAL_PATH or None
+        self.max_retries = 3
+        self.backoff_factor = 2.0
+        self.cooldown_time = 5.0
 
-    def connect(self):
-        if not MT5_AVAILABLE:
-            self.connected = False
-            self.last_error = "MetaTrader5 package not installed"
-            return False
+    def connect(self) -> dict:
+        """Initialize MT5 terminal + login. Returns success/error envelope."""
         try:
             kwargs = {}
-            if TERMINAL_PATH:
-                kwargs["path"] = TERMINAL_PATH
-            if LOGIN and PASSWORD and SERVER:
-                kwargs["login"] = LOGIN
-                kwargs["password"] = PASSWORD
-                kwargs["server"] = SERVER
+            if self.path:
+                kwargs["path"] = self.path
+            if self.login and self.password and self.server:
+                kwargs["login"] = self.login
+                kwargs["password"] = self.password
+                kwargs["server"] = self.server
             if not mt5.initialize(**kwargs):
                 err = mt5.last_error()
                 self.last_error = f"initialize() failed: {err}"
                 log.error(self.last_error)
                 self.connected = False
-                return False
+                return {"error": True, "message": self.last_error, "data": None}
             self.connected = True
             self.last_error = None
-            log.info(f"✓ Connected to MT5 — login={LOGIN}, server={SERVER}")
-            return True
+            log.info(f"Connected to MT5 — login={self.login}, server={self.server}")
+            return {"error": False, "message": "Connected", "data": {"login": self.login, "server": self.server}}
         except Exception as e:
             self.last_error = str(e)
             log.exception("MT5 connect error")
             self.connected = False
+            return {"error": True, "message": str(e), "data": None}
+
+    def ensure(self) -> bool:
+        """Returns True if connected, False otherwise. Does NOT auto-reconnect silently."""
+        if not self.connected:
+            return False
+        # Verify connection is still alive
+        try:
+            info = mt5.account_info()
+            if info is None:
+                self.connected = False
+                return False
+            return True
+        except Exception:
+            self.connected = False
             return False
 
-    def ensure(self):
-        if not self.connected:
-            return self.connect()
-        return True
+    def require(self):
+        """Raise HTTPException if not connected. Use at the start of every data endpoint."""
+        if not MT5_AVAILABLE:
+            raise HTTPException(status_code=503, detail="MetaTrader5 package not available on sidecar host")
+        if not self.ensure():
+            # Try one reconnect
+            r = self.connect()
+            if r["error"]:
+                raise HTTPException(
+                    status_code=503,
+                    detail=f"MT5 not connected: {self.last_error or 'unknown error'}. Configure credentials in mt5-sidecar/.env"
+                )
 
     def disconnect(self):
-        if MT5_AVAILABLE and self.connected:
-            mt5.shutdown()
+        if self.connected:
+            try:
+                mt5.shutdown()
+            except Exception:
+                pass
         self.connected = False
 
 
@@ -115,7 +143,10 @@ conn = MT5Connection()
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     log.info(f"MT5 sidecar v{VERSION} starting on {HOST}:{PORT} (SMC: {SMC_AVAILABLE})")
-    conn.connect()
+    # Try initial connection
+    r = conn.connect()
+    if r["error"]:
+        log.warning(f"Initial MT5 connection failed: {r['message']}. Endpoints will return 503 until connected.")
     yield
     conn.disconnect()
 
@@ -137,12 +168,30 @@ async def health():
         "mt5_available": MT5_AVAILABLE,
         "mt5_connected": conn.connected,
         "smc_available": SMC_AVAILABLE,
+        "login": conn.login if conn.login else None,
+        "server": conn.server if conn.server else None,
+        "last_error": conn.last_error,
         "message": (
             "MT5 connected"
             if conn.connected
-            else ("MT5 package missing — mock mode" if not MT5_AVAILABLE else "MT5 not connected")
+            else "MT5 not connected — configure credentials and ensure terminal is running"
         ),
     }
+
+
+@app.post("/mt5/connect")
+async def connect_mt5(payload: dict = None):
+    """Manually trigger a (re)connect. Body: {login, password, server, path?}"""
+    if payload:
+        if "login" in payload:
+            conn.login = int(payload["login"])
+        if "password" in payload:
+            conn.password = payload["password"]
+        if "server" in payload:
+            conn.server = payload["server"]
+        if "path" in payload and payload["path"]:
+            conn.path = payload["path"]
+    return conn.connect()
 
 
 # ────────────────────────────────────────────────────────────────────────────
@@ -150,138 +199,91 @@ async def health():
 # ────────────────────────────────────────────────────────────────────────────
 @app.get("/mt5/account")
 async def get_account():
-    if not conn.ensure():
-        return _mock_account()
+    conn.require()
     info = mt5.account_info()
     if info is None:
-        return _mock_account()
+        return {"error": True, "message": "account_info() returned None", "data": None}
     return {
-        "login": info.login,
-        "server": info.server,
-        "currency": info.currency,
-        "balance": info.balance,
-        "equity": info.equity,
-        "margin": info.margin,
-        "marginFree": info.margin_free,
-        "marginLevel": info.margin_level,
-        "leverage": info.leverage,
-        "name": info.name,
-        "company": info.company,
-        "profit": info.profit,
-        "isDemo": "demo" in info.server.lower() or "practice" in info.server.lower(),
-        "connected": True,
-    }
-
-
-def _mock_account():
-    return {
-        "login": LOGIN or 0,
-        "server": SERVER or "(not configured)",
-        "currency": "USD",
-        "balance": 0.0,
-        "equity": 0.0,
-        "margin": 0.0,
-        "marginFree": 0.0,
-        "marginLevel": None,
-        "leverage": 100,
-        "name": "",
-        "company": "",
-        "profit": 0.0,
-        "isDemo": True,
-        "connected": False,
+        "error": False,
+        "message": "OK",
+        "data": {
+            "login": info.login,
+            "server": info.server,
+            "currency": info.currency,
+            "balance": info.balance,
+            "equity": info.equity,
+            "margin": info.margin,
+            "marginFree": info.margin_free,
+            "marginLevel": info.margin_level,
+            "leverage": info.leverage,
+            "name": info.name,
+            "company": info.company,
+            "profit": info.profit,
+            "isDemo": "demo" in info.server.lower() or "practice" in info.server.lower() or "metaquotes-demo" in info.server.lower(),
+            "connected": True,
+        },
     }
 
 
 # ────────────────────────────────────────────────────────────────────────────
-# Symbol info (Phase 2)
+# Symbol info
 # ────────────────────────────────────────────────────────────────────────────
 @app.get("/mt5/symbol_info")
 async def get_symbol_info(symbol: str = Query(...)):
-    """Return tick_value, tick_size, volume min/max/step, digits — for lot sizing."""
-    if not conn.ensure():
-        return _mock_symbol_info(symbol)
+    conn.require()
     info = mt5.symbol_info(symbol)
     if info is None:
-        return _mock_symbol_info(symbol)
+        return {"error": True, "message": f"Symbol {symbol} not found", "data": None}
     return {
-        "symbol": symbol,
-        "digits": info.digits,
-        "point": info.point,
-        "tickSize": info.trade_tick_size,
-        "tickValue": info.trade_tick_value,
-        "volumeMin": info.volume_min,
-        "volumeMax": info.volume_max,
-        "volumeStep": info.volume_step,
-        "spread": info.spread,
-        "stopsLevel": info.trade_stops_level,
-        "bid": info.bid,
-        "ask": info.ask,
-        "visible": info.visible,
-        "connected": True,
-    }
-
-
-def _mock_symbol_info(symbol: str):
-    # Reasonable defaults for the 6 default symbols
-    defaults = {
-        "EURUSD": dict(digits=5, point=0.00001, tickSize=0.00001, tickValue=1.0, volumeMin=0.01, volumeMax=100.0, volumeStep=0.01, spread=12, stopsLevel=0),
-        "GBPUSD": dict(digits=5, point=0.00001, tickSize=0.00001, tickValue=1.0, volumeMin=0.01, volumeMax=100.0, volumeStep=0.01, spread=15, stopsLevel=0),
-        "USDJPY": dict(digits=3, point=0.001, tickSize=0.001, tickValue=0.65, volumeMin=0.01, volumeMax=100.0, volumeStep=0.01, spread=12, stopsLevel=0),
-        "XAUUSD": dict(digits=2, point=0.01, tickSize=0.01, tickValue=1.0, volumeMin=0.01, volumeMax=100.0, volumeStep=0.01, spread=20, stopsLevel=0),
-        "BTCUSD": dict(digits=2, point=0.01, tickSize=0.01, tickValue=1.0, volumeMin=0.01, volumeMax=100.0, volumeStep=0.01, spread=50, stopsLevel=0),
-        "ETHUSD": dict(digits=2, point=0.01, tickSize=0.01, tickValue=1.0, volumeMin=0.01, volumeMax=100.0, volumeStep=0.01, spread=50, stopsLevel=0),
-    }
-    d = defaults.get(symbol.upper(), dict(digits=5, point=0.00001, tickSize=0.00001, tickValue=1.0, volumeMin=0.01, volumeMax=100.0, volumeStep=0.01, spread=20, stopsLevel=0))
-    return {
-        "symbol": symbol,
-        "connected": False,
-        **d,
-        "bid": 0.0,
-        "ask": 0.0,
-        "visible": True,
+        "error": False,
+        "message": "OK",
+        "data": {
+            "symbol": symbol,
+            "digits": info.digits,
+            "point": info.point,
+            "tickSize": info.trade_tick_size,
+            "tickValue": info.trade_tick_value,
+            "volumeMin": info.volume_min,
+            "volumeMax": info.volume_max,
+            "volumeStep": info.volume_step,
+            "spread": info.spread,
+            "stopsLevel": info.trade_stops_level,
+            "bid": info.bid,
+            "ask": info.ask,
+            "visible": info.visible,
+            "connected": True,
+        },
     }
 
 
 # ────────────────────────────────────────────────────────────────────────────
-# News calendar (Phase 2)
+# News calendar
 # ────────────────────────────────────────────────────────────────────────────
 @app.get("/mt5/news")
 async def get_news(
     symbol: str = Query(...),
     minutes: int = Query(30, ge=1, le=1440),
 ):
-    """
-    Check for high-impact economic news within ±minutes around now
-    for the currencies in the symbol (e.g. EURUSD → EUR, USD).
-    Returns events found in the window.
-    """
-    if not conn.ensure():
-        return {"symbol": symbol, "events": [], "blocked": False, "mock": True}
-    # Extract currencies from symbol (3-letter ISO)
-    # EURUSD → [EUR, USD]; XAUUSD → [USD]; BTCUSD → [USD]
+    conn.require()
     base = symbol[:3].upper() if len(symbol) >= 3 else ""
     quote = symbol[3:6].upper() if len(symbol) >= 6 else ""
     currencies = list({c for c in [base, quote] if c and c in {
         "USD","EUR","GBP","JPY","AUD","NZD","CAD","CHF","CNY","CZK","DKK","HKD","HUF","INR","KRW","MXN","NOK","PLN","RUB","SEK","SGD","TRY","ZAR"
     }})
     if not currencies:
-        return {"symbol": symbol, "events": [], "blocked": False, "currencies": []}
+        return {"error": False, "message": "No recognized currencies", "data": {"symbol": symbol, "events": [], "blocked": False}}
 
     now = datetime.now(timezone.utc)
     start = now - timedelta(minutes=minutes)
     end = now + timedelta(minutes=minutes)
-    # MT5 calendar uses server time, no tz — convert
     try:
         events = mt5.calendar_value_history(start, end)
     except Exception as e:
-        log.warning(f"calendar fetch failed: {e}")
-        events = None
+        return {"error": True, "message": f"calendar_value_history failed: {e}", "data": None}
     if events is None:
         events = []
-    # Filter by currency + importance
     out = []
     for ev in events:
-        # Need to fetch the country code via calendar_event_by_id
         try:
             ev_meta = mt5.calendar_event_by_id(ev.event_id)
             country = ev_meta.country_code if ev_meta else ""
@@ -291,7 +293,7 @@ async def get_news(
             importance = 0
         if country not in currencies:
             continue
-        if importance < 2:  # 0=None, 1=Low, 2=Medium, 3=High
+        if importance < 2:
             continue
         out.append({
             "event_id": ev.event_id,
@@ -301,17 +303,20 @@ async def get_news(
             "impact": {0: "none", 1: "low", 2: "medium", 3: "high"}.get(importance, "unknown"),
         })
     return {
-        "symbol": symbol,
-        "currencies": currencies,
-        "window_minutes": minutes,
-        "events": out,
-        "blocked": len(out) > 0,
-        "mock": False,
+        "error": False,
+        "message": "OK",
+        "data": {
+            "symbol": symbol,
+            "currencies": currencies,
+            "window_minutes": minutes,
+            "events": out,
+            "blocked": len(out) > 0,
+        },
     }
 
 
 # ────────────────────────────────────────────────────────────────────────────
-# Historical closes (Phase 2 — for correlation)
+# Historical closes (for correlation)
 # ────────────────────────────────────────────────────────────────────────────
 @app.get("/mt5/closes")
 async def get_closes(
@@ -319,17 +324,19 @@ async def get_closes(
     timeframe: str = Query("D1"),
     count: int = Query(30, ge=5, le=500),
 ):
-    """Return list of {time, close} for the last N candles — used for correlation."""
-    if not conn.ensure():
-        return []
+    conn.require()
     tf = TF_MAP.get(timeframe.upper(), mt5.TIMEFRAME_D1)
     rates = mt5.copy_rates_from_pos(symbol, tf, 0, min(max(count, 5), 500))
     if rates is None:
-        return []
-    return [
-        {"time": int(r["time"]), "close": float(r["close"])}
-        for r in rates
-    ]
+        return {"error": True, "message": f"copy_rates_from_pos returned None for {symbol}", "data": None}
+    return {
+        "error": False,
+        "message": "OK",
+        "data": [
+            {"time": int(r["time"]), "close": float(r["close"])}
+            for r in rates
+        ],
+    }
 
 
 # ────────────────────────────────────────────────────────────────────────────
@@ -337,13 +344,15 @@ async def get_closes(
 # ────────────────────────────────────────────────────────────────────────────
 @app.get("/mt5/ticks")
 async def get_ticks(symbols: str = Query("")):
+    conn.require()
     sym_list = [s.strip() for s in symbols.split(",") if s.strip()] if symbols else []
-    if not conn.ensure():
-        return []
+    if not sym_list:
+        return {"error": True, "message": "No symbols provided", "data": None}
     out = []
     for sym in sym_list:
         tick = mt5.symbol_info_tick(sym)
         if tick is None:
+            log.warning(f"No tick for {sym}")
             continue
         spread = (tick.ask - tick.bid)
         out.append({
@@ -356,7 +365,7 @@ async def get_ticks(symbols: str = Query("")):
             "changePct": 0.0,
             "last": tick.last if tick.last else tick.bid,
         })
-    return out
+    return {"error": False, "message": "OK", "data": out}
 
 
 # ────────────────────────────────────────────────────────────────────────────
@@ -371,31 +380,31 @@ TF_MAP = {
     "H4": mt5.TIMEFRAME_H4,
     "D1": mt5.TIMEFRAME_D1,
     "W1": mt5.TIMEFRAME_W1,
-} if MT5_AVAILABLE else {
-    "M1": 1, "M5": 5, "M15": 15, "M30": 30,
-    "H1": 60, "H4": 240, "D1": 1440, "W1": 10080,
 }
 
 
 @app.get("/mt5/candles")
 async def get_candles(symbol: str, timeframe: str = "H1", count: int = 100):
-    if not conn.ensure():
-        return []
+    conn.require()
     tf = TF_MAP.get(timeframe.upper(), mt5.TIMEFRAME_H1)
     rates = mt5.copy_rates_from_pos(symbol, tf, 0, min(max(count, 10), 1000))
     if rates is None:
-        return []
-    return [
-        {
-            "time": int(r["time"]),
-            "open": float(r["open"]),
-            "high": float(r["high"]),
-            "low": float(r["low"]),
-            "close": float(r["close"]),
-            "volume": int(r["tick_volume"]),
-        }
-        for r in rates
-    ]
+        return {"error": True, "message": f"copy_rates_from_pos returned None for {symbol} {timeframe}", "data": None}
+    return {
+        "error": False,
+        "message": "OK",
+        "data": [
+            {
+                "time": int(r["time"]),
+                "open": float(r["open"]),
+                "high": float(r["high"]),
+                "low": float(r["low"]),
+                "close": float(r["close"]),
+                "volume": int(r["tick_volume"]),
+            }
+            for r in rates
+        ],
+    }
 
 
 # ────────────────────────────────────────────────────────────────────────────
@@ -403,11 +412,10 @@ async def get_candles(symbol: str, timeframe: str = "H1", count: int = 100):
 # ────────────────────────────────────────────────────────────────────────────
 @app.get("/mt5/positions")
 async def get_positions():
-    if not conn.ensure():
-        return []
+    conn.require()
     positions = mt5.positions_get()
     if positions is None:
-        return []
+        return {"error": False, "message": "OK", "data": []}
     out = []
     for p in positions:
         tick = mt5.symbol_info_tick(p.symbol)
@@ -427,7 +435,7 @@ async def get_positions():
             "comment": p.comment,
             "magic": p.magic,
         })
-    return out
+    return {"error": False, "message": "OK", "data": out}
 
 
 # ────────────────────────────────────────────────────────────────────────────
@@ -446,17 +454,16 @@ class TradeRequest(BaseModel):
 
 @app.post("/mt5/place_trade")
 async def place_trade(req: TradeRequest):
-    if not conn.ensure():
-        return {"ok": False, "error": "MT5 not connected"}
+    conn.require()
     info = mt5.symbol_info(req.symbol)
     if info is None:
-        return {"ok": False, "error": f"Symbol {req.symbol} not found"}
+        return {"error": True, "message": f"Symbol {req.symbol} not found", "data": None}
     if not info.visible:
         if not mt5.symbol_select(req.symbol, True):
-            return {"ok": False, "error": f"Cannot select {req.symbol}"}
+            return {"error": True, "message": f"Cannot select {req.symbol}", "data": None}
     tick = mt5.symbol_info_tick(req.symbol)
     if tick is None:
-        return {"ok": False, "error": "No tick"}
+        return {"error": True, "message": "No tick", "data": None}
     price = tick.ask if req.direction == "buy" else tick.bid
     order_type = mt5.ORDER_TYPE_BUY if req.direction == "buy" else mt5.ORDER_TYPE_SELL
     request = {
@@ -477,23 +484,22 @@ async def place_trade(req: TradeRequest):
         request["tp"] = float(req.tp)
     result = mt5.order_send(request)
     if result is None:
-        return {"ok": False, "error": "order_send returned None"}
+        return {"error": True, "message": "order_send returned None", "data": None}
     if result.retcode != mt5.TRADE_RETCODE_DONE:
-        return {"ok": False, "error": result.comment, "retcode": result.retcode}
-    return {"ok": True, "ticket": result.order}
+        return {"error": True, "message": result.comment, "data": {"retcode": result.retcode}}
+    return {"error": False, "message": "OK", "data": {"ok": True, "ticket": result.order, "price": price}}
 
 
 @app.post("/mt5/close_position")
 async def close_position(ticket: int = Query(...)):
-    if not conn.ensure():
-        return {"ok": False, "error": "MT5 not connected"}
+    conn.require()
     positions = mt5.positions_get(ticket=ticket)
     if not positions:
-        return {"ok": False, "error": f"Position {ticket} not found"}
+        return {"error": True, "message": f"Position {ticket} not found", "data": None}
     p = positions[0]
     tick = mt5.symbol_info_tick(p.symbol)
     if tick is None:
-        return {"ok": False, "error": "No tick"}
+        return {"error": True, "message": "No tick", "data": None}
     if p.type == mt5.POSITION_TYPE_BUY:
         order_type = mt5.ORDER_TYPE_SELL
         price = tick.bid
@@ -515,12 +521,14 @@ async def close_position(ticket: int = Query(...)):
     }
     result = mt5.order_send(request)
     if result is None:
-        return {"ok": False, "error": "order_send returned None"}
+        return {"error": True, "message": "order_send returned None", "data": None}
     if result.retcode != mt5.TRADE_RETCODE_DONE:
-        return {"ok": False, "error": result.comment, "retcode": result.retcode}
-    return {"ok": True, "ticket": p.ticket, "profit": p.profit, "symbol": p.symbol,
-            "volume": p.volume, "openPrice": p.price_open, "closePrice": price,
-            "direction": "buy" if p.type == mt5.POSITION_TYPE_BUY else "sell"}
+        return {"error": True, "message": result.comment, "data": {"retcode": result.retcode}}
+    return {"error": False, "message": "OK", "data": {
+        "ok": True, "ticket": p.ticket, "profit": p.profit, "symbol": p.symbol,
+        "volume": p.volume, "openPrice": p.price_open, "closePrice": price,
+        "direction": "buy" if p.type == mt5.POSITION_TYPE_BUY else "sell",
+    }}
 
 
 class ModifyRequest(BaseModel):
@@ -531,11 +539,10 @@ class ModifyRequest(BaseModel):
 
 @app.post("/mt5/modify_position")
 async def modify_position(req: ModifyRequest):
-    if not conn.ensure():
-        return {"ok": False, "error": "MT5 not connected"}
+    conn.require()
     positions = mt5.positions_get(ticket=req.ticket)
     if not positions:
-        return {"ok": False, "error": f"Position {req.ticket} not found"}
+        return {"error": True, "message": f"Position {req.ticket} not found", "data": None}
     p = positions[0]
     sl = req.sl if req.sl is not None else p.sl
     tp = req.tp if req.tp is not None else p.tp
@@ -548,16 +555,15 @@ async def modify_position(req: ModifyRequest):
     }
     result = mt5.order_send(request)
     if result is None:
-        return {"ok": False, "error": "order_send returned None"}
+        return {"error": True, "message": "order_send returned None", "data": None}
     if result.retcode != mt5.TRADE_RETCODE_DONE:
-        return {"ok": False, "error": result.comment, "retcode": result.retcode}
-    return {"ok": True, "ticket": p.ticket}
+        return {"error": True, "message": result.comment, "data": {"retcode": result.retcode}}
+    return {"error": False, "message": "OK", "data": {"ok": True, "ticket": p.ticket}}
 
 
 @app.post("/mt5/close_all")
 async def close_all():
-    if not conn.ensure():
-        return {"ok": False, "closed": 0}
+    conn.require()
     positions = mt5.positions_get() or []
     closed = 0
     for p in positions:
@@ -582,11 +588,11 @@ async def close_all():
         result = mt5.order_send(request)
         if result and result.retcode == mt5.TRADE_RETCODE_DONE:
             closed += 1
-    return {"ok": True, "closed": closed}
+    return {"error": False, "message": "OK", "data": {"ok": True, "closed": closed}}
 
 
 # ────────────────────────────────────────────────────────────────────────────
-# Smart Money Concepts analysis (Phase 2)
+# Smart Money Concepts analysis — uses real smartmoneyconcepts library
 # ────────────────────────────────────────────────────────────────────────────
 @app.get("/smc/analyze")
 async def smc_analyze(
@@ -595,21 +601,14 @@ async def smc_analyze(
     count: int = Query(200, ge=50, le=1000),
     swing_length: int = Query(10, ge=2, le=100),
 ):
-    """
-    Full SMC analysis for a symbol/timeframe.
-    Returns: swings, BOS/CHoCH, FVGs, Order Blocks, Liquidity, Retracements.
-    Each is a list of dicts with time + level + direction.
-    """
-    # Fetch candles
-    if not conn.ensure():
-        return _mock_smc(symbol, timeframe, count)
+    conn.require()
+    if not SMC_AVAILABLE:
+        return {"error": True, "message": "smartmoneyconcepts library not available on sidecar host", "data": None}
+
     tf = TF_MAP.get(timeframe.upper(), mt5.TIMEFRAME_H4)
     rates = mt5.copy_rates_from_pos(symbol, tf, 0, min(max(count, 50), 1000))
     if rates is None or len(rates) < 30:
-        return _mock_smc(symbol, timeframe, count)
-
-    if not SMC_AVAILABLE:
-        return _mock_smc(symbol, timeframe, count)
+        return {"error": True, "message": f"Insufficient data for {symbol} {timeframe}: got {len(rates) if rates else 0} bars", "data": None}
 
     # Build OHLCV DataFrame
     df = pd.DataFrame(rates)
@@ -634,7 +633,6 @@ async def smc_analyze(
         # 6. Retracements
         retr = smc_lib.retracements(df, swings)
 
-        # Format results — return only the non-NaN rows, with timestamps
         recent_swings = _format_swings(swings, df)
         recent_bos = _format_bos_choch(bos_choch, df)
         recent_fvg = _format_fvg(fvg, df)
@@ -642,48 +640,49 @@ async def smc_analyze(
         recent_liq = _format_liq(liq, df)
         latest_retr = _format_retracement(retr, df)
 
-        # Get last close + current bias
         last_close = float(df["Close"].iloc[-1])
         last_time = df.index[-1].isoformat()
 
         return {
-            "symbol": symbol,
-            "timeframe": timeframe,
-            "count": len(df),
-            "lastTime": last_time,
-            "lastClose": last_close,
-            "swings": recent_swings,
-            "bos_choch": recent_bos,
-            "fvg": recent_fvg,
-            "order_blocks": recent_ob,
-            "liquidity": recent_liq,
-            "retracement": latest_retr,
-            "mock": False,
+            "error": False,
+            "message": "OK",
+            "data": {
+                "symbol": symbol,
+                "timeframe": timeframe,
+                "count": len(df),
+                "lastTime": last_time,
+                "lastClose": last_close,
+                "swings": recent_swings,
+                "bos_choch": recent_bos,
+                "fvg": recent_fvg,
+                "order_blocks": recent_ob,
+                "liquidity": recent_liq,
+                "retracement": latest_retr,
+                "mock": False,
+            },
         }
     except Exception as e:
         log.exception(f"SMC analysis error: {e}")
-        return {"error": str(e), "mock": False, "symbol": symbol, "timeframe": timeframe}
+        return {"error": True, "message": f"SMC analysis failed: {e}", "data": None}
 
 
 def _format_swings(swings_df, ohlc_df):
-    """Return last 10 swings as list of dicts."""
     out = []
     df = swings_df.dropna(subset=["HighLow"])
     if len(df) == 0:
         return out
-    # Take last 10
     df = df.tail(10)
     for idx, row in df.iterrows():
         out.append({
             "time": idx.isoformat() if hasattr(idx, 'isoformat') else str(idx),
             "type": "high" if row["HighLow"] == 1 else "low",
+            "direction": "bullish" if row["HighLow"] == 1 else "bearish",
             "level": float(row["Level"]),
         })
     return out
 
 
 def _format_bos_choch(bc_df, ohlc_df):
-    """Return last 5 BOS/CHoCH events."""
     out = []
     df = bc_df.dropna(subset=["BOS", "CHOCH"], how="all")
     if len(df) == 0:
@@ -706,12 +705,10 @@ def _format_bos_choch(bc_df, ohlc_df):
 
 
 def _format_fvg(fvg_df, ohlc_df):
-    """Return active (unmitigated) FVGs."""
     out = []
     df = fvg_df.dropna(subset=["FVG"])
     if len(df) == 0:
         return out
-    # Last 10 FVGs
     df = df.tail(10)
     for idx, row in df.iterrows():
         mitigated = not pd.isna(row.get("MitigatedIndex"))
@@ -726,7 +723,6 @@ def _format_fvg(fvg_df, ohlc_df):
 
 
 def _format_ob(ob_df, ohlc_df):
-    """Return last 10 order blocks."""
     out = []
     df = ob_df.dropna(subset=["OB"])
     if len(df) == 0:
@@ -764,7 +760,6 @@ def _format_liq(liq_df, ohlc_df):
 
 
 def _format_retracement(retr_df, ohlc_df):
-    """Return latest retracement state."""
     if len(retr_df) == 0:
         return None
     last = retr_df.iloc[-1]
@@ -772,107 +767,6 @@ def _format_retracement(retr_df, ohlc_df):
         "direction": "bullish" if last.get("Direction", 0) == 1 else "bearish" if last.get("Direction", 0) == -1 else "none",
         "current_pct": float(last.get("CurrentRetracement%", 0)) if not pd.isna(last.get("CurrentRetracement%")) else 0,
         "deepest_pct": float(last.get("DeepestRetracement%", 0)) if not pd.isna(last.get("DeepestRetracement%")) else 0,
-    }
-
-
-def _mock_smc(symbol: str, timeframe: str, count: int):
-    """Generate realistic mock SMC data for sandbox/preview."""
-    import random
-    random.seed(symbol + timeframe)
-    # Generate a fake price for the symbol
-    base_prices = {
-        "EURUSD": 1.085, "GBPUSD": 1.268, "USDJPY": 156.4,
-        "XAUUSD": 2348.5, "BTCUSD": 67250, "ETHUSD": 3520,
-    }
-    base = base_prices.get(symbol.upper(), 1.0)
-    digits = 5 if symbol.upper() not in ("USDJPY", "XAUUSD", "BTCUSD", "ETHUSD") else 2
-
-    # Generate swings
-    swings = []
-    now = datetime.now(timezone.utc)
-    for i in range(8):
-        t = now - timedelta(hours=8 * (8 - i))
-        swings.append({
-            "time": t.isoformat(),
-            "type": "high" if i % 2 == 0 else "low",
-            "level": round(base * (1 + (random.random() - 0.5) * 0.01), digits),
-        })
-
-    # Generate BOS/CHoCH
-    bos_choch = [
-        {
-            "time": (now - timedelta(hours=2)).isoformat(),
-            "kind": "BOS",
-            "direction": "bullish" if random.random() > 0.5 else "bearish",
-            "level": round(base, digits),
-        }
-    ]
-
-    # Generate FVGs
-    fvg = []
-    for i in range(3):
-        t = now - timedelta(hours=12 * (3 - i))
-        top = round(base * (1 + (random.random() - 0.3) * 0.005), digits)
-        bottom = round(top - base * 0.002, digits)
-        fvg.append({
-            "time": t.isoformat(),
-            "direction": "bullish" if random.random() > 0.5 else "bearish",
-            "top": top,
-            "bottom": bottom,
-            "mitigated": random.random() > 0.5,
-        })
-
-    # Generate Order Blocks
-    order_blocks = []
-    for i in range(3):
-        t = now - timedelta(hours=8 * (3 - i))
-        top = round(base * (1 + (random.random() - 0.5) * 0.005), digits)
-        bottom = round(top - base * 0.003, digits)
-        order_blocks.append({
-            "time": t.isoformat(),
-            "direction": "bullish" if random.random() > 0.5 else "bearish",
-            "top": top,
-            "bottom": bottom,
-            "volume": random.randint(100, 5000),
-            "percentage": round(random.uniform(50, 95), 1),
-            "mitigated": random.random() > 0.6,
-        })
-
-    # Generate liquidity
-    liquidity = [
-        {
-            "time": (now - timedelta(hours=4)).isoformat(),
-            "direction": "bullish",
-            "level": round(base * 1.005, digits),
-            "swept": False,
-        },
-        {
-            "time": (now - timedelta(hours=8)).isoformat(),
-            "direction": "bearish",
-            "level": round(base * 0.995, digits),
-            "swept": True,
-        },
-    ]
-
-    retracement = {
-        "direction": "bullish" if random.random() > 0.5 else "bearish",
-        "current_pct": round(random.uniform(20, 70), 1),
-        "deepest_pct": round(random.uniform(40, 80), 1),
-    }
-
-    return {
-        "symbol": symbol,
-        "timeframe": timeframe,
-        "count": count,
-        "lastTime": now.isoformat(),
-        "lastClose": round(base, digits),
-        "swings": swings,
-        "bos_choch": bos_choch,
-        "fvg": fvg,
-        "order_blocks": order_blocks,
-        "liquidity": liquidity,
-        "retracement": retracement,
-        "mock": True,
     }
 
 
