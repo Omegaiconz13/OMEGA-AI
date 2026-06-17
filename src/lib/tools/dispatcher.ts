@@ -333,6 +333,44 @@ export const TOOL_SPECS: LLMTool[] = [
       },
     },
   },
+  // ─── Phase 4: Morning brief + performance ───
+  {
+    type: 'function',
+    function: {
+      name: 'generate_morning_brief',
+      description:
+        'Generate (or fetch today\'s) morning brief — a structured AI-written market briefing covering all watchlist symbols: regime, bias, confluence score, key levels, open positions review, top setups, risks, and a plan for the day. Returns markdown content + structured summary. Auto-sent to Telegram if configured.',
+      parameters: {
+        type: 'object',
+        properties: {
+          force: {
+            type: 'boolean',
+            description: 'If true, regenerate even if today\'s brief already exists (default false)',
+          },
+        },
+        required: [],
+      },
+    },
+  },
+  {
+    type: 'function',
+    function: {
+      name: 'get_performance_metrics',
+      description:
+        'Compute performance metrics from actual trade history. Returns total trades, win rate, net profit, profit factor, expectancy, max drawdown, Sharpe ratio, Calmar ratio, avg R-multiple, equity curve, and trade distribution by symbol/strategy/direction. Use period: daily (last 24h), weekly (7d), monthly (30d), or all (default).',
+      parameters: {
+        type: 'object',
+        properties: {
+          period: {
+            type: 'string',
+            enum: ['daily', 'weekly', 'monthly', 'all'],
+            description: 'Time window for metrics (default all)',
+          },
+        },
+        required: [],
+      },
+    },
+  },
 ]
 
 // ────────────────────────────────────────────────────────────────────────────
@@ -753,6 +791,69 @@ export async function dispatchTool(
         )
         const regime = await regRes.json()
         data = regime
+        break
+      }
+      // ─── Phase 4 tools ───
+      case 'generate_morning_brief': {
+        const force = args.force === true
+        const { generateMorningBrief } = await import('@/lib/brief/engine')
+        const result = await generateMorningBrief(force)
+        if (!result.ok || !result.brief) {
+          return { ok: false, error: result.error || 'Failed to generate brief' }
+        }
+        data = {
+          briefDate: result.brief.briefDate,
+          generatedAt: result.brief.generatedAt,
+          content: result.brief.content,
+          summary: {
+            overallBias: result.brief.summary.overallBias,
+            topSetups: result.brief.summary.topSetups,
+            risks: result.brief.summary.risks,
+            perSymbol: result.brief.summary.perSymbol.map((s) => ({
+              symbol: s.symbol,
+              regime: s.regime,
+              bias: s.bias,
+              confluence: s.confluence,
+              price: s.price,
+              changePct: Math.round(s.changePct * 100) / 100,
+            })),
+            openPositions: result.brief.summary.openPositionsSummary,
+          },
+        }
+        break
+      }
+      case 'get_performance_metrics': {
+        const period = (args.period as 'daily' | 'weekly' | 'monthly' | 'all') || 'all'
+        const perfRes = await fetch(
+          `${process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000'}/api/performance?period=${period}`
+        )
+        const perf = await perfRes.json()
+        if (perf.error) {
+          return { ok: false, error: perf.error }
+        }
+        // Trim equity curve for LLM consumption
+        data = {
+          period: perf.period,
+          snapshotDate: perf.snapshotDate,
+          totalTrades: perf.totalTrades,
+          winRate: Math.round(perf.winRate * 10) / 10,
+          netProfit: Math.round(perf.netProfit * 100) / 100,
+          netProfitPct: Math.round(perf.netProfitPct * 100) / 100,
+          profitFactor: isFinite(perf.profitFactor) ? Math.round(perf.profitFactor * 100) / 100 : '∞',
+          expectancy: Math.round(perf.expectancy * 100) / 100,
+          maxDrawdownPct: Math.round(perf.maxDrawdownPct * 100) / 100,
+          sharpeRatio: Math.round(perf.sharpeRatio * 100) / 100,
+          calmarRatio: Math.round(perf.calmarRatio * 100) / 100,
+          avgRMultiple: Math.round(perf.avgRMultiple * 100) / 100,
+          avgHoldHours: Math.round(perf.avgHoldHours * 10) / 10,
+          bySymbol: perf.tradeDistribution.bySymbol.slice(0, 10),
+          byStrategy: perf.tradeDistribution.byStrategy,
+          byDirection: perf.tradeDistribution.byDirection,
+          bestTrade: perf.bestTrade,
+          worstTrade: perf.worstTrade,
+          longestStreak: perf.longestStreak,
+          equityCurvePointCount: perf.equityCurve.length,
+        }
         break
       }
       default:

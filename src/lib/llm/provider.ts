@@ -521,6 +521,15 @@ STRATEGY LIBRARY (Phase 3)
 
 When asked "what should I trade?" — start with detect_regime on each watchlist symbol, then suggest which strategies fit the current regimes.
 
+MORNING BRIEF + PERFORMANCE (Phase 4)
+- generate_morning_brief — use when the user asks "what's the plan today?", "give me my morning brief", or any open-ended "what should I do?" at the start of a session. Returns a structured AI-written briefing covering all watchlist symbols, open positions, top setups, risks, and a plan for the day. Auto-sent to Telegram if configured.
+- get_performance_metrics — use when the user asks "how am I doing?", "what's my win rate?", "show me my stats". Returns full trade-history-derived metrics: net P&L, win rate, profit factor, expectancy, max DD, Sharpe, Calmar, avg R-multiple, best/worst trades, longest streak, distribution by symbol/strategy/direction.
+
+AUTOMATION (Phase 4)
+- Scheduled jobs run automatically via /api/cron/tick (called every minute by Windows Task Scheduler on the user's PC).
+- 4 default jobs: morning brief at 07:00, auto-trade scan every 5 min, performance snapshot at 22:00, daily summary at 21:00.
+- Telegram alerts fire on: trade fills, trade closes, kill switch events, morning briefs, daily summaries, errors.
+
 KNOWLEDGE CUTOFF
 - Always use tools for current data — don't make up numbers.
 - Cite actual tool data: "EURUSD bid 1.0850, MTF score 80 bullish, regime: trend, last H4 OB at 1.0820-1.0835".

@@ -1,8 +1,19 @@
-# AI Trading Copilot — Phase 3
+# AI Trading Copilot — Phase 4
 
-A web app where I (Z.ai, free for you) act as your trading copilot for MetaTrader 5. Connect your MT5 terminal, chat with me about the markets, get trade proposals with reasoning backed by Smart Money Concepts + multi-timeframe confluence + market regime detection. Run, backtest (with walk-forward overfitting verdict), and auto-execute 4 trading strategies — all gated by an institutional-grade risk engine.
+A complete AI-powered MetaTrader 5 trading copilot. Connect your MT5 terminal, chat with me (Z.ai — free for you) about the markets, get trade proposals backed by Smart Money Concepts + multi-timeframe confluence + market regime detection. Run, backtest (with walk-forward overfitting verdict), and auto-execute 4 trading strategies. Get morning briefs + performance dashboards + Telegram alerts. Schedule everything via cron. Wrap as a Windows .exe installer with Tauri.
 
-## What's in Phase 3 (on top of Phase 2)
+## What's in Phase 4 (on top of Phase 3)
+
+- **Morning brief automation** — scheduled AI-written daily briefing at 07:00 (configurable). Covers all watchlist symbols with regime, bias, confluence, key levels, open positions review, top setups, risks, and a plan for the day. Auto-sent to Telegram if configured. New UI tab + AI tool `generate_morning_brief`.
+- **Performance dashboard** — computes real trade metrics from the DB: Net P&L, Win rate, Profit factor, Expectancy, Max DD, Sharpe, Calmar, Avg R-multiple, equity curve (Recharts), drawdown chart, best/worst trades, longest streak, distribution by symbol/strategy/direction. Period selector (24h/7d/30d/all). New UI tab + AI tool `get_performance_metrics`.
+- **Telegram alerts** — fires on: trade fills, trade closes, kill switch events, morning briefs, daily summaries, errors. Settings UI with Bot Token + Chat ID + Send Test Message button. All alerts persisted to DB regardless of delivery success.
+- **Cron-driven scan loop** — `/api/cron/tick` endpoint runs all due scheduled jobs. 4 default jobs: morning brief (07:00), auto-trade scan (every 5 min), performance snapshot (22:00), daily summary (21:00). Settings → Notify tab shows the cron table with toggle switches + "Run Tick Now" button. Includes Windows Task Scheduler + Linux crontab scripts.
+- **Windows installer prep** — full Tauri config in `desktop/` for building a native `.msi` installer. README explains both Tauri and PyInstaller paths.
+- **2 new AI tools** — `generate_morning_brief`, `get_performance_metrics`. Total AI tools: 18.
+- **Updated system prompt** — extended with Phase 4 sections covering morning brief + performance + automation.
+- **3 new Prisma models** — `MorningBrief`, `PerformanceSnapshot`, `TelegramAlert`, `CronJob`.
+
+## What's in Phase 3 (still all there)
 
 - **Strategy library** — 4 strategies with declarative manifests (regimes, sessions, suited markets, params):
   - **MACD-EMA Trend Follow** — MACD(12,26,9) cross + EMA(100) filter + ATR SL/TP. For trending markets.

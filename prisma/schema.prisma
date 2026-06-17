@@ -150,3 +150,65 @@ model AuditLog {
   @@index([createdAt])
   @@index([action])
 }
+
+// ────────────────────────────────────────────────────────────────────────────
+// Phase 4: Morning briefs, performance snapshots, Telegram alerts
+// ────────────────────────────────────────────────────────────────────────────
+model MorningBrief {
+  id          String   @id @default(cuid())
+  briefDate   String   // YYYY-MM-DD — for uniqueness per day
+  content     String   // markdown body
+  summaryJson String   // structured: { perSymbol: [...], overallBias, topSetups, risks }
+  generatedAt DateTime @default(now())
+
+  @@unique([briefDate])
+  @@index([briefDate])
+}
+
+model PerformanceSnapshot {
+  id              String   @id @default(cuid())
+  snapshotDate    String   // YYYY-MM-DD
+  period          String   // daily | weekly | monthly | all
+  totalTrades     Int
+  winRate         Float
+  netProfit       Float
+  netProfitPct    Float
+  profitFactor    Float
+  expectancy      Float
+  maxDrawdownPct  Float
+  sharpeRatio     Float
+  calmarRatio     Float
+  avgRMultiple    Float
+  equityJson      String   // JSON array of {time, equity} for chart
+  tradeDistributionJson String // JSON: {wins, losses, bySymbol, byStrategy}
+  computedAt      DateTime @default(now())
+
+  @@index([snapshotDate])
+  @@index([period])
+}
+
+model TelegramAlert {
+  id        String   @id @default(cuid())
+  type      String   // trade_fill | ai_decision | kill_switch | daily_summary | morning_brief | error
+  message   String
+  sentAt    DateTime @default(now())
+  delivered Boolean  @default(false)
+  errorMsg  String?
+
+  @@index([type])
+  @@index([sentAt])
+}
+
+model CronJob {
+  id        String   @id @default(cuid())
+  name      String   @unique
+  kind      String   // morning_brief | auto_trade_scan | performance_snapshot
+  schedule  String   // cron expression or interval in minutes
+  enabled   Boolean  @default(true)
+  lastRunAt DateTime?
+  nextRunAt DateTime?
+  lastOutcome String? // success | error | skipped
+  lastError String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}

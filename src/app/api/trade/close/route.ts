@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { closePosition, getPositions } from '@/lib/mt5/client'
 import { logAudit } from '@/lib/risk/engine'
 import { writeJournalEntryForClose } from '@/lib/journal/auto'
+import { alertTradeClose } from '@/lib/telegram/notifier'
 import { db } from '@/lib/db'
 
 export const runtime = 'nodejs'
@@ -35,6 +36,7 @@ export async function POST(req: NextRequest) {
       // Phase 2: Auto-write AI journal entry
       if (position) {
         const tradeRow = await db.trade.findFirst({ where: { ticket } })
+        const holdHours = (Date.now() - position.openTime * 1000) / 3600_000
         writeJournalEntryForClose({
           ticket,
           symbol: position.symbol,
@@ -50,9 +52,17 @@ export async function POST(req: NextRequest) {
           tp: position.tp,
           aiReasoning: tradeRow?.aiReasoningJson,
         }).catch((err) => {
-          // Don't fail the close if journaling fails
           console.error('[journal] auto-write error', err)
         })
+        // Phase 4: Telegram alert on trade close
+        alertTradeClose({
+          symbol: position.symbol,
+          direction: position.type,
+          volume: position.volume,
+          pnl: position.profit,
+          ticket,
+          holdHours,
+        }).catch((err) => console.error('[telegram] alert error', err))
       }
     }
 

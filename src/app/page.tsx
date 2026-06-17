@@ -4,6 +4,7 @@ import { useState } from 'react'
 import {
   LayoutDashboard, MessageSquare, ArrowLeftRight, ListOrdered,
   BookOpen, Settings as SettingsIcon, Activity, LineChart, Layers,
+  BarChart3, Sunrise,
 } from 'lucide-react'
 import { Dashboard } from '@/components/trading/dashboard'
 import { Chat } from '@/components/trading/chat'
@@ -13,12 +14,14 @@ import { Journal } from '@/components/trading/journal'
 import { Settings } from '@/components/trading/settings'
 import { Chart } from '@/components/trading/chart'
 import { Strategies } from '@/components/trading/strategies'
+import { MorningBrief } from '@/components/trading/morning-brief'
+import { Performance } from '@/components/trading/performance'
 import { useRealtime } from '@/hooks/use-realtime'
 import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 
-type Tab = 'dashboard' | 'chart' | 'chat' | 'trade' | 'positions' | 'strategies' | 'journal' | 'settings'
+type Tab = 'dashboard' | 'chart' | 'chat' | 'trade' | 'positions' | 'strategies' | 'performance' | 'brief' | 'journal' | 'settings'
 
 const TABS: { id: Tab; label: string; icon: typeof LayoutDashboard }[] = [
   { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
@@ -27,6 +30,8 @@ const TABS: { id: Tab; label: string; icon: typeof LayoutDashboard }[] = [
   { id: 'trade', label: 'Trade', icon: ArrowLeftRight },
   { id: 'positions', label: 'Positions', icon: ListOrdered },
   { id: 'strategies', label: 'Strategies', icon: Layers },
+  { id: 'performance', label: 'Performance', icon: BarChart3 },
+  { id: 'brief', label: 'Morning Brief', icon: Sunrise },
   { id: 'journal', label: 'Journal', icon: BookOpen },
   { id: 'settings', label: 'Settings', icon: SettingsIcon },
 ]
@@ -131,6 +136,8 @@ export default function Home() {
         {tab === 'trade' && <Trade />}
         {tab === 'positions' && <Positions />}
         {tab === 'strategies' && <Strategies />}
+        {tab === 'performance' && <Performance />}
+        {tab === 'brief' && <MorningBrief />}
         {tab === 'journal' && <Journal />}
         {tab === 'settings' && <Settings />}
       </main>

@@ -131,11 +131,12 @@ export function Settings() {
 
   return (
     <Tabs defaultValue="mt5">
-      <TabsList className="grid w-full grid-cols-5">
+      <TabsList className="grid w-full grid-cols-6">
         <TabsTrigger value="mt5">MT5</TabsTrigger>
         <TabsTrigger value="llm">AI Provider</TabsTrigger>
         <TabsTrigger value="risk">Risk</TabsTrigger>
         <TabsTrigger value="watchlist">Watchlist</TabsTrigger>
+        <TabsTrigger value="notify">Notify</TabsTrigger>
         <TabsTrigger value="audit">Audit Log</TabsTrigger>
       </TabsList>
 
@@ -459,6 +460,11 @@ export function Settings() {
         </Card>
       </TabsContent>
 
+      {/* Notifications + Cron */}
+      <TabsContent value="notify">
+        <NotificationsTab settings={settings} setSettings={setSettings} save={save} saving={saving} />
+      </TabsContent>
+
       {/* Audit log */}
       <TabsContent value="audit">
         <Card>
@@ -542,6 +548,214 @@ function NumberField({
         value={value}
         onChange={(e) => onChange(Number(e.target.value))}
       />
+    </div>
+  )
+}
+
+// ────────────────────────────────────────────────────────────────────────────
+// Phase 4: Notifications + Cron tab
+// ────────────────────────────────────────────────────────────────────────────
+function NotificationsTab({
+  settings, setSettings, save, saving,
+}: {
+  settings: Settings
+  setSettings: (s: Settings) => void
+  save: (patch: Partial<Settings>) => Promise<void>
+  saving: boolean
+}) {
+  const { toast } = useToast()
+  const [testing, setTesting] = useState(false)
+  const [cronJobs, setCronJobs] = useState<any[]>([])
+  const [loadingJobs, setLoadingJobs] = useState(true)
+
+  async function loadJobs() {
+    setLoadingJobs(true)
+    try {
+      const res = await fetch('/api/cron/jobs')
+      const d = await res.json()
+      setCronJobs(d.jobs || [])
+    } finally {
+      setLoadingJobs(false)
+    }
+  }
+
+  useEffect(() => {
+    loadJobs()
+  }, [])
+
+  async function testTelegram() {
+    setTesting(true)
+    try {
+      // Save first if values changed
+      await save({
+        telegramBotToken: settings.telegramBotToken,
+        telegramChatId: settings.telegramChatId,
+      })
+      const res = await fetch('/api/telegram/test', { method: 'POST' })
+      const d = await res.json()
+      toast({
+        title: d.ok ? 'Telegram test sent' : 'Telegram test failed',
+        description: d.message,
+        variant: d.ok ? 'default' : 'destructive',
+      })
+    } finally {
+      setTesting(false)
+    }
+  }
+
+  async function toggleCronJob(name: string, enabled: boolean) {
+    await fetch('/api/cron/jobs', {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name, enabled }),
+    })
+    loadJobs()
+  }
+
+  async function runCronTick() {
+    const res = await fetch('/api/cron/tick', { method: 'POST' })
+    const d = await res.json()
+    toast({
+      title: 'Cron tick processed',
+      description: `${d.ran?.length || 0} ran, ${d.skipped?.length || 0} skipped`,
+    })
+    loadJobs()
+  }
+
+  return (
+    <div className="space-y-4">
+      {/* Telegram */}
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-sm font-medium">Telegram Alerts</CardTitle>
+          <CardDescription>
+            Get notified on your phone for every trade fill, kill switch, morning brief, and daily summary.
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          <div className="grid gap-2">
+            <Label>Bot Token</Label>
+            <Input
+              type="password"
+              value={settings.telegramBotToken === '••••••••' ? '' : settings.telegramBotToken || ''}
+              onChange={(e) => setSettings({ ...settings, telegramBotToken: e.target.value })}
+              placeholder={settings.telegramBotToken === '••••••••' ? '(saved — type to replace)' : '123456:ABC-DEF1234ghIkl-zyx57W2v1u123ew11'}
+              className="font-mono text-xs"
+            />
+            <p className="text-xs text-muted-foreground">
+              Get this from <code>@BotFather</code> on Telegram — send <code>/newbot</code> to create one.
+            </p>
+          </div>
+          <div className="grid gap-2">
+            <Label>Chat ID</Label>
+            <Input
+              value={settings.telegramChatId || ''}
+              onChange={(e) => setSettings({ ...settings, telegramChatId: e.target.value })}
+              placeholder="123456789"
+              className="font-mono text-xs"
+            />
+            <p className="text-xs text-muted-foreground">
+              Send a message to your bot, then visit <code>https://api.telegram.org/bot&lt;TOKEN&gt;/getUpdates</code> to find your chat ID.
+            </p>
+          </div>
+          <div className="flex gap-2">
+            <Button onClick={() => save({
+              telegramBotToken: settings.telegramBotToken,
+              telegramChatId: settings.telegramChatId,
+            })} disabled={saving}>
+              {saving ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : <Save className="h-4 w-4 mr-2" />}
+              Save
+            </Button>
+            <Button variant="outline" onClick={testTelegram} disabled={testing}>
+              {testing ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : null}
+              Send Test Message
+            </Button>
+          </div>
+        </CardContent>
+      </Card>
+
+      {/* Cron jobs */}
+      <Card>
+        <CardHeader>
+          <div className="flex items-center justify-between">
+            <div>
+              <CardTitle className="text-sm font-medium">Scheduled Jobs</CardTitle>
+              <CardDescription className="text-xs mt-1">
+                Automated tasks. Call <code>POST /api/cron/tick</code> every minute via Windows Task Scheduler or cron.
+              </CardDescription>
+            </div>
+            <Button size="sm" variant="ghost" onClick={runCronTick}>
+              Run Tick Now
+            </Button>
+          </div>
+        </CardHeader>
+        <CardContent className="p-0">
+          {loadingJobs ? (
+            <div className="p-4 text-center text-muted-foreground text-sm">
+              <Loader2 className="h-4 w-4 mx-auto animate-spin" />
+            </div>
+          ) : (
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead className="h-7 text-xs">Name</TableHead>
+                  <TableHead className="h-7 text-xs">Kind</TableHead>
+                  <TableHead className="h-7 text-xs">Schedule</TableHead>
+                  <TableHead className="h-7 text-xs">Last Run</TableHead>
+                  <TableHead className="h-7 text-xs">Next Run</TableHead>
+                  <TableHead className="h-7 text-xs">Enabled</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {cronJobs.map((j) => (
+                  <TableRow key={j.id}>
+                    <TableCell className="text-xs font-medium">{j.name}</TableCell>
+                    <TableCell className="text-xs"><Badge variant="outline" className="text-[10px] py-0">{j.kind}</Badge></TableCell>
+                    <TableCell className="text-xs font-mono">{j.schedule}</TableCell>
+                    <TableCell className="text-xs text-muted-foreground">
+                      {j.lastRunAt ? new Date(j.lastRunAt).toLocaleString() : 'never'}
+                      {j.lastOutcome === 'error' && <span className="text-red-600 ml-1">• error</span>}
+                    </TableCell>
+                    <TableCell className="text-xs text-muted-foreground">
+                      {j.nextRunAt ? new Date(j.nextRunAt).toLocaleString() : '—'}
+                    </TableCell>
+                    <TableCell>
+                      <Switch
+                        checked={j.enabled}
+                        onCheckedChange={(v) => toggleCronJob(j.name, v)}
+                      />
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          )}
+        </CardContent>
+      </Card>
+
+      {/* Setup instructions */}
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-sm font-medium">Setup: Windows Task Scheduler</CardTitle>
+          <CardDescription className="text-xs mt-1">
+            Run cron tick every minute on your Windows PC.
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          <ol className="text-xs space-y-1 list-decimal list-inside text-muted-foreground">
+            <li>Open <strong>Task Scheduler</strong> → Create Basic Task</li>
+            <li>Name: <code>AI Trading Cron Tick</code></li>
+            <li>Trigger: <strong>Daily</strong>, repeat every 1 minute indefinitely</li>
+            <li>Action: <strong>Start a program</strong></li>
+            <li>Program: <code>curl</code> (built into Windows 10+)</li>
+            <li>Arguments: <code>-X POST http://localhost:3000/api/cron/tick</code></li>
+            <li>Save. Tick will run every minute while your PC is on.</li>
+          </ol>
+          <p className="text-xs mt-2 text-muted-foreground">
+            Or use the included <code>scripts/cron-tick.bat</code> script.
+          </p>
+        </CardContent>
+      </Card>
     </div>
   )
 }

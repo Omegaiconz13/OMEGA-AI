@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { placeTrade } from '@/lib/mt5/client'
 import { getRiskConfig, evaluateTradeComprehensive, logAudit } from '@/lib/risk/engine'
+import { alertTradeFill } from '@/lib/telegram/notifier'
 import { db } from '@/lib/db'
 
 export const runtime = 'nodejs'
@@ -60,6 +61,17 @@ export async function POST(req: NextRequest) {
           magicNumber: trade.magic ?? 100001,
         },
       })
+      // Phase 4: Telegram alert on trade fill
+      alertTradeFill({
+        symbol: trade.symbol,
+        direction: trade.direction,
+        volume: trade.volume,
+        price: 0,
+        ticket: result.ticket,
+        sl: trade.sl,
+        tp: trade.tp,
+        aiProposed: false,
+      }).catch((err) => console.error('[telegram] fill alert error', err))
     }
 
     await logAudit({
