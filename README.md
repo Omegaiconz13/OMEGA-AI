@@ -1,8 +1,39 @@
-# AI Trading Copilot — Phase 2
+# AI Trading Copilot — Phase 3
 
-A web app where I (Z.ai, free for you) act as your trading copilot for MetaTrader 5. Connect your MT5 terminal, chat with me about the markets, get trade proposals with reasoning backed by Smart Money Concepts + multi-timeframe confluence analysis, and execute through a proper risk engine that includes correlation + news filters.
+A web app where I (Z.ai, free for you) act as your trading copilot for MetaTrader 5. Connect your MT5 terminal, chat with me about the markets, get trade proposals with reasoning backed by Smart Money Concepts + multi-timeframe confluence + market regime detection. Run, backtest (with walk-forward overfitting verdict), and auto-execute 4 trading strategies — all gated by an institutional-grade risk engine.
 
-## What's in Phase 2 (on top of Phase 1)
+## What's in Phase 3 (on top of Phase 2)
+
+- **Strategy library** — 4 strategies with declarative manifests (regimes, sessions, suited markets, params):
+  - **MACD-EMA Trend Follow** — MACD(12,26,9) cross + EMA(100) filter + ATR SL/TP. For trending markets.
+  - **BB-RSI Mean Reversion** — RSI<30 + below lower BB + bounce. For ranging markets.
+  - **SMC Order Block Retest** — institutional OB detection + retest entry + SL beyond OB + TP at next liquidity. For trend/range/reversal markets.
+  - **Opening Range Breakout (ORB)** — first N minutes of London/NY session defines range; enter on breakout with expansion confirmation. Failure-trade logic included.
+- **Backtester engine** (pure TypeScript, no external deps):
+  - Walk-forward validation (train/test windows)
+  - **Overfitting verdict**: ROBUST / MODERATE / WEAK / OVERFITTED based on test/train ratio + window consistency
+  - Full metrics: Net profit, Win rate, Profit factor, Expectancy, Max DD, Sharpe, Calmar, Avg R-multiple
+  - Spread + commission + slippage modeling
+  - Trade log with entry/exit/exit-reason per trade
+- **Market regime detector** — ADX + ATR ratio classifies current regime:
+  - **trend** (ADX>25), **range** (ADX<20), **expansion** (ATR>1.3×avg), **compression** (ATR<0.7×avg), **reversal** (ADX>45)
+  - Returns ADX, +DI/-DI, bias, current session, confidence score, description
+- **Auto-trade engine**:
+  - Scans every N minutes (default 5) across active strategies × watchlist symbols
+  - Each strategy gated by manifest: regime + session + market-type filters
+  - Every signal passes through Phase 2 `evaluateTradeComprehensive` (kill switch, DD, correlation, news, lot sizing)
+  - Daily signal cap (default 10) to prevent runaway
+  - All scans + signals + vetoes logged to audit
+  - State persisted in DB (active strategies, last scan, signals today)
+  - Manual scan trigger via UI button or AI tool
+- **3 new AI tools** — `list_strategies`, `backtest_strategy` (with walk-forward), `run_strategy_scan`, `detect_regime`. Total AI tools: 16.
+- **Updated system prompt** — I now follow an extended workflow: detect_regime → MTF → SMC → news → correlation → propose → execute. For strategies, I always recommend walk-forward backtesting before deployment.
+- **Strategies tab** (new UI tab) with 3 sub-tabs:
+  - **Strategy Library** — cards showing all 4 strategies with manifests
+  - **Backtester** — configure + run + see metrics grid + walk-forward verdict + trade log
+  - **Auto-Trade** — engine status, active strategies toggle, run scan button, scan result table
+
+## What's in Phase 2 (still all there)
 
 - **Smart Money Concepts analysis** — runs the `smartmoneyconcepts` Python library inside the sidecar. Detects: Fair Value Gaps, Order Blocks (with volume strength), BOS/CHoCH, Liquidity zones (equal highs/lows), Swing highs/lows, Retracements. Exposed as `/smc/analyze` API and `analyze_smc` AI tool.
 - **Multi-Timeframe Confluence** — analyzes W1/D1/H4/H1/M15 in parallel, computes bias per timeframe, returns an overall confluence score (0-100) + recommendation. Exposed as `/api/smc/mtf` API and `multi_timeframe_analysis` AI tool.

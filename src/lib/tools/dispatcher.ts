@@ -252,6 +252,87 @@ export const TOOL_SPECS: LLMTool[] = [
       },
     },
   },
+  // ─── Phase 3: Strategies + backtesting + regime ───
+  {
+    type: 'function',
+    function: {
+      name: 'list_strategies',
+      description:
+        'List all available trading strategies with their manifests (allowed regimes, sessions, suited markets, default params, expected hold time). Use this when the user asks what strategies are available or which suits a given market.',
+      parameters: { type: 'object', properties: {}, required: [] },
+    },
+  },
+  {
+    type: 'function',
+    function: {
+      name: 'backtest_strategy',
+      description:
+        'Backtest a strategy on a symbol/timeframe with optional walk-forward validation. Returns full trade log, equity curve, metrics (Sharpe, Calmar, expectancy, max DD, profit factor, win rate), and if walk-forward is enabled, an overfitting verdict (ROBUST/MODERATE/WEAK/OVERFITTED). Use this BEFORE deploying any strategy live.',
+      parameters: {
+        type: 'object',
+        properties: {
+          strategyId: {
+            type: 'string',
+            enum: ['macd_ema_trend', 'bb_rsi_mean_reversion', 'smc_ob_retest', 'orb_hybrid'],
+          },
+          symbol: { type: 'string' },
+          timeframe: {
+            type: 'string',
+            enum: ['M15', 'H1', 'H4', 'D1'],
+            description: 'Timeframe to backtest on (defaults to strategy manifest)',
+          },
+          count: {
+            type: 'integer',
+            minimum: 100,
+            maximum: 1000,
+            description: 'Number of candles to backtest on (default 500)',
+          },
+          walkForward: {
+            type: 'object',
+            description: 'Enable walk-forward validation',
+            properties: {
+              trainWindow: { type: 'integer', minimum: 50, default: 200 },
+              testWindow: { type: 'integer', minimum: 30, default: 100 },
+            },
+          },
+          params: {
+            type: 'object',
+            description: 'Parameter overrides (merged with strategy defaults)',
+          },
+        },
+        required: ['strategyId', 'symbol'],
+      },
+    },
+  },
+  {
+    type: 'function',
+    function: {
+      name: 'run_strategy_scan',
+      description:
+        'Manually trigger an auto-trade scan cycle. Scans each active strategy against each watchlist symbol, generates fresh signals, runs them through the risk engine, and executes those that pass. Returns the full result (signals found, executed, vetoed). Use this when the user wants to manually trigger a scan or see what signals are firing right now.',
+      parameters: { type: 'object', properties: {}, required: [] },
+    },
+  },
+  {
+    type: 'function',
+    function: {
+      name: 'detect_regime',
+      description:
+        'Detect the current market regime for a symbol (trend/range/expansion/compression/reversal). Returns ADX, ATR ratio, +DI/-DI, bias (bullish/bearish/neutral), current session, and a description. Use this to determine which strategies are appropriate right now.',
+      parameters: {
+        type: 'object',
+        properties: {
+          symbol: { type: 'string' },
+          timeframe: {
+            type: 'string',
+            enum: ['M15', 'H1', 'H4', 'D1'],
+            description: 'Timeframe for regime detection (H4 is good default)',
+          },
+        },
+        required: ['symbol'],
+      },
+    },
+  },
 ]
 
 // ────────────────────────────────────────────────────────────────────────────
@@ -573,6 +654,105 @@ export async function dispatchTool(
               ? `Blocked: |corr|=${maxAbs.toFixed(2)} exceeds threshold ${threshold} with at least one open position`
               : `OK: max |corr|=${maxAbs.toFixed(2)} under threshold ${threshold}`,
         }
+        break
+      }
+      // ─── Phase 3 tools ───
+      case 'list_strategies': {
+        const { STRATEGY_MANIFESTS } = await import('@/lib/strategies/manifest')
+        data = {
+          strategies: STRATEGY_MANIFESTS.map((s) => ({
+            id: s.id,
+            name: s.name,
+            description: s.description,
+            allowedRegimes: s.allowedRegimes,
+            allowedSessions: s.allowedSessions,
+            suitedFor: s.suitedFor,
+            timeframe: s.timeframe,
+            expectedHoldHours: s.expectedHoldHours,
+            riskPerTradePct: s.riskPerTradePct,
+            defaultParams: s.defaultParams,
+          })),
+        }
+        break
+      }
+      case 'backtest_strategy': {
+        const strategyId = args.strategyId as string
+        const symbol = args.symbol as string
+        const manifest = (await import('@/lib/strategies/manifest')).getStrategyManifest(strategyId)
+        if (!manifest) {
+          return { ok: false, error: `Unknown strategy: ${strategyId}` }
+        }
+        const timeframe = (args.timeframe as string) || manifest.timeframe
+        const count = (args.count as number) || 500
+        const params = { ...manifest.defaultParams, ...(args.params as object || {}) }
+        const walkForward = args.walkForward as { trainWindow: number; testWindow: number } | undefined
+        // Call the internal backtest API
+        const btRes = await fetch(
+          `${process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000'}/api/backtest`,
+          {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              strategyId, symbol, timeframe, count, params,
+              walkForward,
+              initialBalance: 10000,
+              riskPerTradePct: manifest.riskPerTradePct,
+              spread: 0.0002,
+              commissionPerLot: 7,
+              slippage: 0,
+            }),
+          }
+        )
+        const bt = await btRes.json()
+        if (bt.error) {
+          return { ok: false, error: bt.error }
+        }
+        // Trim for LLM consumption
+        data = {
+          strategyId, symbol, timeframe,
+          metrics: bt.metrics,
+          walkForward: bt.walkForward ? {
+            verdict: bt.walkForward.verdict,
+            verdictReason: bt.walkForward.verdictReason,
+            consistencyScore: bt.walkForward.consistencyScore,
+            trainAvgPct: bt.walkForward.trainAvgPct,
+            testAvgPct: bt.walkForward.testAvgPct,
+            windowCount: bt.walkForward.windows.length,
+          } : null,
+          sampleTrades: (bt.trades || []).slice(0, 5).map((t: any) => ({
+            direction: t.direction,
+            entry: t.entryPrice,
+            exit: t.exitPrice,
+            pnl: Math.round(t.pnl * 100) / 100,
+            rMultiple: Math.round(t.rMultiple * 100) / 100,
+            exitReason: t.exitReason,
+          })),
+          recommendation: bt.walkForward
+            ? (bt.walkForward.verdict === 'ROBUST' ? 'Safe to deploy in live — robust across windows'
+              : bt.walkForward.verdict === 'MODERATE' ? 'Deploy with caution — moderate robustness'
+              : bt.walkForward.verdict === 'WEAK' ? 'Do not deploy live — weak generalization'
+              : 'Do not deploy — overfitted to training data')
+            : 'No walk-forward validation — request walkForward:true for overfitting verdict',
+        }
+        break
+      }
+      case 'run_strategy_scan': {
+        const scanRes = await fetch(
+          `${process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000'}/api/auto-trade/scan`,
+          { method: 'POST' }
+        )
+        const scan = await scanRes.json()
+        data = scan
+        break
+      }
+      case 'detect_regime': {
+        const symbol = args.symbol as string
+        const timeframe = (args.timeframe as string) || 'H4'
+        const regRes = await fetch(
+          `${process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000'}/api/regime?symbol=${symbol}&timeframe=${timeframe}`
+        )
+        const regime = await regRes.json()
+        data = regime
         break
       }
       default:

@@ -3,7 +3,7 @@
 import { useState } from 'react'
 import {
   LayoutDashboard, MessageSquare, ArrowLeftRight, ListOrdered,
-  BookOpen, Settings as SettingsIcon, Activity, LineChart,
+  BookOpen, Settings as SettingsIcon, Activity, LineChart, Layers,
 } from 'lucide-react'
 import { Dashboard } from '@/components/trading/dashboard'
 import { Chat } from '@/components/trading/chat'
@@ -12,12 +12,13 @@ import { Positions } from '@/components/trading/positions'
 import { Journal } from '@/components/trading/journal'
 import { Settings } from '@/components/trading/settings'
 import { Chart } from '@/components/trading/chart'
+import { Strategies } from '@/components/trading/strategies'
 import { useRealtime } from '@/hooks/use-realtime'
 import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 
-type Tab = 'dashboard' | 'chart' | 'chat' | 'trade' | 'positions' | 'journal' | 'settings'
+type Tab = 'dashboard' | 'chart' | 'chat' | 'trade' | 'positions' | 'strategies' | 'journal' | 'settings'
 
 const TABS: { id: Tab; label: string; icon: typeof LayoutDashboard }[] = [
   { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
@@ -25,6 +26,7 @@ const TABS: { id: Tab; label: string; icon: typeof LayoutDashboard }[] = [
   { id: 'chat', label: 'AI Copilot', icon: MessageSquare },
   { id: 'trade', label: 'Trade', icon: ArrowLeftRight },
   { id: 'positions', label: 'Positions', icon: ListOrdered },
+  { id: 'strategies', label: 'Strategies', icon: Layers },
   { id: 'journal', label: 'Journal', icon: BookOpen },
   { id: 'settings', label: 'Settings', icon: SettingsIcon },
 ]
@@ -128,6 +130,7 @@ export default function Home() {
         {tab === 'chat' && <Chat />}
         {tab === 'trade' && <Trade />}
         {tab === 'positions' && <Positions />}
+        {tab === 'strategies' && <Strategies />}
         {tab === 'journal' && <Journal />}
         {tab === 'settings' && <Settings />}
       </main>
