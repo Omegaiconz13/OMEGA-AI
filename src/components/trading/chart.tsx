@@ -3,20 +3,12 @@
 import { useState, useEffect, useRef } from 'react'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
-import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { SMCPanel } from './smc-panel'
 import { MTFPanel } from './mtf-panel'
 import { NotConnected } from './not-connected'
 import { useRealtime } from '@/hooks/use-realtime'
-import { RefreshCw } from 'lucide-react'
 import { cn } from '@/lib/utils'
-
-declare global {
-  interface Window {
-    TradingView?: any
-  }
-}
 
 const SYMBOLS = ['EURUSD', 'GBPUSD', 'USDJPY', 'XAUUSD', 'BTCUSD', 'ETHUSD']
 const TIMEFRAMES: Record<string, string> = {
@@ -27,63 +19,87 @@ const TIMEFRAMES: Record<string, string> = {
   'W1': 'W',
 }
 
-export function Chart() {
-  const [symbol, setSymbol] = useState('EURUSD')
-  const [tf, setTf] = useState('H4')
+// Map our symbols to TradingView-compatible symbols
+const TV_SYMBOL_MAP: Record<string, string> = {
+  'EURUSD': 'FX:EURUSD',
+  'GBPUSD': 'FX:GBPUSD',
+  'USDJPY': 'FX:USDJPY',
+  'XAUUSD': 'OANDA:XAUUSD',
+  'BTCUSD': 'BITSTAMP:BTCUSD',
+  'ETHUSD': 'BITSTAMP:ETHUSD',
+}
+
+/**
+ * TradingView embed widget — shows REAL candlestick data from TradingView's free feed.
+ * Uses the embed-widget-advanced-chart.js script which reads its own innerHTML as JSON config.
+ */
+function TradingViewWidget({ symbol, timeframe, height = 500, hideToolbar = false }: {
+  symbol: string
+  timeframe: string
+  height?: number
+  hideToolbar?: boolean
+}) {
   const containerRef = useRef<HTMLDivElement>(null)
-  const widgetRef = useRef<any>(null)
-  const rt = useRealtime([symbol])
-  const sidecarOnline = rt.sidecarOnline
 
-  // Load TradingView widget script once
   useEffect(() => {
-    if (window.TradingView) return
-    const script = document.createElement('script')
-    script.src = 'https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js'
-    script.async = true
-    script.onload = () => console.log('[TV] widget script loaded')
-    document.head.appendChild(script)
-  }, [])
-
-  // Re-create widget when symbol or timeframe changes
-  useEffect(() => {
-    if (!containerRef.current || !window.TradingView) return
-    // Clear previous widget
+    if (!containerRef.current) return
     containerRef.current.innerHTML = ''
+
     const widgetContainer = document.createElement('div')
     widgetContainer.className = 'tradingview-widget-container'
     widgetContainer.style.height = '100%'
     widgetContainer.style.width = '100%'
     containerRef.current.appendChild(widgetContainer)
 
-    const widget = document.createElement('div')
-    widget.className = 'tradingview-widget-container__widget'
-    widget.style.height = '100%'
-    widget.style.width = '100%'
-    widgetContainer.appendChild(widget)
+    const widgetDiv = document.createElement('div')
+    widgetDiv.className = 'tradingview-widget-container__widget'
+    widgetDiv.style.height = '100%'
+    widgetDiv.style.width = '100%'
+    widgetContainer.appendChild(widgetDiv)
 
-    new window.TradingView.widget({
+    const script = document.createElement('script')
+    script.src = 'https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js'
+    script.async = true
+    script.type = 'text/javascript'
+    script.innerHTML = JSON.stringify({
       autosize: true,
-      symbol: `FX:${symbol}`,
-      interval: TIMEFRAMES[tf] || '240',
+      symbol: TV_SYMBOL_MAP[symbol] || `FX:${symbol}`,
+      interval: TIMEFRAMES[timeframe] || '240',
       timezone: 'Etc/UTC',
       theme: 'dark',
       style: '1',
       locale: 'en',
-      toolbar_bg: '#f1f3f6',
       enable_publishing: false,
-      allow_symbol_change: false,
       hide_side_toolbar: true,
-      hide_top_toolbar: false,
-      studies: ['STD;EMA', 'STD;RSI'],
-      container_id: 'tv_chart',
-      ...{ height: '100%', width: '100%' },
+      hide_top_toolbar: hideToolbar,
+      hide_legend: false,
+      save_image: false,
+      allow_symbol_change: true,
+      studies: hideToolbar ? [] : ['STD;EMA', 'STD;RSI'],
+      background_color: '#131722',
+      grid_color: 'rgba(255,255,255,0.05)',
     })
-    // The widget attaches itself to the container
+    widgetContainer.appendChild(script)
+
     return () => {
       if (containerRef.current) containerRef.current.innerHTML = ''
     }
-  }, [symbol, tf])
+  }, [symbol, timeframe, hideToolbar])
+
+  return (
+    <div
+      ref={containerRef}
+      className="w-full rounded overflow-hidden"
+      style={{ height: `${height}px`, minHeight: `${height}px` }}
+    />
+  )
+}
+
+export function Chart() {
+  const [symbol, setSymbol] = useState('EURUSD')
+  const [tf, setTf] = useState('H4')
+  const rt = useRealtime([symbol])
+  const sidecarOnline = rt.sidecarOnline
 
   const tick = rt.ticks.find((t) => t.symbol === symbol)
 
@@ -110,7 +126,7 @@ export function Chart() {
                   ))}
                 </SelectContent>
               </Select>
-              {tick && (
+              {tick && sidecarOnline && (
                 <div className="flex items-center gap-3 ml-2">
                   <div className="text-sm font-mono">
                     <span className="text-emerald-600">{tick.bid.toFixed(symbol.includes('JPY') ? 3 : symbol.startsWith('BTC') || symbol.startsWith('ETH') || symbol.startsWith('XAU') ? 2 : 5)}</span>
@@ -124,9 +140,6 @@ export function Chart() {
                 </div>
               )}
             </div>
-            <Button variant="ghost" size="sm" onClick={() => setTf(tf)} className="h-8">
-              <RefreshCw className="h-3 w-3" />
-            </Button>
           </div>
         </CardHeader>
       </Card>
@@ -138,13 +151,9 @@ export function Chart() {
             <CardTitle className="text-sm font-medium">TradingView Chart — {symbol} {tf}</CardTitle>
           </CardHeader>
           <CardContent>
-            <div
-              ref={containerRef}
-              className="w-full h-[500px] rounded overflow-hidden bg-[#131722]"
-              style={{ minHeight: '500px' }}
-            />
+            <TradingViewWidget symbol={symbol} timeframe={tf} height={500} />
             <p className="text-[10px] text-muted-foreground mt-2">
-              Free TradingView widget — data may be delayed. For real-time, connect MT5 sidecar.
+              Real-time data from TradingView. For MT5 data (SMC analysis, multi-timeframe confluence), connect the sidecar.
             </p>
           </CardContent>
         </Card>
@@ -161,6 +170,23 @@ export function Chart() {
               message="Connect to MT5 to see Smart Money Concepts + multi-timeframe confluence analysis."
             />
           )}
+        </div>
+      </div>
+
+      {/* Mini watchlist charts — always visible (TradingView free data) */}
+      <div>
+        <h3 className="text-sm font-medium text-muted-foreground mb-3">Watchlist Mini Charts</h3>
+        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+          {SYMBOLS.map((s) => (
+            <Card key={s}>
+              <CardHeader className="pb-2">
+                <CardTitle className="text-sm font-medium">{s}</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <TradingViewWidget symbol={s} timeframe="H1" height={200} hideToolbar />
+              </CardContent>
+            </Card>
+          ))}
         </div>
       </div>
     </div>

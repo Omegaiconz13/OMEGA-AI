@@ -16,45 +16,59 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   title: "AI Trading Copilot",
-  description: "AI-powered MetaTrader 5 copilot — analyze, propose, execute. Z.ai by default, switchable to OpenRouter, Ollama, LM Studio, Google AI, NVIDIA, OpenAI, Anthropic.",
-  keywords: ["MetaTrader 5", "MT5", "AI trading", "Z.ai", "trading copilot", "FX", "XAUUSD", "BTCUSD"],
+  description: "AI-powered MetaTrader 5 copilot — analyze, propose, execute.",
+  keywords: ["MetaTrader 5", "MT5", "AI trading", "Z.ai", "trading copilot"],
   authors: [{ name: "AI Trading Copilot" }],
-  icons: {
-    icon: "https://z-cdn.chatglm.cn/z-ai/static/logo.svg",
-  },
-  openGraph: {
-    title: "AI Trading Copilot",
-    description: "AI-powered MetaTrader 5 copilot",
-    type: "website",
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: "AI Trading Copilot",
-    description: "AI-powered MetaTrader 5 copilot",
-  },
+  icons: { icon: "https://z-cdn.chatglm.cn/z-ai/static/logo.svg" },
 };
+
+// All valid themes
+export const VALID_THEMES = ['light', 'dark', 'system', 'pine', 'onyx', 'plum', 'blueyellow', 'redcream', 'navysky'];
 
 export default function RootLayout({
   children,
-}: Readonly<{
-  children: React.ReactNode;
-}>) {
+}: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en" suppressHydrationWarning>
       <head>
-        {/* Inline script to prevent flash of unstyled content (FOUC).
-            Sets the dark/light class on <html> before React hydrates,
-            based on localStorage or system preference. */}
-        <script dangerouslySetInnerHTML={{ __html: `(function(){try{var t=localStorage.getItem('theme')||'dark';var m=window.matchMedia('(prefers-color-scheme: dark)').matches;if(t==='dark'||(t==='system'&&m)){document.documentElement.classList.add('dark')}else{document.documentElement.classList.remove('dark')}}catch(e){document.documentElement.classList.add('dark')}})()` }} />
+        {/* Inline script to prevent FOUC — applies theme class before React hydrates */}
+        <script dangerouslySetInnerHTML={{ __html: `
+          (function(){
+            try {
+              var t = localStorage.getItem('theme') || 'dark';
+              var customs = ['pine','onyx','plum','blueyellow','redcream','navysky'];
+              var html = document.documentElement;
+              html.classList.remove('dark','theme-pine','theme-onyx','theme-plum','theme-blueyellow','theme-redcream','theme-navysky');
+              if (t === 'dark') {
+                html.classList.add('dark');
+              } else if (t === 'system') {
+                if (window.matchMedia('(prefers-color-scheme: dark)').matches) html.classList.add('dark');
+              } else if (customs.indexOf(t) >= 0) {
+                html.classList.add('theme-' + t);
+              }
+            } catch(e) {
+              document.documentElement.classList.add('dark');
+            }
+          })()
+        ` }} />
       </head>
-      <body
-        className={`${geistSans.variable} ${geistMono.variable} antialiased bg-background text-foreground`}
-      >
+      <body className={`${geistSans.variable} ${geistMono.variable} antialiased bg-background text-foreground`}>
         <ThemeProvider
           attribute="class"
           defaultTheme="dark"
           enableSystem
           disableTransitionOnChange
+          themes={VALID_THEMES}
+          value={{
+            light: 'light',
+            dark: 'dark',
+            pine: 'theme-pine',
+            onyx: 'theme-onyx',
+            plum: 'theme-plum',
+            blueyellow: 'theme-blueyellow',
+            redcream: 'theme-redcream',
+            navysky: 'theme-navysky',
+          }}
         >
           {children}
           <Toaster />

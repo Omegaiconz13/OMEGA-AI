@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
@@ -15,6 +15,58 @@ import { NotConnected } from './not-connected'
 
 const DEFAULT_WATCHLIST = ['EURUSD', 'GBPUSD', 'USDJPY', 'XAUUSD', 'BTCUSD', 'ETHUSD']
 
+// TradingView symbol mapping
+const TV_SYMBOL_MAP: Record<string, string> = {
+  'EURUSD': 'FX:EURUSD',
+  'GBPUSD': 'FX:GBPUSD',
+  'USDJPY': 'FX:USDJPY',
+  'XAUUSD': 'OANDA:XAUUSD',
+  'BTCUSD': 'BITSTAMP:BTCUSD',
+  'ETHUSD': 'BITSTAMP:ETHUSD',
+}
+
+// Mini TradingView chart — shows REAL candlestick data from TradingView's free feed
+function MiniTVChart({ symbol, height = 180 }: { symbol: string; height?: number }) {
+  const containerRef = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    if (!containerRef.current) return
+    containerRef.current.innerHTML = ''
+    const wc = document.createElement('div')
+    wc.className = 'tradingview-widget-container'
+    wc.style.height = '100%'
+    wc.style.width = '100%'
+    containerRef.current.appendChild(wc)
+    const wd = document.createElement('div')
+    wd.className = 'tradingview-widget-container__widget'
+    wd.style.height = '100%'
+    wd.style.width = '100%'
+    wc.appendChild(wd)
+    const script = document.createElement('script')
+    script.src = 'https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js'
+    script.async = true
+    script.type = 'text/javascript'
+    script.innerHTML = JSON.stringify({
+      autosize: true,
+      symbol: TV_SYMBOL_MAP[symbol] || `FX:${symbol}`,
+      interval: '60',
+      timezone: 'Etc/UTC',
+      theme: 'dark',
+      style: '1',
+      locale: 'en',
+      enable_publishing: false,
+      hide_side_toolbar: true,
+      hide_top_toolbar: true,
+      hide_legend: true,
+      save_image: false,
+      background_color: '#131722',
+      grid_color: 'rgba(255,255,255,0.05)',
+    })
+    wc.appendChild(script)
+    return () => { if (containerRef.current) containerRef.current.innerHTML = '' }
+  }, [symbol])
+  return <div ref={containerRef} className="w-full rounded overflow-hidden" style={{ height: `${height}px`, minHeight: `${height}px` }} />
+}
+
 export function Dashboard({ onNavigate }: { onNavigate: (tab: string) => void }) {
   const rt = useRealtime(DEFAULT_WATCHLIST)
   const [now, setNow] = useState(Date.now())
@@ -24,7 +76,7 @@ export function Dashboard({ onNavigate }: { onNavigate: (tab: string) => void })
     return () => clearInterval(t)
   }, [])
 
-  // If sidecar is offline, show the not-connected state
+  // If sidecar is offline, show not-connected + TradingView mini-charts (real data)
   if (!rt.sidecarOnline) {
     return (
       <div className="space-y-4">
@@ -32,6 +84,22 @@ export function Dashboard({ onNavigate }: { onNavigate: (tab: string) => void })
           onRetry={() => setRetryKey((k) => k + 1)}
           key={retryKey}
         />
+        <Card>
+          <CardHeader className="pb-2">
+            <CardTitle className="text-sm font-medium">Watchlist Charts (TradingView)</CardTitle>
+            <CardDescription className="text-xs">Real-time data from TradingView's free feed</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-3">
+              {DEFAULT_WATCHLIST.map((s) => (
+                <div key={s} className="space-y-1">
+                  <div className="text-xs font-medium">{s}</div>
+                  <MiniTVChart symbol={s} height={180} />
+                </div>
+              ))}
+            </div>
+          </CardContent>
+        </Card>
       </div>
     )
   }
