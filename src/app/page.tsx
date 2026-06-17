@@ -6,6 +6,7 @@ import {
   BookOpen, Settings as SettingsIcon, Activity, LineChart, Layers,
   BarChart3, Sunrise, Menu, X,
 } from 'lucide-react'
+import { ThemeToggle } from '@/components/theme-toggle'
 import { Dashboard } from '@/components/trading/dashboard'
 import { Chat } from '@/components/trading/chat'
 import { Trade } from '@/components/trading/trade'
@@ -79,7 +80,7 @@ export default function Home() {
       >
         {/* Logo header */}
         <div className="h-14 flex items-center justify-between px-4 border-b shrink-0">
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 min-w-0">
             <div className="h-8 w-8 rounded-lg bg-primary flex items-center justify-center shrink-0">
               <Activity className="h-4 w-4 text-primary-foreground" />
             </div>
@@ -88,13 +89,16 @@ export default function Home() {
               <div className="text-[10px] text-muted-foreground leading-tight">Phase 4 • MT5 + Z.ai</div>
             </div>
           </div>
-          <button
-            onClick={() => setMobileOpen(false)}
-            className="lg:hidden text-muted-foreground hover:text-foreground p-1"
-            aria-label="Close sidebar"
-          >
-            <X className="h-4 w-4" />
-          </button>
+          <div className="flex items-center gap-1 shrink-0">
+            <ThemeToggle />
+            <button
+              onClick={() => setMobileOpen(false)}
+              className="lg:hidden text-muted-foreground hover:text-foreground p-1"
+              aria-label="Close sidebar"
+            >
+              <X className="h-4 w-4" />
+            </button>
+          </div>
         </div>
 
         {/* Navigation */}
@@ -193,6 +197,10 @@ export default function Home() {
             <div className="text-sm font-semibold truncate">
               {TABS.find((t) => t.id === tab)?.label}
             </div>
+          </div>
+          {/* Theme toggle visible on mobile (desktop has it in sidebar) */}
+          <div className="lg:hidden">
+            <ThemeToggle />
           </div>
           {/* Status badges also in top bar for mobile visibility */}
           <div className="flex items-center gap-1.5 lg:hidden">
