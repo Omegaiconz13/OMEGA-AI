@@ -2,13 +2,14 @@ import { NextRequest, NextResponse } from 'next/server'
 import { placeTrade } from '@/lib/mt5/client'
 import { getRiskConfig, evaluateTradeComprehensive, logAudit } from '@/lib/risk/engine'
 import { alertTradeFill } from '@/lib/telegram/notifier'
+import { withSidecarError } from '@/lib/api/helpers'
 import { db } from '@/lib/db'
 
 export const runtime = 'nodejs'
 
 export async function POST(req: NextRequest) {
-  const t0 = Date.now()
-  try {
+  return withSidecarError(async () => {
+    const t0 = Date.now()
     const body = await req.json()
     const trade = {
       symbol: body.symbol as string,
@@ -26,7 +27,7 @@ export async function POST(req: NextRequest) {
 
     const cfg = await getRiskConfig()
 
-    // Phase 2: comprehensive risk evaluation (correlation + news + symbol info)
+    // Comprehensive risk evaluation (correlation + news + symbol info)
     const verdict = await evaluateTradeComprehensive({ cfg, trade })
 
     if (!verdict.ok) {
@@ -37,11 +38,7 @@ export async function POST(req: NextRequest) {
         outcome: 'vetoed',
         durationMs: Date.now() - t0,
       })
-      return NextResponse.json({
-        ok: false,
-        error: 'Risk engine vetoed',
-        reasons: verdict.reasons,
-      })
+      return { ok: false, error: 'Risk engine vetoed', reasons: verdict.reasons }
     }
 
     const result = await placeTrade(trade)
@@ -52,7 +49,7 @@ export async function POST(req: NextRequest) {
           symbol: trade.symbol,
           direction: trade.direction,
           volume: trade.volume,
-          openPrice: 0,
+          openPrice: result.price || 0,
           sl: trade.sl ?? null,
           tp: trade.tp ?? null,
           openTime: new Date(),
@@ -66,7 +63,7 @@ export async function POST(req: NextRequest) {
         symbol: trade.symbol,
         direction: trade.direction,
         volume: trade.volume,
-        price: 0,
+        price: result.price || 0,
         ticket: result.ticket,
         sl: trade.sl,
         tp: trade.tp,
@@ -83,8 +80,6 @@ export async function POST(req: NextRequest) {
       durationMs: Date.now() - t0,
     })
 
-    return NextResponse.json({ ok: result.ok, result, verdict })
-  } catch (err: any) {
-    return NextResponse.json({ ok: false, error: err?.message ?? String(err) }, { status: 500 })
-  }
+    return { ok: result.ok, result, verdict }
+  })
 }

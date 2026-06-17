@@ -10,7 +10,6 @@
 import type { Candle, Signal } from '../strategies/generators'
 import { SIGNAL_GENERATORS } from '../strategies/generators'
 import { STRATEGY_MANIFESTS, getStrategyManifest } from '../strategies/manifest'
-import { adx, atr, findSwings } from './indicators'
 
 export type BacktestConfig = {
   strategyId: string
@@ -397,61 +396,4 @@ function runWalkForward(cfg: BacktestConfig): WalkForwardResult {
   }
 }
 
-// ────────────────────────────────────────────────────────────────────────────
-// Build a minimal SMC analysis for backtesting (uses swings from indicators)
-// In live mode, the full SMC analysis comes from the sidecar.
-// ────────────────────────────────────────────────────────────────────────────
-function buildSimpleSMCForBacktest(candles: Candle[], params: Record<string, number | string | boolean>): any {
-  const highs = candles.map((c) => c.high)
-  const lows = candles.map((c) => c.low)
-  const closes = candles.map((c) => c.close)
-  const swingLength = Number(params.swingLength) || 10
-  const swings = findSwings(highs, lows, swingLength)
 
-  // Construct simple Order Blocks: a candle before a swing that breaks structure
-  const orderBlocks: any[] = []
-  for (let i = 1; i < swings.length; i++) {
-    const sw = swings[i]
-    // Look back 1-3 candles before the swing
-    const obIdx = Math.max(0, sw.index - 2)
-    const obCandle = candles[obIdx]
-    if (sw.type === 'high') {
-      // Bearish OB: candle before a swing high
-      orderBlocks.push({
-        time: new Date(obCandle.time * 1000).toISOString(),
-        direction: 'bearish',
-        top: obCandle.high,
-        bottom: obCandle.low,
-        percentage: 60,
-        mitigated: false,
-      })
-    } else {
-      // Bullish OB: candle before a swing low
-      orderBlocks.push({
-        time: new Date(obCandle.time * 1000).toISOString(),
-        direction: 'bullish',
-        top: obCandle.high,
-        bottom: obCandle.low,
-        percentage: 60,
-        mitigated: false,
-      })
-    }
-  }
-
-  // Construct simple BOS events: when a swing high is broken
-  const bos_choch: any[] = []
-  for (let i = 1; i < swings.length; i++) {
-    const sw = swings[i]
-    const breakIdx = candles.findIndex((c, idx) => idx > sw.index && (sw.type === 'high' ? c.close > sw.level : c.close < sw.level))
-    if (breakIdx > 0) {
-      bos_choch.push({
-        time: new Date(candles[breakIdx].time * 1000).toISOString(),
-        kind: 'BOS',
-        direction: sw.type === 'high' ? 'bearish' : 'bullish',
-        level: sw.level,
-      })
-    }
-  }
-
-  return { order_blocks: orderBlocks, bos_choch, liquidity: [] }
-}

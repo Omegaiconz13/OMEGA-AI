@@ -11,16 +11,30 @@ import {
   Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
 } from '@/components/ui/table'
 import { WatchlistMTF } from './watchlist-mtf'
+import { NotConnected } from './not-connected'
 
 const DEFAULT_WATCHLIST = ['EURUSD', 'GBPUSD', 'USDJPY', 'XAUUSD', 'BTCUSD', 'ETHUSD']
 
 export function Dashboard({ onNavigate }: { onNavigate: (tab: string) => void }) {
   const rt = useRealtime(DEFAULT_WATCHLIST)
   const [now, setNow] = useState(Date.now())
+  const [retryKey, setRetryKey] = useState(0)
   useEffect(() => {
     const t = setInterval(() => setNow(Date.now()), 1000)
     return () => clearInterval(t)
   }, [])
+
+  // If sidecar is offline, show the not-connected state
+  if (!rt.sidecarOnline) {
+    return (
+      <div className="space-y-4">
+        <NotConnected
+          onRetry={() => setRetryKey((k) => k + 1)}
+          key={retryKey}
+        />
+      </div>
+    )
+  }
 
   const fmtMoney = (n: number | null | undefined, cur = 'USD') =>
     n === null || n === undefined

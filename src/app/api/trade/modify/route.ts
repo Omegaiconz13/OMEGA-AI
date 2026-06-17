@@ -1,12 +1,13 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { modifyPosition } from '@/lib/mt5/client'
 import { logAudit } from '@/lib/risk/engine'
+import { withSidecarError } from '@/lib/api/helpers'
 
 export const runtime = 'nodejs'
 
 export async function POST(req: NextRequest) {
-  const t0 = Date.now()
-  try {
+  return withSidecarError(async () => {
+    const t0 = Date.now()
     const body = await req.json()
     const ticket = Number(body.ticket)
     const sl = body.sl !== undefined && body.sl !== null ? Number(body.sl) : null
@@ -23,8 +24,6 @@ export async function POST(req: NextRequest) {
       errorMsg: result.error,
       durationMs: Date.now() - t0,
     })
-    return NextResponse.json({ ok: result.ok, result })
-  } catch (err: any) {
-    return NextResponse.json({ ok: false, error: err?.message }, { status: 500 })
-  }
+    return { ok: result.ok, result }
+  })
 }

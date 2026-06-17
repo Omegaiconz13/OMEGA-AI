@@ -1,15 +1,16 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { runBacktest, type BacktestConfig } from '@/lib/backtest/engine'
 import { getStrategyManifest } from '@/lib/strategies/manifest'
-import { getCandles, type Candle } from '@/lib/mt5/client'
+import { getCandles, getSMCAnalysis, type Candle } from '@/lib/mt5/client'
 import { logAudit } from '@/lib/risk/engine'
+import { withSidecarError, isSidecarOfflineResponse } from '@/lib/api/helpers'
 
 export const runtime = 'nodejs'
 export const maxDuration = 60
 
 export async function POST(req: NextRequest) {
-  const t0 = Date.now()
-  try {
+  return withSidecarError(async () => {
+    const t0 = Date.now()
     const body = await req.json()
     const strategyId = body.strategyId as string
     const symbol = body.symbol as string
@@ -31,10 +32,21 @@ export async function POST(req: NextRequest) {
     // Merge default params with overrides
     const mergedParams = { ...manifest.defaultParams, ...params }
 
-    // Fetch candles
+    // Fetch candles from MT5
     const candles: Candle[] = await getCandles(symbol, timeframe, count)
     if (candles.length < 50) {
-      return NextResponse.json({ error: 'Not enough candles' }, { status: 400 })
+      return NextResponse.json({ error: 'Not enough candles from MT5' }, { status: 400 })
+    }
+
+    // For SMC strategy, fetch real SMC analysis from sidecar (no fabrication)
+    if (strategyId === 'smc_ob_retest') {
+      try {
+        const smcData = await getSMCAnalysis(symbol, timeframe, count, Number(mergedParams.swingLength) || 10)
+        mergedParams.__smcData = smcData
+      } catch (err) {
+        // SMC analysis failed — backtest will run with no SMC signals
+        console.warn('[backtest] SMC analysis fetch failed:', err)
+      }
     }
 
     const cfg: BacktestConfig = {
@@ -66,8 +78,6 @@ export async function POST(req: NextRequest) {
       durationMs: Date.now() - t0,
     })
 
-    return NextResponse.json(result)
-  } catch (err: any) {
-    return NextResponse.json({ error: err?.message ?? String(err) }, { status: 500 })
-  }
+    return result
+  })
 }

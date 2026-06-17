@@ -3,13 +3,14 @@ import { closePosition, getPositions } from '@/lib/mt5/client'
 import { logAudit } from '@/lib/risk/engine'
 import { writeJournalEntryForClose } from '@/lib/journal/auto'
 import { alertTradeClose } from '@/lib/telegram/notifier'
+import { withSidecarError } from '@/lib/api/helpers'
 import { db } from '@/lib/db'
 
 export const runtime = 'nodejs'
 
 export async function POST(req: NextRequest) {
-  const t0 = Date.now()
-  try {
+  return withSidecarError(async () => {
+    const t0 = Date.now()
     const body = await req.json()
     const ticket = Number(body.ticket)
     if (!ticket) {
@@ -28,12 +29,12 @@ export async function POST(req: NextRequest) {
         data: {
           status: 'closed',
           closeTime: new Date(),
-          closePrice: position?.currentPrice ?? null,
-          profit: position?.profit ?? null,
+          closePrice: position?.currentPrice ?? result.closePrice ?? null,
+          profit: position?.profit ?? result.profit ?? null,
         },
       })
 
-      // Phase 2: Auto-write AI journal entry
+      // Auto-write AI journal entry
       if (position) {
         const tradeRow = await db.trade.findFirst({ where: { ticket } })
         const holdHours = (Date.now() - position.openTime * 1000) / 3600_000
@@ -51,10 +52,8 @@ export async function POST(req: NextRequest) {
           sl: position.sl,
           tp: position.tp,
           aiReasoning: tradeRow?.aiReasoningJson,
-        }).catch((err) => {
-          console.error('[journal] auto-write error', err)
-        })
-        // Phase 4: Telegram alert on trade close
+        }).catch((err) => console.error('[journal] auto-write error', err))
+        // Telegram alert on trade close
         alertTradeClose({
           symbol: position.symbol,
           direction: position.type,
@@ -74,8 +73,6 @@ export async function POST(req: NextRequest) {
       errorMsg: result.error,
       durationMs: Date.now() - t0,
     })
-    return NextResponse.json({ ok: result.ok, result })
-  } catch (err: any) {
-    return NextResponse.json({ ok: false, error: err?.message }, { status: 500 })
-  }
+    return { ok: result.ok, result }
+  })
 }

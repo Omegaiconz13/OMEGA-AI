@@ -16,6 +16,7 @@ import {
 import { useRealtime } from '@/hooks/use-realtime'
 import { useToast } from '@/hooks/use-toast'
 import { X, Edit, Loader2 } from 'lucide-react'
+import { NotConnected } from './not-connected'
 
 export function Positions() {
   const rt = useRealtime([])
@@ -25,6 +26,10 @@ export function Positions() {
   const [editSl, setEditSl] = useState('')
   const [editTp, setEditTp] = useState('')
   const [editLoading, setEditLoading] = useState(false)
+
+  if (!rt.sidecarOnline) {
+    return <NotConnected />
+  }
 
   async function closePosition(ticket: number) {
     setClosing(ticket)

@@ -11,7 +11,7 @@ import 'server-only'
 import { db } from '@/lib/db'
 import { getSettings } from '@/lib/settings'
 import { chatWithLLM, buildTradingSystemPrompt } from '@/lib/llm/provider'
-import { getAccountInfo, getPositions, getTicks, getCloses } from '@/lib/mt5/client'
+import { getAccountInfo, getPositions, getTicks, getCloses, checkSidecar } from '@/lib/mt5/client'
 import { logAudit } from '@/lib/risk/engine'
 import { detectRegime } from '@/lib/regime/detector'
 import { sendTelegramAlert } from '@/lib/telegram/notifier'
@@ -72,6 +72,16 @@ export async function generateMorningBrief(force = false): Promise<MorningBriefR
           generatedAt: existing.generatedAt.toISOString(),
         },
       }
+    }
+  }
+
+  // Check sidecar status — refuse to generate if MT5 not connected
+  // (we don't fabricate market data for briefs)
+  const sidecarStatus = await checkSidecar()
+  if (!sidecarStatus.mt5Connected) {
+    return {
+      ok: false,
+      error: `MT5 not connected (${sidecarStatus.mode === 'offline' ? 'sidecar offline' : 'MT5 terminal not connected'}). Morning brief requires real market data — start the sidecar and connect your MT5 account first.`,
     }
   }
 

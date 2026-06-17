@@ -17,7 +17,7 @@ import 'server-only'
 import { db } from '@/lib/db'
 import { getSettings } from '@/lib/settings'
 import { getRiskConfig, evaluateTradeComprehensive, logAudit } from '@/lib/risk/engine'
-import { getCandles } from '@/lib/mt5/client'
+import { getCandles, checkSidecar } from '@/lib/mt5/client'
 import { placeTrade, getAccountInfo, getPositions } from '@/lib/mt5/client'
 import { STRATEGY_MANIFESTS, getStrategyManifest, type StrategyManifest } from '@/lib/strategies/manifest'
 import { SIGNAL_GENERATORS, type Candle } from '@/lib/strategies/generators'
@@ -113,6 +113,19 @@ export async function runScanCycle(): Promise<ScanResult> {
       category: 'system',
       action: 'auto_trade.scan.skipped',
       payloadJson: JSON.stringify({ reason: 'auto-trade disabled' }),
+      outcome: 'success',
+      durationMs: Date.now() - t0,
+    })
+    return result
+  }
+
+  // Check sidecar status — skip scan entirely if MT5 not connected
+  const sidecarStatus = await checkSidecar()
+  if (!sidecarStatus.mt5Connected) {
+    await logAudit({
+      category: 'system',
+      action: 'auto_trade.scan.skipped',
+      payloadJson: JSON.stringify({ reason: 'MT5 not connected', sidecarMode: sidecarStatus.mode }),
       outcome: 'success',
       durationMs: Date.now() - t0,
     })

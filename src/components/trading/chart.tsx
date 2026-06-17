@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { SMCPanel } from './smc-panel'
 import { MTFPanel } from './mtf-panel'
+import { NotConnected } from './not-connected'
 import { useRealtime } from '@/hooks/use-realtime'
 import { RefreshCw } from 'lucide-react'
 import { cn } from '@/lib/utils'
@@ -32,6 +33,7 @@ export function Chart() {
   const containerRef = useRef<HTMLDivElement>(null)
   const widgetRef = useRef<any>(null)
   const rt = useRealtime([symbol])
+  const sidecarOnline = rt.sidecarOnline
 
   // Load TradingView widget script once
   useEffect(() => {
@@ -148,8 +150,17 @@ export function Chart() {
         </Card>
 
         <div className="space-y-4">
-          <MTFPanel symbol={symbol} />
-          <SMCPanel symbol={symbol} timeframe={tf} />
+          {sidecarOnline ? (
+            <>
+              <MTFPanel symbol={symbol} />
+              <SMCPanel symbol={symbol} timeframe={tf} />
+            </>
+          ) : (
+            <NotConnected
+              title="SMC + MTF analysis unavailable"
+              message="Connect to MT5 to see Smart Money Concepts + multi-timeframe confluence analysis."
+            />
+          )}
         </div>
       </div>
     </div>

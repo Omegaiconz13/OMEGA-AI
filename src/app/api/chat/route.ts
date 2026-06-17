@@ -70,7 +70,7 @@ export async function POST(req: NextRequest) {
     }))
 
     // 4. System prompt
-    const systemPrompt = buildTradingSystemPrompt({
+    let systemPrompt = buildTradingSystemPrompt({
       accountType: settings.accountType,
       tradeMode: settings.tradeMode,
       watchlist: settings.watchlist,
@@ -78,6 +78,14 @@ export async function POST(req: NextRequest) {
       maxDailyDD: settings.maxDailyDrawdownPct,
       killSwitchActive: settings.killSwitchActive,
     })
+
+    // Check sidecar status — if offline, append a clear instruction to the LLM
+    // so it doesn't hallucinate market data when tools fail
+    const { checkSidecar } = await import('@/lib/mt5/client')
+    const sidecarStatus = await checkSidecar()
+    if (!sidecarStatus.mt5Connected) {
+      systemPrompt += `\n\n⚠ IMPORTANT — MT5 NOT CONNECTED\nThe MT5 sidecar is currently ${sidecarStatus.mode === 'offline' ? 'OFFLINE (not running)' : 'online but MT5 is not connected'}.\nAll MT5 tools (mt5_get_account, mt5_get_ticks, mt5_get_candles, mt5_get_positions, analyze_smc, multi_timeframe_analysis, check_news, get_correlation, detect_regime, run_strategy_scan, backtest_strategy) will return errors.\n\nWHEN A TOOL RETURNS AN ERROR:\n- DO NOT make up data, prices, or market analysis.\n- DO NOT cite specific numbers (bid/ask, P&L, confluence scores, etc.).\n- Tell the user clearly: "MT5 is not connected. I can't fetch real-time market data. Please start the MT5 sidecar and connect your account in Settings → MT5."\n- You CAN still answer general questions about trading concepts, strategies, or how the app works.\n- You CAN still use list_strategies (it doesn't need MT5).\n- For backtest_strategy: it will fail without MT5 candles — tell the user to connect first.`
+    }
 
     // 5. Call LLM (with tools)
     const llmCfg = {

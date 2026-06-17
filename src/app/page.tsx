@@ -147,7 +147,7 @@ export default function Home() {
         {/* Status footer in sidebar */}
         <div className="border-t p-3 space-y-2 shrink-0">
           <div className="flex items-center gap-1.5 flex-wrap">
-            {rt.account && (
+            {rt.account && rt.sidecarOnline && (
               <Badge variant={rt.account.isDemo ? 'secondary' : 'destructive'} className="text-[10px] py-0">
                 {rt.account.isDemo ? 'DEMO' : 'LIVE'}
               </Badge>
@@ -156,29 +156,39 @@ export default function Home() {
               variant="outline"
               className={cn(
                 'text-[10px] py-0',
-                rt.connected ? 'text-emerald-600 border-emerald-600' : 'text-muted-foreground'
+                rt.sidecarOnline ? 'text-emerald-600 border-emerald-600' : 'text-amber-600 border-amber-600'
               )}
             >
               <span className={cn(
                 'inline-block h-1.5 w-1.5 rounded-full mr-1',
-                rt.connected ? 'bg-emerald-600 animate-pulse' : 'bg-muted-foreground'
+                rt.sidecarOnline ? 'bg-emerald-600 animate-pulse' : 'bg-amber-600'
               )} />
-              {rt.connected ? 'live' : 'offline'}
+              {rt.sidecarOnline ? 'live' : 'offline'}
             </Badge>
             {rt.killSwitchActive && (
               <Badge variant="destructive" className="text-[10px] py-0">KILL</Badge>
             )}
           </div>
-          {rt.account && (
+          {rt.account && rt.sidecarOnline && (
             <div className="text-[10px] text-muted-foreground">
               Equity: <span className="font-mono text-foreground">{rt.account.equity.toFixed(2)} {rt.account.currency}</span>
             </div>
           )}
-          <div className="text-[10px] text-muted-foreground">
-            {rt.sidecarMode === 'sidecar' && '✓ MT5 sidecar connected'}
-            {rt.sidecarMode === 'mock' && 'Demo mode (no sidecar)'}
-            {(rt.sidecarMode === 'unknown' || rt.sidecarMode === 'error') && 'Checking sidecar…'}
+          <div className={cn('text-[10px]', rt.sidecarOnline ? 'text-muted-foreground' : 'text-amber-600')}>
+            {rt.sidecarOnline
+              ? `✓ MT5 connected (${rt.account?.server || ''})`
+              : '⚠ MT5 not connected'}
           </div>
+          {!rt.sidecarOnline && (
+            <Button
+              size="sm"
+              variant="outline"
+              className="w-full h-7 text-xs"
+              onClick={() => setTabAndSave('settings')}
+            >
+              Connect to MT5 →
+            </Button>
+          )}
         </div>
       </aside>
 

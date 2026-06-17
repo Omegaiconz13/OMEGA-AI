@@ -47,11 +47,12 @@ type Position = {
 }
 
 type RealtimeState = {
-  connected: boolean
+  connected: boolean          // WebSocket connected to realtime service
+  sidecarOnline: boolean      // MT5 sidecar is reachable and MT5 is connected
+  sidecarMessage: string | null
   ticks: Tick[]
   account: Account | null
   positions: Position[]
-  sidecarMode: 'sidecar' | 'mock' | 'error' | 'unknown'
   killSwitchActive: boolean
 }
 
@@ -60,46 +61,54 @@ let socket: Socket | null = null
 export function useRealtime(symbols: string[] = []): RealtimeState {
   const [state, setState] = useState<RealtimeState>({
     connected: false,
+    sidecarOnline: false,
+    sidecarMessage: null,
     ticks: [],
     account: null,
     positions: [],
-    sidecarMode: 'unknown',
     killSwitchActive: false,
   })
 
   useEffect(() => {
-    // Lazy-init socket with the gateway-friendly query param
     if (!socket) {
-      try {
-        socket = io('/?XTransformPort=3003', {
-          path: '/',
-          transports: ['polling'],  // gateway-friendly — websocket upgrade fails through the proxy
-        })
-      } catch (err) {
-        console.error('[useRealtime] socket create error', err)
-        return
-      }
+      socket = io('/?XTransformPort=3003', {
+        path: '/',
+        transports: ['polling'],
+      })
     }
     const s = socket
     const onConnect = () => setState((p) => ({ ...p, connected: true }))
     const onDisconnect = () => setState((p) => ({ ...p, connected: false }))
-    const onTick = (ticks: Tick[]) => setState((p) => ({ ...p, ticks }))
-    const onAccount = (data: { account: Account; killSwitchActive?: boolean; sidecar?: { mode: string } }) =>
+    const onTick = (ticks: Tick[]) => setState((p) => ({ ...p, ticks, sidecarOnline: true, sidecarMessage: null }))
+    const onAccount = (data: { account: Account; killSwitchActive?: boolean }) =>
       setState((p) => ({
         ...p,
         account: data.account,
         killSwitchActive: !!data.killSwitchActive,
-        sidecarMode: (data.sidecar?.mode as any) || p.sidecarMode,
+        sidecarOnline: true,
+        sidecarMessage: null,
       }))
-    const onPositions = (positions: Position[]) => setState((p) => ({ ...p, positions }))
+    const onPositions = (positions: Position[]) =>
+      setState((p) => ({ ...p, positions, sidecarOnline: true }))
+    const onOffline = (data: { message?: string }) =>
+      setState((p) => ({
+        ...p,
+        sidecarOnline: false,
+        sidecarMessage: data?.message || 'MT5 sidecar offline',
+        ticks: [],
+        positions: [],
+      }))
+    const onOnline = () =>
+      setState((p) => ({ ...p, sidecarOnline: true, sidecarMessage: null }))
 
     s.on('connect', onConnect)
     s.on('disconnect', onDisconnect)
     s.on('tick', onTick)
     s.on('account', onAccount)
     s.on('positions', onPositions)
+    s.on('offline', onOffline)
+    s.on('online', onOnline)
 
-    // Subscribe to requested symbols (or all)
     s.emit('subscribe', symbols)
 
     return () => {
@@ -108,6 +117,8 @@ export function useRealtime(symbols: string[] = []): RealtimeState {
       s.off('tick', onTick)
       s.off('account', onAccount)
       s.off('positions', onPositions)
+      s.off('offline', onOffline)
+      s.off('online', onOnline)
     }
   }, [symbols.join(',')])
 

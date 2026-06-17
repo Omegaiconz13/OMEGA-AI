@@ -186,21 +186,45 @@ async function chatWithZai(
       ? [{ role: 'system' as const, content: opts.systemPrompt }]
       : []
 
-    const res = await z.chat.completions.create({
-      messages: [...sysMsg, ...messages] as any,
+    const reqBody: any = {
+      messages: [...sysMsg, ...messages],
       model: opts.model || 'glm-4.6',
       temperature: opts.temperature ?? 0.7,
       max_tokens: opts.maxTokens ?? 2048,
       stream: false,
-    })
+    }
+    // Pass tools if provided (Z.ai / GLM-4.6 supports OpenAI-compatible function calling)
+    if (opts.tools && opts.tools.length > 0) {
+      reqBody.tools = opts.tools
+    }
 
-    const content = (res as any)?.choices?.[0]?.message?.content ?? ''
+    const res = await z.chat.completions.create(reqBody)
+
+    const msg = (res as any)?.choices?.[0]?.message
+    const content = msg?.content ?? ''
     opts.onText?.(content)
+
+    // Parse tool calls if present
+    const toolCalls: Array<{ id: string; name: string; args: string }> = []
+    if (Array.isArray(msg?.tool_calls)) {
+      for (const tc of msg.tool_calls) {
+        const id = tc.id ?? `call_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`
+        const name = tc.function?.name ?? ''
+        const args = tc.function?.arguments ?? '{}'
+        toolCalls.push({ id, name, args })
+        opts.onToolCall?.({ id, name, args })
+      }
+    }
+
+    let finishReason: LLMChatResult['finishReason'] = 'stop'
+    const fr = (res as any)?.choices?.[0]?.finish_reason
+    if (fr === 'tool_calls' || fr === 'function_call') finishReason = 'tool_calls'
+    else if (fr === 'length') finishReason = 'length'
 
     return {
       content,
-      toolCalls: [],
-      finishReason: 'stop',
+      toolCalls,
+      finishReason,
       promptTokens: (res as any)?.usage?.prompt_tokens,
       completionTokens: (res as any)?.usage?.completion_tokens,
     }
@@ -533,6 +557,8 @@ AUTOMATION (Phase 4)
 KNOWLEDGE CUTOFF
 - Always use tools for current data — don't make up numbers.
 - Cite actual tool data: "EURUSD bid 1.0850, MTF score 80 bullish, regime: trend, last H4 OB at 1.0820-1.0835".
+- If a tool call fails or returns an error: STOP. Do NOT fabricate data. Tell the user the tool failed and what they need to do (e.g. "MT5 sidecar offline — start the Python sidecar").
+- NEVER cite specific prices, P&L, confluence scores, or market levels unless they came from an actual tool call in this conversation.
 
 SAFETY
 - If user requests something violating risk rules (>${opts.riskPctPerTrade}% risk, no SL, martingale), refuse and explain.

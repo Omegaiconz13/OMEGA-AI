@@ -15,7 +15,8 @@ import {
   Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
 } from '@/components/ui/table'
 import { useToast } from '@/hooks/use-toast'
-import { Loader2, Save, Plus, X, CheckCircle2 } from 'lucide-react'
+import { Loader2, Save, Plus, X, CheckCircle2, Activity } from 'lucide-react'
+import { cn } from '@/lib/utils'
 
 type ProviderInfo = {
   id: string
@@ -61,6 +62,9 @@ export function Settings() {
   const [saving, setSaving] = useState(false)
   const [newSymbol, setNewSymbol] = useState('')
   const [auditLogs, setAuditLogs] = useState<any[]>([])
+  const [mt5Password, setMt5Password] = useState('')
+  const [connecting, setConnecting] = useState(false)
+  const [connectStatus, setConnectStatus] = useState<{ ok: boolean; message: string } | null>(null)
 
   useEffect(() => {
     load()
@@ -147,6 +151,7 @@ export function Settings() {
             <CardTitle className="text-sm font-medium">MetaTrader 5 Connection</CardTitle>
             <CardDescription>
               Enter your MT5 credentials. The Python sidecar (mt5-sidecar/) connects to your local MT5 terminal.
+              Password is sent only to your local sidecar — never stored in the app DB.
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
@@ -167,6 +172,20 @@ export function Settings() {
                   placeholder="e.g. MetaQuotes-Demo or ICMarkets-Live"
                 />
               </div>
+            </div>
+            <div className="grid gap-2">
+              <Label>Password (sent only to local sidecar — never stored)</Label>
+              <Input
+                type="password"
+                value={mt5Password}
+                onChange={(e) => setMt5Password(e.target.value)}
+                placeholder="MT5 account password"
+                className="font-mono text-xs"
+              />
+              <p className="text-xs text-muted-foreground">
+                Password is passed directly to the sidecar's <code>/mt5/connect</code> endpoint and used only for
+                the <code>MetaTrader5.initialize(login, password, server)</code> call. It is never written to the app DB.
+              </p>
             </div>
             <div className="grid gap-2">
               <Label>Terminal Path (optional)</Label>
@@ -210,15 +229,72 @@ export function Settings() {
               </div>
             </div>
 
-            <Button onClick={() => save({
-              mt5Login: settings.mt5Login,
-              mt5Server: settings.mt5Server,
-              mt5Path: settings.mt5Path,
-              tradeMode: settings.tradeMode,
-            })} disabled={saving}>
-              {saving ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : <Save className="h-4 w-4 mr-2" />}
-              Save MT5 settings
-            </Button>
+            {connectStatus && (
+              <div className={cn(
+                'p-2 rounded text-xs',
+                connectStatus.ok ? 'bg-emerald-50 dark:bg-emerald-950/30 text-emerald-700 dark:text-emerald-400'
+                : 'bg-red-50 dark:bg-red-950/30 text-red-700 dark:text-red-400'
+              )}>
+                {connectStatus.ok ? '✓ ' : '✗ '}{connectStatus.message}
+              </div>
+            )}
+
+            <div className="flex gap-2">
+              <Button
+                onClick={() => save({
+                  mt5Login: settings.mt5Login,
+                  mt5Server: settings.mt5Server,
+                  mt5Path: settings.mt5Path,
+                  tradeMode: settings.tradeMode,
+                })}
+                disabled={saving}
+                variant="outline"
+              >
+                {saving ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : <Save className="h-4 w-4 mr-2" />}
+                Save Settings
+              </Button>
+              <Button
+                onClick={async () => {
+                  setConnecting(true)
+                  setConnectStatus(null)
+                  try {
+                    // Save first
+                    await save({
+                      mt5Login: settings.mt5Login,
+                      mt5Server: settings.mt5Server,
+                      mt5Path: settings.mt5Path,
+                      tradeMode: settings.tradeMode,
+                    })
+                    // Then call connect endpoint
+                    const res = await fetch('/api/mt5/connect', {
+                      method: 'POST',
+                      headers: { 'Content-Type': 'application/json' },
+                      body: JSON.stringify({
+                        login: settings.mt5Login,
+                        password: mt5Password,
+                        server: settings.mt5Server,
+                        path: settings.mt5Path,
+                      }),
+                    })
+                    const data = await res.json()
+                    if (data.ok) {
+                      setConnectStatus({ ok: true, message: `Connected to MT5 — login ${settings.mt5Login}` })
+                      setMt5Password('')  // clear password from memory
+                    } else {
+                      setConnectStatus({ ok: false, message: data.error || data.message || 'Connection failed' })
+                    }
+                  } catch (err: any) {
+                    setConnectStatus({ ok: false, message: err.message })
+                  } finally {
+                    setConnecting(false)
+                  }
+                }}
+                disabled={connecting || !settings.mt5Login || !settings.mt5Server || !mt5Password}
+              >
+                {connecting ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : <Activity className="h-4 w-4 mr-2" />}
+                Connect Now
+              </Button>
+            </div>
           </CardContent>
         </Card>
       </TabsContent>

@@ -10,6 +10,7 @@ import { Badge } from '@/components/ui/badge'
 import { useRealtime } from '@/hooks/use-realtime'
 import { useToast } from '@/hooks/use-toast'
 import { AlertTriangle, Loader2, ArrowUpRight, ArrowDownRight } from 'lucide-react'
+import { NotConnected } from './not-connected'
 
 const SYMBOLS = ['EURUSD', 'GBPUSD', 'USDJPY', 'XAUUSD', 'BTCUSD', 'ETHUSD']
 
@@ -23,6 +24,10 @@ export function Trade() {
   const [tp, setTp] = useState('')
   const [comment, setComment] = useState('')
   const [loading, setLoading] = useState(false)
+
+  if (!rt.sidecarOnline) {
+    return <NotConnected />
+  }
 
   const tick = rt.ticks.find((t) => t.symbol === symbol)
   const isLive = rt.account && !rt.account.isDemo
