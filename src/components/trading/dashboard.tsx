@@ -1,0 +1,264 @@
+'use client'
+
+import { useState, useEffect } from 'react'
+import { Button } from '@/components/ui/button'
+import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from '@/components/ui/card'
+import { Badge } from '@/components/ui/badge'
+import { AlertTriangle, ShieldOff, Activity, DollarSign, TrendingUp, TrendingDown, Wifi, WifiOff } from 'lucide-react'
+import { useRealtime } from '@/hooks/use-realtime'
+import { ScrollArea } from '@/components/ui/scroll-area'
+import {
+  Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
+} from '@/components/ui/table'
+
+export function Dashboard({ onNavigate }: { onNavigate: (tab: string) => void }) {
+  const rt = useRealtime(['EURUSD', 'GBPUSD', 'USDJPY', 'XAUUSD', 'BTCUSD', 'ETHUSD'])
+  const [now, setNow] = useState(Date.now())
+  useEffect(() => {
+    const t = setInterval(() => setNow(Date.now()), 1000)
+    return () => clearInterval(t)
+  }, [])
+
+  const fmtMoney = (n: number | null | undefined, cur = 'USD') =>
+    n === null || n === undefined
+      ? '—'
+      : new Intl.NumberFormat('en-US', { style: 'currency', currency: cur, maximumFractionDigits: 2 }).format(n)
+
+  const fmtPrice = (n: number, sym: string) => {
+    if (!n && n !== 0) return '—'
+    const digits = sym.includes('JPY') ? 3 : sym.startsWith('BTC') || sym.startsWith('ETH') ? 2 : sym.startsWith('XAU') ? 2 : 5
+    return n.toFixed(digits)
+  }
+
+  const acc = rt.account
+  const equityPct = acc && acc.balance > 0 ? ((acc.equity - acc.balance) / acc.balance) * 100 : 0
+  const floatingPnl = acc?.profit ?? 0
+  const isProfit = floatingPnl >= 0
+
+  return (
+    <div className="space-y-4">
+      {/* Top row: account + kill switch */}
+      <div className="grid gap-4 md:grid-cols-3">
+        <Card className="md:col-span-2">
+          <CardHeader className="pb-2">
+            <div className="flex items-center justify-between">
+              <div>
+                <CardTitle className="text-sm font-medium text-muted-foreground">Account</CardTitle>
+                <CardDescription className="text-base font-mono mt-1">
+                  {acc ? `#${acc.login} • ${acc.server}` : '—'}
+                </CardDescription>
+              </div>
+              <div className="flex flex-col items-end gap-1">
+                <Badge variant={acc?.isDemo ? 'secondary' : 'destructive'}>
+                  {acc?.isDemo ? 'DEMO' : 'LIVE'}
+                </Badge>
+                <Badge variant={rt.sidecarMode === 'sidecar' ? 'default' : 'outline'} className="text-xs">
+                  {rt.sidecarMode === 'sidecar' ? (
+                    <><Wifi className="h-3 w-3 mr-1" /> Live</>
+                  ) : rt.sidecarMode === 'mock' ? (
+                    <><WifiOff className="h-3 w-3 mr-1" /> Mock</>
+                  ) : (
+                    '—'
+                  )}
+                </Badge>
+              </div>
+            </div>
+          </CardHeader>
+          <CardContent className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            <Metric label="Balance" value={fmtMoney(acc?.balance, acc?.currency || 'USD')} />
+            <Metric
+              label="Equity"
+              value={fmtMoney(acc?.equity, acc?.currency || 'USD')}
+              trend={equityPct >= 0 ? 'up' : 'down'}
+              trendValue={`${equityPct >= 0 ? '+' : ''}${equityPct.toFixed(2)}%`}
+            />
+            <Metric label="Free Margin" value={fmtMoney(acc?.marginFree, acc?.currency || 'USD')} />
+            <Metric label="Floating P&L" value={fmtMoney(floatingPnl, acc?.currency || 'USD')} trend={isProfit ? 'up' : 'down'} />
+          </CardContent>
+        </Card>
+
+        <Card className={rt.killSwitchActive ? 'border-destructive bg-destructive/5' : ''}>
+          <CardHeader className="pb-2">
+            <CardTitle className="text-sm font-medium text-muted-foreground flex items-center gap-2">
+              <ShieldOff className="h-4 w-4" />
+              Kill Switch
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            {rt.killSwitchActive ? (
+              <div className="space-y-3">
+                <div className="flex items-center gap-2 text-destructive">
+                  <AlertTriangle className="h-5 w-5" />
+                  <span className="font-semibold">ACTIVE</span>
+                </div>
+                <p className="text-xs text-muted-foreground">All trading locked. New trades refused.</p>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="w-full"
+                  onClick={async () => {
+                    await fetch('/api/kill-switch', {
+                      method: 'POST',
+                      headers: { 'Content-Type': 'application/json' },
+                      body: JSON.stringify({ action: 'deactivate' }),
+                    })
+                  }}
+                >
+                  Deactivate
+                </Button>
+              </div>
+            ) : (
+              <div className="space-y-3">
+                <div className="flex items-center gap-2 text-emerald-600">
+                  <Activity className="h-5 w-5" />
+                  <span className="font-semibold">Inactive</span>
+                </div>
+                <p className="text-xs text-muted-foreground">Close all + lock for 30 min.</p>
+                <Button
+                  variant="destructive"
+                  size="sm"
+                  className="w-full"
+                  onClick={async () => {
+                    if (!confirm('Close ALL positions and lock trading for 30 minutes?')) return
+                    await fetch('/api/trade/close-all', { method: 'POST' })
+                  }}
+                >
+                  Activate Kill Switch
+                </Button>
+              </div>
+            )}
+          </CardContent>
+        </Card>
+      </div>
+
+      {/* Watchlist ticks */}
+      <Card>
+        <CardHeader className="pb-2">
+          <div className="flex items-center justify-between">
+            <CardTitle className="text-sm font-medium">Watchlist</CardTitle>
+            <Button variant="ghost" size="sm" onClick={() => onNavigate('settings')}>
+              Edit
+            </Button>
+          </div>
+        </CardHeader>
+        <CardContent className="p-0">
+          <ScrollArea className="max-h-72 overflow-y-auto">
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Symbol</TableHead>
+                  <TableHead className="text-right">Bid</TableHead>
+                  <TableHead className="text-right">Ask</TableHead>
+                  <TableHead className="text-right">Spread</TableHead>
+                  <TableHead className="text-right">Change</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {rt.ticks.length === 0 ? (
+                  <TableRow>
+                    <TableCell colSpan={5} className="text-center text-muted-foreground py-6">
+                      Waiting for ticks…
+                    </TableCell>
+                  </TableRow>
+                ) : (
+                  rt.ticks.map((t) => (
+                    <TableRow key={t.symbol}>
+                      <TableCell className="font-medium">{t.symbol}</TableCell>
+                      <TableCell className="text-right font-mono">{fmtPrice(t.bid, t.symbol)}</TableCell>
+                      <TableCell className="text-right font-mono">{fmtPrice(t.ask, t.symbol)}</TableCell>
+                      <TableCell className="text-right font-mono text-muted-foreground">
+                        {t.spread.toFixed(t.symbol.includes('JPY') ? 3 : 5)}
+                      </TableCell>
+                      <TableCell className={`text-right font-mono ${t.changePct >= 0 ? 'text-emerald-600' : 'text-red-600'}`}>
+                        <span className="inline-flex items-center gap-1">
+                          {t.changePct >= 0 ? <TrendingUp className="h-3 w-3" /> : <TrendingDown className="h-3 w-3" />}
+                          {t.changePct >= 0 ? '+' : ''}{t.changePct.toFixed(2)}%
+                        </span>
+                      </TableCell>
+                    </TableRow>
+                  ))
+                )}
+              </TableBody>
+            </Table>
+          </ScrollArea>
+        </CardContent>
+      </Card>
+
+      {/* Open positions */}
+      <Card>
+        <CardHeader className="pb-2">
+          <div className="flex items-center justify-between">
+            <CardTitle className="text-sm font-medium">Open Positions ({rt.positions.length})</CardTitle>
+            <Button variant="ghost" size="sm" onClick={() => onNavigate('positions')}>
+              Manage →
+            </Button>
+          </div>
+        </CardHeader>
+        <CardContent className="p-0">
+          <ScrollArea className="max-h-80 overflow-y-auto">
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Symbol</TableHead>
+                  <TableHead>Side</TableHead>
+                  <TableHead className="text-right">Vol</TableHead>
+                  <TableHead className="text-right">Open</TableHead>
+                  <TableHead className="text-right">Current</TableHead>
+                  <TableHead className="text-right">P&L</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {rt.positions.length === 0 ? (
+                  <TableRow>
+                    <TableCell colSpan={6} className="text-center text-muted-foreground py-6">
+                      No open positions
+                    </TableCell>
+                  </TableRow>
+                ) : (
+                  rt.positions.map((p) => (
+                    <TableRow key={p.ticket}>
+                      <TableCell className="font-medium">{p.symbol}</TableCell>
+                      <TableCell>
+                        <Badge variant={p.type === 'buy' ? 'default' : 'secondary'} className={p.type === 'buy' ? 'bg-emerald-600 hover:bg-emerald-600' : 'bg-red-600 hover:bg-red-600 text-white'}>
+                          {p.type === 'buy' ? 'BUY' : 'SELL'}
+                        </Badge>
+                      </TableCell>
+                      <TableCell className="text-right font-mono">{p.volume.toFixed(2)}</TableCell>
+                      <TableCell className="text-right font-mono">{fmtPrice(p.openPrice, p.symbol)}</TableCell>
+                      <TableCell className="text-right font-mono">{fmtPrice(p.currentPrice, p.symbol)}</TableCell>
+                      <TableCell className={`text-right font-mono ${p.profit >= 0 ? 'text-emerald-600' : 'text-red-600'}`}>
+                        {p.profit >= 0 ? '+' : ''}{p.profit.toFixed(2)}
+                      </TableCell>
+                    </TableRow>
+                  ))
+                )}
+              </TableBody>
+            </Table>
+          </ScrollArea>
+        </CardContent>
+      </Card>
+    </div>
+  )
+}
+
+function Metric({
+  label, value, trend, trendValue,
+}: {
+  label: string
+  value: string
+  trend?: 'up' | 'down'
+  trendValue?: string
+}) {
+  return (
+    <div className="space-y-1">
+      <div className="text-xs text-muted-foreground">{label}</div>
+      <div className="text-lg font-semibold tabular-nums">{value}</div>
+      {trendValue && (
+        <div className={`text-xs flex items-center gap-1 ${trend === 'up' ? 'text-emerald-600' : 'text-red-600'}`}>
+          {trend === 'up' ? <TrendingUp className="h-3 w-3" /> : <TrendingDown className="h-3 w-3" />}
+          {trendValue}
+        </div>
+      )}
+    </div>
+  )
+}

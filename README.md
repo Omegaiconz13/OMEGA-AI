@@ -1,0 +1,227 @@
+# AI Trading Copilot — Phase 1
+
+A web app where I (Z.ai, free for you) act as your trading copilot for MetaTrader 5. Connect your MT5 terminal, chat with me about the markets, get trade proposals with reasoning, and execute through a proper risk engine.
+
+## What's in Phase 1
+
+- **Web UI** (Next.js 16, runs on your Windows PC, accessible from any device on your LAN)
+- **AI Copilot chat** — I'm the default LLM (free for you via Z.ai). Switchable to OpenRouter, Ollama, LM Studio, Google AI, NVIDIA, OpenAI, Anthropic in Settings
+- **MT5 connection** — via a Python FastAPI sidecar that wraps the MetaTrader5 SDK
+- **8 AI tools** — get account info, ticks, candles, positions, propose trades (with risk checks), place/close/modify trades
+- **Risk engine** — vetoes any trade that breaks your rules (kill switch, DD limits, position caps, spread filter, Friday close, news filter)
+- **Live dashboard** — account balance, equity, P&L, watchlist ticks, open positions, kill switch
+- **Manual trade ticket** — with AI-suggested SL/TP and risk-engine pre-flight
+- **Audit log** — every AI message, every tool call, every trade — fully traceable
+- **Demo/Live detection** — auto-detected from your MT5 server string. Live accounts get extra warnings and require SL on every trade.
+- **Copilot + Auto-trade modes** — Copilot (default): I propose, you click confirm. Auto-trade: I execute within guardrails (still passes through the risk engine).
+
+## Markets supported in v1
+
+FX pairs (configurable watchlist), **XAUUSD** (gold), **BTCUSD**, **ETHUSD**.
+
+## Architecture
+
+```
+Browser (your phone/laptop)  ──HTTP+WebSocket──►  Next.js 16 app (port 3000)
+                                                         │
+                                                         │ HTTP localhost:8001
+                                                         ▼
+                                                  Python FastAPI sidecar
+                                                  (mt5-sidecar/main.py)
+                                                         │
+                                                         │ MetaTrader5 SDK
+                                                         ▼
+                                                  MT5 Terminal (Windows)
+```
+
+The Next.js app and the Python sidecar both run on your Windows PC. The browser can be on any device on your LAN (phone, laptop, tablet).
+
+## Quick start (Windows)
+
+### 1. Install prerequisites
+
+- **Python 3.10+** — https://python.org (check "Add to PATH" during install)
+- **MetaTrader 5 terminal** — https://www.metatrader5.com/en/download
+- **Node.js 18+ and Bun** — https://bun.sh
+- **Git** — to clone this repo
+
+### 2. Set up the Python sidecar
+
+Open MT5 terminal and log in to your broker (demo first!).
+
+```powershell
+cd mt5-sidecar
+copy .env.example .env
+# Edit .env and fill in MT5_LOGIN, MT5_PASSWORD, MT5_SERVER
+notepad .env
+pip install -r requirements.txt
+python main.py
+```
+
+You should see:
+```
+[INFO] MT5 sidecar v0.1.0 starting on 0.0.0.0:8001
+[INFO] ✓ Connected to MT5 — login=XXXXX, server=MetaQuotes-Demo
+INFO:     Uvicorn running on http://0.0.0.0:8001
+```
+
+Leave this terminal running.
+
+### 3. Set up the Next.js app
+
+In a new terminal:
+
+```powershell
+cd <project root>
+bun install
+bun run db:push   # creates the SQLite DB
+bun run dev
+```
+
+The app runs on http://localhost:3000 (Next.js direct) or http://localhost:81 (through the bundled Caddy gateway — recommended for full WebSocket support).
+
+### 4. Configure in the UI
+
+Open http://localhost:81 in your browser.
+
+1. Go to **Settings → MT5** tab — verify your login/server are saved. The dashboard should show "Connected to MT5 sidecar" and a "LIVE" badge (not mock).
+2. Go to **Settings → AI Provider** — Z.ai is the default (free for you). Optionally add an API key for another provider (OpenRouter has free models too).
+3. Go to **Settings → Risk** — adjust risk %, DD limits, etc. to your comfort.
+4. Go to **Settings → Watchlist** — add or remove symbols. Defaults: EURUSD, GBPUSD, USDJPY, XAUUSD, BTCUSD, ETHUSD.
+
+### 5. Start trading
+
+- **Dashboard** — see live account + watchlist + positions + kill switch
+- **AI Copilot** — ask me anything: "What's EURUSD doing?", "Should I long gold?", "Audit my open positions"
+- **Trade** — manual ticket with AI-suggested SL/TP, passes through risk engine
+- **Positions** — close or modify SL/TP on any open position
+- **Journal** — AI-written trade reviews (populated as trades close)
+- **Settings → Audit Log** — full audit trail of every action
+
+## What's mocked vs. real
+
+In the sandbox/preview environment, all MT5 calls return mock data so you can explore the UI. When you run the Python sidecar on your Windows PC with MT5 running, all data is real.
+
+To check which mode you're in: look at the top-right of the dashboard — it shows either "Live" (real sidecar) or "Mock" (no sidecar).
+
+## Safety features (always on)
+
+1. **Kill switch** — one button closes all positions + locks trading for 30 min
+2. **Daily drawdown limit** — auto-halts when hit (default 5%)
+3. **Max concurrent positions** (default 3)
+4. **Max positions per symbol** (default 2)
+5. **Spread filter** — rejects trades when spread > 2× normal
+6. **Friday close** — no new trades after 21:00 UTC Friday
+7. **Saturday lock** — market closed
+8. **SL required on live accounts**
+9. **Demo-only by default** — auto-detected from server string
+10. **Full audit log** — every AI decision, every trade, every veto — stored in SQLite
+
+## LLM providers
+
+| Provider | Cost | Setup |
+|---|---|---|
+| **Z.ai (default)** | Free for you | None — works out of the box |
+| OpenRouter | Free tier available | API key from openrouter.ai |
+| Ollama | Free | Install Ollama locally, run `ollama pull llama3.1:8b` |
+| LM Studio | Free | Install LM Studio, start the local server |
+| Google AI | Free tier | API key from aistudio.google.com |
+| NVIDIA NIM | Free tier | API key from build.nvidia.com |
+| OpenAI | Paid | API key from platform.openai.com |
+| Anthropic | Paid | API key from console.anthropic.com |
+
+## What's coming in Phase 2
+
+- Smart Money Concepts analysis (FVG, Order Blocks, BOS/CHoCH, Liquidity, Sessions) — from `smart-money-concepts` repo
+- TradingView chart embed (free widget)
+- Multi-timeframe confluence analysis (W→D→H4→H1→M15 alignment)
+- Correlation matrix (reject trades too correlated with open positions)
+- News calendar filter (MT5 Economic Calendar integration)
+- AI-written trade journal entries (auto-generated on close)
+- Pre-trade approval gate with structured reasoning
+
+## What's coming in Phase 3
+
+- Auto-trade mode with strategy library (MACD-EMA, BBRSI, SMC OB-retest)
+- Backtester with walk-forward + overfitting verdict (from `tradingview-mcp` repo)
+- Regime detection (trend/range/expansion)
+- Strategy manifest system (from `Argus` repo)
+
+## What's coming in Phase 4
+
+- Morning brief automation (scheduled AI summary of the day)
+- Performance dashboard (Sharpe, Calmar, expectancy, R-multiple)
+- Telegram alerts
+- Multi-account support
+- Tauri/PyWebView wrap as Windows desktop .exe installer
+
+## Tech stack
+
+- **Frontend**: Next.js 16, React 19, TypeScript, Tailwind CSS 4, shadcn/ui, Zustand, TanStack Query
+- **Backend (Next.js API routes)**: Node.js, Prisma ORM (SQLite), z-ai-web-dev-sdk
+- **Backend (MT5 sidecar)**: Python, FastAPI, MetaTrader5 SDK
+- **Realtime**: Socket.IO (mini-service on port 3003, gateway-friendly)
+- **Database**: SQLite (shared between Next.js and accessible from Python for journaling)
+
+## File structure
+
+```
+.
+├── src/
+│   ├── app/
+│   │   ├── page.tsx               # Main UI — tabbed single-page app
+│   │   ├── layout.tsx
+│   │   └── api/                   # Next.js API routes
+│   │       ├── chat/              # AI chat endpoint (LLM + tool dispatch)
+│   │       ├── mt5/               # MT5 proxy → sidecar
+│   │       ├── trade/             # Trade placement / close / modify
+│   │       ├── settings/          # Settings CRUD
+│   │       ├── journal/           # Journal entries
+│   │       ├── audit/             # Audit log
+│   │       ├── kill-switch/       # Kill switch activate/deactivate
+│   │       └── conversations/     # Chat history
+│   ├── components/
+│   │   ├── ui/                    # shadcn/ui components
+│   │   └── trading/               # Trading-specific components
+│   │       ├── dashboard.tsx
+│   │       ├── chat.tsx
+│   │       ├── trade.tsx
+│   │       ├── positions.tsx
+│   │       ├── journal.tsx
+│   │       └── settings.tsx
+│   ├── hooks/
+│   │   ├── use-realtime.ts        # Socket.IO hook for ticks/positions
+│   │   ├── use-toast.ts
+│   │   └── use-mobile.ts
+│   └── lib/
+│       ├── db.ts                  # Prisma client
+│       ├── settings.ts            # Settings helpers
+│       ├── llm/
+│       │   └── provider.ts        # 8-provider LLM abstraction
+│       ├── mt5/
+│       │   └── client.ts          # MT5 sidecar client + mock fallback
+│       ├── risk/
+│       │   └── engine.ts          # Risk engine (DD, kill switch, lot sizing)
+│       └── tools/
+│           └── dispatcher.ts      # AI tool dispatcher (8 tools)
+├── prisma/
+│   └── schema.prisma              # Settings, Conversation, Message, Trade, JournalEntry, AuditLog
+├── mt5-sidecar/                   # Python FastAPI sidecar (runs on Windows PC)
+│   ├── main.py
+│   ├── requirements.txt
+│   └── .env.example
+├── mini-services/
+│   └── realtime/                  # Socket.IO service (port 3003)
+│       ├── index.ts
+│       └── package.json
+├── research/                      # 10 cloned trading repos for reference
+└── package.json
+```
+
+## Disclaimer
+
+Trading forex, gold, and crypto carries substantial risk. This software is provided for educational and informational purposes only. Always test on a DEMO account first. Never trade with money you can't afford to lose. The AI can and will make mistakes — that's why every trade passes through the risk engine and (in copilot mode) requires your explicit confirmation.
+
+## License
+
+MIT for the original code in this repo. The `research/` folder contains third-party repositories with their own licenses — see each repo's LICENSE file.

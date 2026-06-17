@@ -1,0 +1,152 @@
+// AI Trading Copilot — Phase 1 schema
+// SQLite-backed. Stores conversations, trades, journal, audit, settings.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+// ────────────────────────────────────────────────────────────────────────────
+// Settings (singleton row, id = "default")
+// ────────────────────────────────────────────────────────────────────────────
+model Settings {
+  id              String   @id @default("default")
+  // MT5 connection
+  mt5Login        String?
+  mt5Server       String?
+  mt5Path         String?
+  mt5ConnectedAt  DateTime?
+  // LLM
+  llmProvider     String   @default("zai") // zai | openrouter | ollama | lmstudio | google | nvidia | openai | anthropic
+  llmModel        String?
+  llmApiKey       String?  // stored locally only; never sent to client
+  llmBaseUrl      String?  // for Ollama / LM Studio / custom OpenAI-compatible
+  // Mode
+  tradeMode       String   @default("copilot") // copilot | auto
+  accountType     String   @default("demo")    // demo | live (auto-detected from server)
+  // Risk config (Phase 1 — full engine lands in Phase 2)
+  riskPerTradePct     Float @default(1.0)
+  maxDailyDrawdownPct Float @default(5.0)
+  maxWeeklyDrawdownPct Float @default(10.0)
+  maxConcurrentPositions Int @default(3)
+  maxPositionsPerSymbol  Int @default(2)
+  spreadFilterMult    Float @default(2.0)
+  newsFilterMinutes   Int   @default(30)
+  fridayCloseHour     Int   @default(21)
+  // Kill switch
+  killSwitchActive    Boolean @default(false)
+  killSwitchUntil     DateTime?
+  // Watchlist (JSON-encoded array of symbols)
+  watchlistJson       String  @default("[]")
+  // Telegram (optional)
+  telegramBotToken    String?
+  telegramChatId      String?
+  // Timestamps
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+}
+
+// ────────────────────────────────────────────────────────────────────────────
+// Conversations & Messages
+// ────────────────────────────────────────────────────────────────────────────
+model Conversation {
+  id        String    @id @default(cuid())
+  title     String    @default("New conversation")
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  messages  Message[]
+}
+
+model Message {
+  id              String      @id @default(cuid())
+  conversationId  String
+  role            String      // user | assistant | tool | system
+  content         String
+  // For assistant messages: which provider + model produced this
+  llmProvider     String?
+  llmModel        String?
+  // Tool calls made by this message (JSON array)
+  toolCallsJson   String?
+  // Tokens / latency tracking
+  promptTokens    Int?
+  completionTokens Int?
+  latencyMs       Int?
+  createdAt       DateTime    @default(now())
+  conversation    Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+
+  @@index([conversationId])
+}
+
+// ────────────────────────────────────────────────────────────────────────────
+// Trades — mirror of MT5 positions + history, with AI context
+// ────────────────────────────────────────────────────────────────────────────
+model Trade {
+  id              String    @id @default(cuid())
+  ticket          Int       @unique // MT5 ticket
+  symbol          String
+  direction       String    // buy | sell
+  volume          Float
+  openPrice       Float
+  closePrice      Float?
+  sl              Float?
+  tp              Float?
+  openTime        DateTime
+  closeTime       DateTime?
+  profit          Float?
+  commission      Float?
+  swap            Float?
+  // AI context
+  aiProposed      Boolean   @default(false)
+  aiReasoningJson String?   // JSON: { summary, smcContext, mtfContext, riskChecks }
+  aiApproved      Boolean   @default(false)
+  strategy        String?
+  magicNumber     Int       @default(0)
+  // Status
+  status          String    @default("open") // open | closed | pending
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  @@index([symbol])
+  @@index([status])
+  @@index([openTime])
+}
+
+// ────────────────────────────────────────────────────────────────────────────
+// Journal — AI-written entries for each closed trade
+// ────────────────────────────────────────────────────────────────────────────
+model JournalEntry {
+  id          String   @id @default(cuid())
+  tradeId     String?  // optional link to a Trade
+  ticket      Int?
+  type        String   // trade_close | daily_summary | ai_observation | manual
+  title       String
+  content     String   // markdown body
+  tagsJson    String   @default("[]")
+  pnl         Float?
+  createdAt   DateTime @default(now())
+
+  @@index([type])
+  @@index([createdAt])
+}
+
+// ────────────────────────────────────────────────────────────────────────────
+// Audit log — every tool call, every AI message, every trade action
+// ────────────────────────────────────────────────────────────────────────────
+model AuditLog {
+  id         String   @id @default(cuid())
+  category   String   // llm | tool | trade | risk | system
+  action     String   // e.g. "llm.chat", "mt5.place_order", "risk.veto", "kill_switch.activated"
+  payloadJson String  // full context
+  outcome    String?  // success | error | vetoed
+  errorMsg   String?
+  durationMs Int?
+  createdAt  DateTime @default(now())
+
+  @@index([category])
+  @@index([createdAt])
+  @@index([action])
+}
