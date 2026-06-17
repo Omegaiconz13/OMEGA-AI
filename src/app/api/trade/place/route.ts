@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { placeTrade, getAccountInfo, getPositions, getTicks } from '@/lib/mt5/client'
-import { getRiskConfig, evaluateTrade, logAudit } from '@/lib/risk/engine'
+import { placeTrade } from '@/lib/mt5/client'
+import { getRiskConfig, evaluateTradeComprehensive, logAudit } from '@/lib/risk/engine'
 import { db } from '@/lib/db'
 
 export const runtime = 'nodejs'
@@ -24,34 +24,9 @@ export async function POST(req: NextRequest) {
     }
 
     const cfg = await getRiskConfig()
-    const [account, positions] = await Promise.all([getAccountInfo(), getPositions()])
 
-    // Fetch current spread for the symbol
-    let spread: number | undefined
-    let normalSpread: number | undefined
-    try {
-      const ticks = await getTicks([trade.symbol])
-      if (ticks.length > 0) {
-        spread = ticks[0].spread
-        // Approximate "normal spread" as a fraction of the price — Phase 2 will track real baseline
-        normalSpread = trade.symbol.startsWith('BTC') || trade.symbol.startsWith('ETH')
-          ? ticks[0].ask * 0.0005
-          : trade.symbol.includes('JPY')
-            ? 0.02
-            : 0.0002
-      }
-    } catch {
-      // tick fetch failed — proceed without spread filter
-    }
-
-    const verdict = await evaluateTrade({
-      cfg,
-      account,
-      positions,
-      trade,
-      spread,
-      normalSpread,
-    })
+    // Phase 2: comprehensive risk evaluation (correlation + news + symbol info)
+    const verdict = await evaluateTradeComprehensive({ cfg, trade })
 
     if (!verdict.ok) {
       await logAudit({

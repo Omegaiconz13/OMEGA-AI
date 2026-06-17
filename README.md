@@ -1,19 +1,33 @@
-# AI Trading Copilot — Phase 1
+# AI Trading Copilot — Phase 2
 
-A web app where I (Z.ai, free for you) act as your trading copilot for MetaTrader 5. Connect your MT5 terminal, chat with me about the markets, get trade proposals with reasoning, and execute through a proper risk engine.
+A web app where I (Z.ai, free for you) act as your trading copilot for MetaTrader 5. Connect your MT5 terminal, chat with me about the markets, get trade proposals with reasoning backed by Smart Money Concepts + multi-timeframe confluence analysis, and execute through a proper risk engine that includes correlation + news filters.
 
-## What's in Phase 1
+## What's in Phase 2 (on top of Phase 1)
+
+- **Smart Money Concepts analysis** — runs the `smartmoneyconcepts` Python library inside the sidecar. Detects: Fair Value Gaps, Order Blocks (with volume strength), BOS/CHoCH, Liquidity zones (equal highs/lows), Swing highs/lows, Retracements. Exposed as `/smc/analyze` API and `analyze_smc` AI tool.
+- **Multi-Timeframe Confluence** — analyzes W1/D1/H4/H1/M15 in parallel, computes bias per timeframe, returns an overall confluence score (0-100) + recommendation. Exposed as `/api/smc/mtf` API and `multi_timeframe_analysis` AI tool.
+- **TradingView Chart tab** — embedded free TradingView widget (M15 → W1), with the SMC panel and MTF panel side-by-side. Auto-refreshes every 60-120s.
+- **MTF Snapshot on Dashboard** — at-a-glance bias + confluence score per watchlist symbol.
+- **Risk engine upgrades**:
+  - **Correlation matrix** — every trade now checked against 30-day D1 Pearson correlation with open positions. Rejects if |corr| > 0.8 with any open position.
+  - **News calendar filter** — pulls high-impact events from MT5 Economic Calendar. Rejects trades within ±30min of high-impact news on the symbol's currencies.
+  - **Real symbol-info-based lot sizing** — uses actual `tickValue`/`tickSize`/`volumeMin`/`volumeMax`/`volumeStep` from MT5 (no more heuristic defaults).
+- **Auto-journaling** — when a position closes, the LLM is called with the trade context (entry, exit, P&L, hold time, AI reasoning at entry) and writes a structured journal entry automatically. Kill-switch events also generate a journal entry.
+- **4 new AI tools** — `analyze_smc`, `multi_timeframe_analysis`, `check_news`, `get_correlation`. Total AI tools: 12.
+- **Updated system prompt** — I now follow a structured analysis workflow before proposing trades: MTF confluence → SMC on H4 → news check → correlation check → propose → execute.
+
+## What's in Phase 1 (still all there)
 
 - **Web UI** (Next.js 16, runs on your Windows PC, accessible from any device on your LAN)
 - **AI Copilot chat** — I'm the default LLM (free for you via Z.ai). Switchable to OpenRouter, Ollama, LM Studio, Google AI, NVIDIA, OpenAI, Anthropic in Settings
 - **MT5 connection** — via a Python FastAPI sidecar that wraps the MetaTrader5 SDK
-- **8 AI tools** — get account info, ticks, candles, positions, propose trades (with risk checks), place/close/modify trades
-- **Risk engine** — vetoes any trade that breaks your rules (kill switch, DD limits, position caps, spread filter, Friday close, news filter)
+- **8 Phase 1 AI tools** — get account info, ticks, candles, positions, propose trades (with risk checks), place/close/modify trades
+- **Risk engine** — vetoes any trade that breaks your rules (kill switch, DD limits, position caps, spread filter, Friday close, SL required on live)
 - **Live dashboard** — account balance, equity, P&L, watchlist ticks, open positions, kill switch
 - **Manual trade ticket** — with AI-suggested SL/TP and risk-engine pre-flight
-- **Audit log** — every AI message, every tool call, every trade — fully traceable
-- **Demo/Live detection** — auto-detected from your MT5 server string. Live accounts get extra warnings and require SL on every trade.
-- **Copilot + Auto-trade modes** — Copilot (default): I propose, you click confirm. Auto-trade: I execute within guardrails (still passes through the risk engine).
+- **Audit log** — every AI message, every tool call, every trade, every risk veto — fully traceable
+- **Demo/Live detection** — auto-detected from your MT5 server string.
+- **Copilot + Auto-trade modes**
 
 ## Markets supported in v1
 

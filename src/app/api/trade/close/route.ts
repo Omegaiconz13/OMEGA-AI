@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { closePosition } from '@/lib/mt5/client'
+import { closePosition, getPositions } from '@/lib/mt5/client'
 import { logAudit } from '@/lib/risk/engine'
+import { writeJournalEntryForClose } from '@/lib/journal/auto'
 import { db } from '@/lib/db'
 
 export const runtime = 'nodejs'
@@ -13,13 +14,48 @@ export async function POST(req: NextRequest) {
     if (!ticket) {
       return NextResponse.json({ ok: false, error: 'ticket required' }, { status: 400 })
     }
+
+    // Fetch the position BEFORE closing so we have entry info for journaling
+    const positions = await getPositions()
+    const position = positions.find((p) => p.ticket === ticket)
+
     const result = await closePosition(ticket)
+
     if (result.ok) {
       await db.trade.updateMany({
         where: { ticket },
-        data: { status: 'closed', closeTime: new Date() },
+        data: {
+          status: 'closed',
+          closeTime: new Date(),
+          closePrice: position?.currentPrice ?? null,
+          profit: position?.profit ?? null,
+        },
       })
+
+      // Phase 2: Auto-write AI journal entry
+      if (position) {
+        const tradeRow = await db.trade.findFirst({ where: { ticket } })
+        writeJournalEntryForClose({
+          ticket,
+          symbol: position.symbol,
+          direction: position.type,
+          volume: position.volume,
+          openPrice: position.openPrice,
+          closePrice: position.currentPrice,
+          profit: position.profit,
+          openTime: new Date(position.openTime * 1000).toISOString(),
+          closeTime: new Date().toISOString(),
+          comment: position.comment,
+          sl: position.sl,
+          tp: position.tp,
+          aiReasoning: tradeRow?.aiReasoningJson,
+        }).catch((err) => {
+          // Don't fail the close if journaling fails
+          console.error('[journal] auto-write error', err)
+        })
+      }
     }
+
     await logAudit({
       category: 'trade',
       action: 'manual.close_position',

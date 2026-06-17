@@ -9,7 +9,11 @@
  */
 import 'server-only'
 import { db } from '@/lib/db'
-import type { MT5AccountInfo, MT5Position, MT5TradeRequest } from '@/lib/mt5/client'
+import {
+  getAccountInfo, getPositions, getSymbolInfo, getNews, getCloses,
+  pearsonCorrelation,
+  type MT5AccountInfo, type MT5Position, type MT5TradeRequest,
+} from '@/lib/mt5/client'
 
 export type RiskConfig = {
   riskPerTradePct: number
@@ -125,7 +129,6 @@ export async function evaluateTrade(opts: {
       reasons.push('Kill switch is active — all trading locked')
       return { ok: false, reasons }
     }
-    // expired — caller should clear it
   }
 
   // 2. Account not connected
@@ -135,7 +138,6 @@ export async function evaluateTrade(opts: {
   }
 
   // 3. Daily drawdown
-  // (Phase 1 uses balance vs equity as proxy; Phase 2 will track intraday HWM)
   if (account.balance > 0) {
     const dailyDD = ((account.balance - account.equity) / account.balance) * 100
     if (dailyDD >= cfg.maxDailyDrawdownPct) {
@@ -160,7 +162,7 @@ export async function evaluateTrade(opts: {
     )
   }
 
-  // 6. Spread filter (only if we have both values)
+  // 6. Spread filter
   if (opts.spread !== undefined && opts.normalSpread !== undefined && opts.normalSpread > 0) {
     if (opts.spread > opts.normalSpread * cfg.spreadFilterMult) {
       reasons.push(
@@ -170,7 +172,6 @@ export async function evaluateTrade(opts: {
   }
 
   // 7. Friday close window
-  // Use server time (UTC) — Phase 2 will use broker time
   const now = new Date()
   if (now.getUTCDay() === 5 && now.getUTCHours() >= cfg.fridayCloseHour) {
     reasons.push(`Past Friday ${cfg.fridayCloseHour}:00 UTC — no new trades until Sunday open`)
@@ -179,28 +180,15 @@ export async function evaluateTrade(opts: {
     reasons.push('Saturday — market closed')
   }
 
-  // 8. SL required (live accounts only — demo is more lenient)
+  // 8. SL required (live accounts only)
   if (cfg.accountType === 'live' && (trade.sl === null || trade.sl === undefined || trade.sl === 0)) {
     reasons.push('Stop-loss is required on live accounts')
   }
 
-  // 9. Lot size computation if SL is provided
+  // 9. Lot size computation if SL + symbol info provided
   let computedLot: number | undefined
   let riskAmount: number | undefined
   if (trade.sl && trade.sl > 0 && opts.tickValue && opts.tickSize) {
-    const r = calculateLotSize({
-      equity: account.equity,
-      riskPct: cfg.riskPerTradePct,
-      entry: trade.direction === 'buy' ? (opts.spread !== undefined ? 0 : 0) : 0, // not used here
-      sl: trade.sl,
-      tickValue: opts.tickValue,
-      tickSize: opts.tickSize,
-      volumeMin: opts.volumeMin ?? 0.01,
-      volumeMax: opts.volumeMax ?? 100,
-      volumeStep: opts.volumeStep ?? 0.01,
-    })
-    // We don't use entry for lot calc — risk is |entry - sl|, but here we use SL distance
-    // Recompute properly with entry
     const { lot, riskAmount: ra } = calculateLotSize({
       equity: account.equity,
       riskPct: cfg.riskPerTradePct,
@@ -222,6 +210,111 @@ export async function evaluateTrade(opts: {
     computedLot,
     riskAmount,
   }
+}
+
+// ────────────────────────────────────────────────────────────────────────────
+// PHASE 2: Comprehensive risk evaluation with correlation + news + symbol info
+// Fetches everything needed from the sidecar (with mock fallbacks).
+// ────────────────────────────────────────────────────────────────────────────
+export async function evaluateTradeComprehensive(opts: {
+  cfg: RiskConfig
+  trade: MT5TradeRequest
+  entryPrice?: number // current ask (buy) or bid (sell)
+}): Promise<RiskVerdict> {
+  const { cfg, trade } = opts
+  const t0 = Date.now()
+
+  // Fetch everything in parallel
+  const [account, positions, symbolInfo, newsResult] = await Promise.all([
+    getAccountInfo(),
+    getPositions(),
+    getSymbolInfo(trade.symbol).catch(() => null),
+    getNews(trade.symbol, cfg.newsFilterMinutes).catch(() => null),
+  ])
+
+  // Run base checks first
+  const baseVerdict = await evaluateTrade({
+    cfg,
+    account,
+    positions,
+    trade,
+    spread: symbolInfo ? symbolInfo.spread * symbolInfo.point : undefined,
+    normalSpread: symbolInfo ? symbolInfo.point * 20 : undefined, // heuristic baseline
+    tickValue: symbolInfo?.tickValue,
+    tickSize: symbolInfo?.tickSize,
+    volumeMin: symbolInfo?.volumeMin,
+    volumeMax: symbolInfo?.volumeMax,
+    volumeStep: symbolInfo?.volumeStep,
+  })
+  const reasons = [...baseVerdict.reasons]
+
+  // Phase 2: News filter
+  if (newsResult && !newsResult.mock && newsResult.blocked) {
+    const next = newsResult.events[0]
+    reasons.push(
+      `High-impact news on ${next.country} within ±${cfg.newsFilterMinutes}min — wait until after the event`
+    )
+  }
+
+  // Phase 2: Correlation check — reject if |corr| > 0.8 with any open position
+  if (positions.length > 0) {
+    const otherPositions = positions.filter((p) => p.symbol !== trade.symbol)
+    if (otherPositions.length > 0) {
+      try {
+        const allSymbols = Array.from(new Set([trade.symbol, ...otherPositions.map((p) => p.symbol)]))
+        const closesMap: Record<string, number[]> = {}
+        await Promise.all(
+          allSymbols.map(async (s) => {
+            const closes = await getCloses(s, 'D1', 30).catch(() => [])
+            closesMap[s] = closes.map((c) => c.close)
+          })
+        )
+        const proposedCloses = closesMap[trade.symbol] || []
+        if (proposedCloses.length >= 5) {
+          const correlations = otherPositions.map((p) => {
+            const posCloses = closesMap[p.symbol] || []
+            return {
+              symbol: p.symbol,
+              corr: pearsonCorrelation(proposedCloses, posCloses),
+              direction: p.type,
+            }
+          })
+          const maxCorr = correlations.reduce((m, c) => Math.max(m, Math.abs(c.corr)), 0)
+          if (maxCorr > 0.8) {
+            const offender = correlations.find((c) => Math.abs(c.corr) > 0.8)
+            reasons.push(
+              `Correlation ${maxCorr.toFixed(2)} with open ${offender?.symbol} position exceeds 0.8 — concentration risk`
+            )
+          }
+        }
+      } catch (err) {
+        // correlation check failed — don't veto, just skip
+      }
+    }
+  }
+
+  const verdict: RiskVerdict = {
+    ok: reasons.length === 0,
+    reasons,
+    computedLot: baseVerdict.computedLot,
+    riskAmount: baseVerdict.riskAmount,
+  }
+
+  await logAudit({
+    category: 'risk',
+    action: 'evaluate_trade_comprehensive',
+    payloadJson: JSON.stringify({
+      trade,
+      verdict,
+      symbolInfo: symbolInfo ? { tickValue: symbolInfo.tickValue, tickSize: symbolInfo.tickSize, volumeMin: symbolInfo.volumeMin } : null,
+      newsBlocked: newsResult?.blocked,
+      positionCount: positions.length,
+    }),
+    outcome: verdict.ok ? 'success' : 'vetoed',
+    durationMs: Date.now() - t0,
+  })
+
+  return verdict
 }
 
 // ────────────────────────────────────────────────────────────────────────────

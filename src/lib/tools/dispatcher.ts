@@ -168,6 +168,90 @@ export const TOOL_SPECS: LLMTool[] = [
       parameters: { type: 'object', properties: {}, required: [] },
     },
   },
+  // ─── Phase 2: SMC, MTF, correlation, news ───
+  {
+    type: 'function',
+    function: {
+      name: 'analyze_smc',
+      description:
+        'Run Smart Money Concepts analysis on a symbol/timeframe. Returns: recent swings (highs/lows), BOS/CHoCH events, active Fair Value Gaps, Order Blocks (with volume strength + mitigation status), Liquidity zones (equal highs/lows), and current retracement depth. Use this to identify institutional footprints before proposing trades.',
+      parameters: {
+        type: 'object',
+        properties: {
+          symbol: { type: 'string', description: 'e.g. "EURUSD"' },
+          timeframe: {
+            type: 'string',
+            enum: ['M5', 'M15', 'M30', 'H1', 'H4', 'D1', 'W1'],
+            description: 'Timeframe to analyze (H4 is a good default for intraday/swing)',
+          },
+          count: {
+            type: 'integer',
+            minimum: 50,
+            maximum: 1000,
+            description: 'Number of candles to analyze (default 200)',
+          },
+        },
+        required: ['symbol', 'timeframe'],
+      },
+    },
+  },
+  {
+    type: 'function',
+    function: {
+      name: 'multi_timeframe_analysis',
+      description:
+        'Run multi-timeframe confluence analysis on a symbol. Pulls SMC analysis for W1, D1, H4, H1, M15 and returns a structured alignment matrix: bias per timeframe (bullish/bearish/neutral), key levels (BOS, OB, FVG), and overall confluence score (0-100). Use this BEFORE proposing any trade — high-confluence setups only.',
+      parameters: {
+        type: 'object',
+        properties: {
+          symbol: { type: 'string', description: 'e.g. "XAUUSD"' },
+        },
+        required: ['symbol'],
+      },
+    },
+  },
+  {
+    type: 'function',
+    function: {
+      name: 'check_news',
+      description:
+        'Check the MT5 Economic Calendar for high-impact news affecting a symbol within the next N minutes. Returns list of events + whether trading should be paused. Use this before proposing trades to avoid news-driven volatility.',
+      parameters: {
+        type: 'object',
+        properties: {
+          symbol: { type: 'string', description: 'e.g. "EURUSD" — extracts EUR and USD currencies' },
+          minutes: {
+            type: 'integer',
+            minimum: 5,
+            maximum: 1440,
+            description: 'Window in minutes around now to check (default 30)',
+          },
+        },
+        required: ['symbol'],
+      },
+    },
+  },
+  {
+    type: 'function',
+    function: {
+      name: 'get_correlation',
+      description:
+        'Compute the Pearson correlation between a proposed symbol and every currently open position. Returns correlation matrix + whether any correlation exceeds the safe threshold (default 0.8). Use this before opening a new position to avoid concentration risk.',
+      parameters: {
+        type: 'object',
+        properties: {
+          symbol: { type: 'string', description: 'Proposed symbol to check' },
+          threshold: {
+            type: 'number',
+            minimum: 0.5,
+            maximum: 0.99,
+            description: 'Reject if |corr| > threshold (default 0.8)',
+          },
+        },
+        required: ['symbol'],
+      },
+    },
+  },
 ]
 
 // ────────────────────────────────────────────────────────────────────────────
@@ -342,6 +426,153 @@ export async function dispatchTool(
           durationMs: Date.now() - t0,
         })
         data = result
+        break
+      }
+      // ─── Phase 2 tools ───
+      case 'analyze_smc': {
+        const symbol = args.symbol as string
+        const timeframe = (args.timeframe as string) || 'H4'
+        const count = (args.count as number) || 200
+        const result = await mt5.getSMCAnalysis(symbol, timeframe, count)
+        // Trim large arrays for LLM consumption — keep last 5 of each
+        data = {
+          symbol: result.symbol,
+          timeframe: result.timeframe,
+          lastClose: result.lastClose,
+          lastTime: result.lastTime,
+          mock: result.mock,
+          summary: {
+            swingCount: result.swings.length,
+            recentSwing: result.swings[result.swings.length - 1] || null,
+            latestBOSChoCH: result.bos_choch[result.bos_choch.length - 1] || null,
+            activeFVGs: result.fvg.filter((f) => !f.mitigated).slice(-3),
+            activeOrderBlocks: result.order_blocks.filter((o) => !o.mitigated).slice(-3),
+            unsweptLiquidity: result.liquidity.filter((l) => !l.swept).slice(-3),
+            retracement: result.retracement,
+          },
+          // Include full arrays too so the LLM can reason about specifics
+          swings: result.swings.slice(-5),
+          bos_choch: result.bos_choch.slice(-5),
+          fvg: result.fvg.slice(-5),
+          order_blocks: result.order_blocks.slice(-5),
+          liquidity: result.liquidity.slice(-5),
+        }
+        break
+      }
+      case 'multi_timeframe_analysis': {
+        const symbol = args.symbol as string
+        const timeframes = ['W1', 'D1', 'H4', 'H1', 'M15']
+        // Run all 5 analyses in parallel
+        const results = await Promise.all(
+          timeframes.map((tf) => mt5.getSMCAnalysis(symbol, tf, 200).catch(() => null))
+        )
+        // Build alignment matrix
+        const matrix = timeframes.map((tf, i) => {
+          const r = results[i]
+          if (!r) return { timeframe: tf, bias: 'unknown', error: true }
+          // Determine bias from latest BOS/CHoCH + retracement direction
+          const lastEvent = r.bos_choch[r.bos_choch.length - 1]
+          const retr = r.retracement
+          let bias: 'bullish' | 'bearish' | 'neutral' = 'neutral'
+          if (lastEvent) {
+            bias = lastEvent.direction as 'bullish' | 'bearish'
+          }
+          if (retr && retr.direction !== 'none') {
+            // Retracement direction confirms or tempers bias
+            if (retr.direction === bias) bias = bias
+            else if (retr.current_pct > 70) bias = 'neutral'
+          }
+          return {
+            timeframe: tf,
+            bias,
+            lastClose: r.lastClose,
+            latestBOSChoCH: lastEvent,
+            activeOBs: r.order_blocks.filter((o) => !o.mitigated).slice(-2),
+            activeFVGs: r.fvg.filter((f) => !f.mitigated).slice(-2),
+            retracement: retr,
+            mock: r.mock,
+          }
+        })
+        // Compute confluence score: how many timeframes agree?
+        const bullCount = matrix.filter((m) => m.bias === 'bullish').length
+        const bearCount = matrix.filter((m) => m.bias === 'bearish').length
+        const maxAgree = Math.max(bullCount, bearCount)
+        const confluenceScore = Math.round((maxAgree / timeframes.length) * 100)
+        const overallBias = bullCount > bearCount ? 'bullish' : bearCount > bullCount ? 'bearish' : 'neutral'
+        data = {
+          symbol,
+          matrix,
+          summary: {
+            bullishCount: bullCount,
+            bearishCount: bearCount,
+            neutralCount: matrix.filter((m) => m.bias === 'neutral').length,
+            confluenceScore,
+            overallBias,
+            recommendation:
+              confluenceScore >= 80 ? 'high-confluence setup — proceed if other checks pass'
+              : confluenceScore >= 60 ? 'moderate confluence — proceed with caution'
+              : 'low confluence — wait for better alignment',
+          },
+        }
+        break
+      }
+      case 'check_news': {
+        const symbol = args.symbol as string
+        const minutes = (args.minutes as number) || 30
+        const result = await mt5.getNews(symbol, minutes)
+        data = result
+        break
+      }
+      case 'get_correlation': {
+        const symbol = args.symbol as string
+        const threshold = (args.threshold as number) || 0.8
+        // Get open positions
+        const positions = await mt5.getPositions()
+        if (positions.length === 0) {
+          data = {
+            symbol,
+            positions: [],
+            correlations: [],
+            maxAbsCorrelation: 0,
+            blocked: false,
+            message: 'No open positions — no correlation risk',
+          }
+          break
+        }
+        // Fetch D1 closes for proposed symbol + all position symbols (in parallel)
+        const allSymbols = Array.from(new Set([symbol, ...positions.map((p) => p.symbol)]))
+        const closesMap: Record<string, number[]> = {}
+        await Promise.all(
+          allSymbols.map(async (s) => {
+            const closes = await mt5.getCloses(s, 'D1', 30).catch(() => [])
+            closesMap[s] = closes.map((c) => c.close)
+          })
+        )
+        // Compute correlation of proposed symbol vs each position symbol
+        const proposedCloses = closesMap[symbol] || []
+        const correlations = positions.map((p) => {
+          const posCloses = closesMap[p.symbol] || []
+          const corr = mt5.pearsonCorrelation(proposedCloses, posCloses)
+          return {
+            positionTicket: p.ticket,
+            positionSymbol: p.symbol,
+            positionDirection: p.type,
+            correlation: Math.round(corr * 100) / 100,
+            exceeds: Math.abs(corr) > threshold,
+          }
+        })
+        const maxAbs = correlations.reduce((m, c) => Math.max(m, Math.abs(c.correlation)), 0)
+        data = {
+          symbol,
+          threshold,
+          correlations,
+          maxAbsCorrelation: Math.round(maxAbs * 100) / 100,
+          blocked: maxAbs > threshold,
+          message:
+            maxAbs > threshold
+              ? `Blocked: |corr|=${maxAbs.toFixed(2)} exceeds threshold ${threshold} with at least one open position`
+              : `OK: max |corr|=${maxAbs.toFixed(2)} under threshold ${threshold}`,
+        }
         break
       }
       default:

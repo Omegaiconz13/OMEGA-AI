@@ -10,9 +10,12 @@ import { ScrollArea } from '@/components/ui/scroll-area'
 import {
   Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
 } from '@/components/ui/table'
+import { WatchlistMTF } from './watchlist-mtf'
+
+const DEFAULT_WATCHLIST = ['EURUSD', 'GBPUSD', 'USDJPY', 'XAUUSD', 'BTCUSD', 'ETHUSD']
 
 export function Dashboard({ onNavigate }: { onNavigate: (tab: string) => void }) {
-  const rt = useRealtime(['EURUSD', 'GBPUSD', 'USDJPY', 'XAUUSD', 'BTCUSD', 'ETHUSD'])
+  const rt = useRealtime(DEFAULT_WATCHLIST)
   const [now, setNow] = useState(Date.now())
   useEffect(() => {
     const t = setInterval(() => setNow(Date.now()), 1000)
@@ -183,6 +186,9 @@ export function Dashboard({ onNavigate }: { onNavigate: (tab: string) => void })
           </ScrollArea>
         </CardContent>
       </Card>
+
+      {/* Phase 2: Multi-Timeframe Confluence Snapshot */}
+      <WatchlistMTF symbols={DEFAULT_WATCHLIST} />
 
       {/* Open positions */}
       <Card>

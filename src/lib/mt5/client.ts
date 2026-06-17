@@ -343,3 +343,232 @@ export async function closeAllPositions(): Promise<{ ok: boolean; closed: number
     { method: 'POST' }
   )
 }
+
+// ────────────────────────────────────────────────────────────────────────────
+// Phase 2: Symbol info, news, historical closes, SMC analysis
+// ────────────────────────────────────────────────────────────────────────────
+export type MT5SymbolInfo = {
+  symbol: string
+  digits: number
+  point: number
+  tickSize: number
+  tickValue: number
+  volumeMin: number
+  volumeMax: number
+  volumeStep: number
+  spread: number
+  stopsLevel: number
+  bid: number
+  ask: number
+  visible: boolean
+  connected: boolean
+}
+
+export type MT5NewsEvent = {
+  event_id: string
+  time: string
+  country: string
+  importance: number
+  impact: string
+}
+
+export type MT5NewsResult = {
+  symbol: string
+  currencies: string[]
+  window_minutes: number
+  events: MT5NewsEvent[]
+  blocked: boolean
+  mock?: boolean
+}
+
+export type MT5ClosePoint = {
+  time: number
+  close: number
+}
+
+export type SMCEvent = {
+  time: string
+  direction: 'bullish' | 'bearish' | 'none'
+  level?: number | null
+  top?: number
+  bottom?: number
+  volume?: number
+  percentage?: number
+  mitigated?: boolean
+  swept?: boolean
+  kind?: string  // for BOS/CHoCH
+  type?: string  // for swings: 'high' | 'low'
+}
+
+export type SMCAnalysisResult = {
+  symbol: string
+  timeframe: string
+  count: number
+  lastTime: string
+  lastClose: number
+  swings: SMCEvent[]
+  bos_choch: SMCEvent[]
+  fvg: SMCEvent[]
+  order_blocks: SMCEvent[]
+  liquidity: SMCEvent[]
+  retracement: {
+    direction: string
+    current_pct: number
+    deepest_pct: number
+  } | null
+  mock: boolean
+  error?: string
+}
+
+// Mock symbol info for the 6 default symbols
+const MOCK_SYMBOL_INFO: Record<string, Omit<MT5SymbolInfo, 'symbol' | 'connected'>> = {
+  EURUSD: { digits: 5, point: 0.00001, tickSize: 0.00001, tickValue: 1.0, volumeMin: 0.01, volumeMax: 100, volumeStep: 0.01, spread: 12, stopsLevel: 0, bid: 0, ask: 0, visible: true },
+  GBPUSD: { digits: 5, point: 0.00001, tickSize: 0.00001, tickValue: 1.0, volumeMin: 0.01, volumeMax: 100, volumeStep: 0.01, spread: 15, stopsLevel: 0, bid: 0, ask: 0, visible: true },
+  USDJPY: { digits: 3, point: 0.001, tickSize: 0.001, tickValue: 0.65, volumeMin: 0.01, volumeMax: 100, volumeStep: 0.01, spread: 12, stopsLevel: 0, bid: 0, ask: 0, visible: true },
+  XAUUSD: { digits: 2, point: 0.01, tickSize: 0.01, tickValue: 1.0, volumeMin: 0.01, volumeMax: 100, volumeStep: 0.01, spread: 20, stopsLevel: 0, bid: 0, ask: 0, visible: true },
+  BTCUSD: { digits: 2, point: 0.01, tickSize: 0.01, tickValue: 1.0, volumeMin: 0.01, volumeMax: 100, volumeStep: 0.01, spread: 50, stopsLevel: 0, bid: 0, ask: 0, visible: true },
+  ETHUSD: { digits: 2, point: 0.01, tickSize: 0.01, tickValue: 1.0, volumeMin: 0.01, volumeMax: 100, volumeStep: 0.01, spread: 50, stopsLevel: 0, bid: 0, ask: 0, visible: true },
+}
+
+export async function getSymbolInfo(symbol: string): Promise<MT5SymbolInfo> {
+  return sidecarCall<MT5SymbolInfo>(
+    `/mt5/symbol_info?symbol=${encodeURIComponent(symbol)}`,
+    () => ({
+      symbol,
+      connected: false,
+      ...(MOCK_SYMBOL_INFO[symbol.toUpperCase()] || MOCK_SYMBOL_INFO.EURUSD),
+    })
+  )
+}
+
+export async function getNews(symbol: string, minutes = 30): Promise<MT5NewsResult> {
+  return sidecarCall<MT5NewsResult>(
+    `/mt5/news?symbol=${encodeURIComponent(symbol)}&minutes=${minutes}`,
+    () => ({
+      symbol,
+      currencies: [],
+      window_minutes: minutes,
+      events: [],
+      blocked: false,
+      mock: true,
+    })
+  )
+}
+
+export async function getCloses(symbol: string, timeframe = 'D1', count = 30): Promise<MT5ClosePoint[]> {
+  return sidecarCall<MT5ClosePoint[]>(
+    `/mt5/closes?symbol=${encodeURIComponent(symbol)}&timeframe=${timeframe}&count=${count}`,
+    () => {
+      // Mock 30 daily closes
+      const base = MOCK_SYMBOL_INFO[symbol.toUpperCase()]?.tickSize || 0.0001
+      const out: MT5ClosePoint[] = []
+      const now = Math.floor(Date.now() / 1000)
+      let p = 1.085
+      for (let i = 30; i >= 1; i--) {
+        p += (Math.random() - 0.5) * 0.005
+        out.push({ time: now - i * 86400, close: p })
+      }
+      return out
+    }
+  )
+}
+
+export async function getSMCAnalysis(
+  symbol: string,
+  timeframe: string,
+  count = 200,
+  swingLength = 10
+): Promise<SMCAnalysisResult> {
+  return sidecarCall<SMCAnalysisResult>(
+    `/smc/analyze?symbol=${encodeURIComponent(symbol)}&timeframe=${timeframe}&count=${count}&swing_length=${swingLength}`,
+    () => mockSMCAnalysis(symbol, timeframe)
+  )
+}
+
+// Pearson correlation between two close-price series (returns to common length)
+export function pearsonCorrelation(a: number[], b: number[]): number {
+  const n = Math.min(a.length, b.length)
+  if (n < 3) return 0
+  const aa = a.slice(a.length - n)
+  const bb = b.slice(b.length - n)
+  // Use returns not raw prices
+  const ra: number[] = []
+  const rb: number[] = []
+  for (let i = 1; i < n; i++) {
+    ra.push(aa[i] / aa[i - 1] - 1)
+    rb.push(bb[i] / bb[i - 1] - 1)
+  }
+  const ma = ra.reduce((s, x) => s + x, 0) / ra.length
+  const mb = rb.reduce((s, x) => s + x, 0) / rb.length
+  let num = 0, da = 0, db = 0
+  for (let i = 0; i < ra.length; i++) {
+    num += (ra[i] - ma) * (rb[i] - mb)
+    da += (ra[i] - ma) ** 2
+    db += (rb[i] - mb) ** 2
+  }
+  if (da === 0 || db === 0) return 0
+  return num / Math.sqrt(da * db)
+}
+
+// ────────────────────────────────────────────────────────────────────────────
+// Mock SMC analysis (used when sidecar not running)
+// ────────────────────────────────────────────────────────────────────────────
+function mockSMCAnalysis(symbol: string, timeframe: string): SMCAnalysisResult {
+  const base_prices: Record<string, number> = {
+    EURUSD: 1.085, GBPUSD: 1.268, USDJPY: 156.4,
+    XAUUSD: 2348.5, BTCUSD: 67250, ETHUSD: 3520,
+  }
+  const base = base_prices[symbol.toUpperCase()] || 1.0
+  const digits = symbol.toUpperCase() in ['USDJPY', 'XAUUSD', 'BTCUSD', 'ETHUSD'] ? 2 : 5
+  const now = new Date()
+  const h = (n: number) => new Date(now.getTime() - n * 3600_000).toISOString()
+
+  return {
+    symbol,
+    timeframe,
+    count: 200,
+    lastTime: now.toISOString(),
+    lastClose: base,
+    mock: true,
+    swings: Array.from({ length: 8 }, (_, i) => ({
+      time: h(8 * (8 - i)),
+      type: i % 2 === 0 ? 'high' : 'low',
+      direction: i % 2 === 0 ? 'bullish' : 'bearish',
+      level: base * (1 + (Math.random() - 0.5) * 0.01),
+    })),
+    bos_choch: [
+      { time: h(2), kind: 'BOS', direction: 'bullish', level: base },
+    ],
+    fvg: Array.from({ length: 3 }, (_, i) => {
+      const top = base * (1 + (Math.random() - 0.3) * 0.005)
+      return {
+        time: h(12 * (3 - i)),
+        direction: Math.random() > 0.5 ? 'bullish' : 'bearish',
+        top,
+        bottom: top - base * 0.002,
+        mitigated: Math.random() > 0.5,
+      }
+    }),
+    order_blocks: Array.from({ length: 3 }, (_, i) => {
+      const top = base * (1 + (Math.random() - 0.5) * 0.005)
+      return {
+        time: h(8 * (3 - i)),
+        direction: Math.random() > 0.5 ? 'bullish' : 'bearish',
+        top,
+        bottom: top - base * 0.003,
+        volume: Math.floor(Math.random() * 5000 + 100),
+        percentage: Math.random() * 45 + 50,
+        mitigated: Math.random() > 0.6,
+      }
+    }),
+    liquidity: [
+      { time: h(4), direction: 'bullish', level: base * 1.005, swept: false },
+      { time: h(8), direction: 'bearish', level: base * 0.995, swept: true },
+    ],
+    retracement: {
+      direction: Math.random() > 0.5 ? 'bullish' : 'bearish',
+      current_pct: Math.random() * 50 + 20,
+      deepest_pct: Math.random() * 40 + 40,
+    },
+  }
+}

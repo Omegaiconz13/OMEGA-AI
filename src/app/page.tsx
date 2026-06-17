@@ -3,7 +3,7 @@
 import { useState } from 'react'
 import {
   LayoutDashboard, MessageSquare, ArrowLeftRight, ListOrdered,
-  BookOpen, Settings as SettingsIcon, Activity,
+  BookOpen, Settings as SettingsIcon, Activity, LineChart,
 } from 'lucide-react'
 import { Dashboard } from '@/components/trading/dashboard'
 import { Chat } from '@/components/trading/chat'
@@ -11,15 +11,17 @@ import { Trade } from '@/components/trading/trade'
 import { Positions } from '@/components/trading/positions'
 import { Journal } from '@/components/trading/journal'
 import { Settings } from '@/components/trading/settings'
+import { Chart } from '@/components/trading/chart'
 import { useRealtime } from '@/hooks/use-realtime'
 import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 
-type Tab = 'dashboard' | 'chat' | 'trade' | 'positions' | 'journal' | 'settings'
+type Tab = 'dashboard' | 'chart' | 'chat' | 'trade' | 'positions' | 'journal' | 'settings'
 
 const TABS: { id: Tab; label: string; icon: typeof LayoutDashboard }[] = [
   { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
+  { id: 'chart', label: 'Chart', icon: LineChart },
   { id: 'chat', label: 'AI Copilot', icon: MessageSquare },
   { id: 'trade', label: 'Trade', icon: ArrowLeftRight },
   { id: 'positions', label: 'Positions', icon: ListOrdered },
@@ -122,6 +124,7 @@ export default function Home() {
       {/* Main content */}
       <main className="flex-1 container mx-auto max-w-7xl px-3 sm:px-6 py-4 pb-20 sm:pb-4">
         {tab === 'dashboard' && <Dashboard onNavigate={(t) => setTabAndSave(t as Tab)} />}
+        {tab === 'chart' && <Chart />}
         {tab === 'chat' && <Chat />}
         {tab === 'trade' && <Trade />}
         {tab === 'positions' && <Positions />}
