@@ -8,7 +8,7 @@ import { SMCPanel } from './smc-panel'
 import { MTFPanel } from './mtf-panel'
 import { NotConnected } from './not-connected'
 import { useRealtime } from '@/hooks/use-realtime'
-import { cn } from '@/lib/utils'
+import { cn, fmtPrice, fmtPct } from '@/lib/utils'
 
 const SYMBOLS = ['EURUSD', 'GBPUSD', 'USDJPY', 'XAUUSD', 'BTCUSD', 'ETHUSD']
 const TIMEFRAMES: Record<string, string> = {
@@ -129,13 +129,13 @@ export function Chart() {
               {tick && sidecarOnline && (
                 <div className="flex items-center gap-3 ml-2">
                   <div className="text-sm font-mono">
-                    <span className="text-emerald-600">{tick.bid.toFixed(symbol.includes('JPY') ? 3 : symbol.startsWith('BTC') || symbol.startsWith('ETH') || symbol.startsWith('XAU') ? 2 : 5)}</span>
+                    <span className="text-emerald-600">{fmtPrice(tick.bid, symbol)}</span>
                     <span className="text-muted-foreground mx-1">/</span>
-                    <span className="text-red-600">{tick.ask.toFixed(symbol.includes('JPY') ? 3 : symbol.startsWith('BTC') || symbol.startsWith('ETH') || symbol.startsWith('XAU') ? 2 : 5)}</span>
+                    <span className="text-red-600">{fmtPrice(tick.ask, symbol)}</span>
                   </div>
                   <Badge variant={tick.changePct >= 0 ? 'default' : 'secondary'}
                     className={cn('text-xs', tick.changePct >= 0 ? 'bg-emerald-600 hover:bg-emerald-600' : 'bg-red-600 hover:bg-red-600 text-white')}>
-                    {tick.changePct >= 0 ? '+' : ''}{tick.changePct.toFixed(2)}%
+                    {fmtPct(tick.changePct)}
                   </Badge>
                 </div>
               )}
@@ -161,8 +161,8 @@ export function Chart() {
         <div className="space-y-4">
           {sidecarOnline ? (
             <>
-              <MTFPanel symbol={symbol} />
-              <SMCPanel symbol={symbol} timeframe={tf} />
+              <MTFPanel key={symbol} symbol={symbol} />
+              <SMCPanel key={`${symbol}-${tf}`} symbol={symbol} timeframe={tf} />
             </>
           ) : (
             <NotConnected
@@ -173,22 +173,6 @@ export function Chart() {
         </div>
       </div>
 
-      {/* Mini watchlist charts — always visible (TradingView free data) */}
-      <div>
-        <h3 className="text-sm font-medium text-muted-foreground mb-3">Watchlist Mini Charts</h3>
-        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-          {SYMBOLS.map((s) => (
-            <Card key={s}>
-              <CardHeader className="pb-2">
-                <CardTitle className="text-sm font-medium">{s}</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <TradingViewWidget symbol={s} timeframe="H1" height={200} hideToolbar />
-              </CardContent>
-            </Card>
-          ))}
-        </div>
-      </div>
     </div>
   )
 }

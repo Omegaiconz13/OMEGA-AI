@@ -170,6 +170,80 @@ export const LLM_PROVIDERS: Record<LLMProviderId, LLMProviderInfo> = {
   },
 }
 
+/** OpenAI-compatible chat completion response shape */
+interface ChatCompletionResponse {
+  choices?: Array<{
+    message?: {
+      content?: string | null
+      tool_calls?: Array<{
+        id?: string
+        function?: {
+          name?: string
+          arguments?: string
+        }
+      }>
+    }
+    finish_reason?: string
+  }>
+  usage?: {
+    prompt_tokens?: number
+    completion_tokens?: number
+  }
+}
+
+/** Anthropic messages API response shape */
+interface AnthropicResponse {
+  content?: Array<{ type: string; text: string }>
+  usage?: {
+    input_tokens?: number
+    output_tokens?: number
+  }
+}
+
+/** Google AI Gemini response shape */
+interface GeminiResponse {
+  candidates?: Array<{
+    content?: {
+      parts?: Array<{ text: string }>
+    }
+  }>
+  usageMetadata?: {
+    promptTokenCount?: number
+    candidatesTokenCount?: number
+  }
+}
+
+/** Extract tool calls from an OpenAI-compatible message */
+function extractToolCalls(msg: { content?: string | null; tool_calls?: Array<{ id?: string; function?: { name?: string; arguments?: string } }> } | undefined): Array<{ id: string; name: string; args: string }> {
+  const toolCalls: Array<{ id: string; name: string; args: string }> = []
+  if (!msg || !Array.isArray(msg.tool_calls)) return toolCalls
+  for (const tc of msg.tool_calls) {
+    toolCalls.push({
+      id: tc.id ?? `call_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`,
+      name: tc.function?.name ?? '',
+      args: tc.function?.arguments ?? '{}',
+    })
+  }
+  return toolCalls
+}
+
+/** Determine finish reason from a response */
+function mapFinishReason(finishReason: string | undefined): LLMChatResult['finishReason'] {
+  if (finishReason === 'tool_calls' || finishReason === 'function_call') return 'tool_calls'
+  if (finishReason === 'length') return 'length'
+  return 'stop'
+}
+
+/** Handle fetch errors uniformly */
+function handleFetchError(err: unknown, label: string): LLMChatResult {
+  const msg = err instanceof Error ? err.message : String(err)
+  return {
+    content: `[${label} error: ${msg}]`,
+    toolCalls: [],
+    finishReason: 'error',
+  }
+}
+
 // ────────────────────────────────────────────────────────────────────────────
 // Z.ai provider — uses z-ai-web-dev-sdk (free, server-only)
 // ────────────────────────────────────────────────────────────────────────────
@@ -178,62 +252,49 @@ async function chatWithZai(
   opts: LLMChatOptions
 ): Promise<LLMChatResult> {
   try {
-    const ZAIModule: any = await import('z-ai-web-dev-sdk')
-    const ZAI = ZAIModule.default || ZAIModule
-    const z = await ZAI.create()
+    // Dynamic import — the SDK may not be installed in all environments
+    const ZAIModule = await import('z-ai-web-dev-sdk')
+    const ZAI = (ZAIModule as Record<string, unknown>).default || ZAIModule
+    const z = await (ZAI as { create: () => Promise<unknown> }).create() as Record<string, unknown>
 
     const sysMsg = opts.systemPrompt
       ? [{ role: 'system' as const, content: opts.systemPrompt }]
       : []
 
-    const reqBody: any = {
+    const reqBody: Record<string, unknown> = {
       messages: [...sysMsg, ...messages],
       model: opts.model || 'glm-4.6',
       temperature: opts.temperature ?? 0.7,
       max_tokens: opts.maxTokens ?? 2048,
       stream: false,
     }
-    // Pass tools if provided (Z.ai / GLM-4.6 supports OpenAI-compatible function calling)
     if (opts.tools && opts.tools.length > 0) {
       reqBody.tools = opts.tools
     }
 
-    const res = await z.chat.completions.create(reqBody)
+    const chatCompletions = z.chat as Record<string, unknown>
+    const createFn = chatCompletions.completions as { create: (body: Record<string, unknown>) => Promise<Record<string, unknown>> }
+    const res = await createFn.create(reqBody)
+    const response = res as ChatCompletionResponse
 
-    const msg = (res as any)?.choices?.[0]?.message
+    const msg = response.choices?.[0]?.message
     const content = msg?.content ?? ''
     opts.onText?.(content)
 
-    // Parse tool calls if present
-    const toolCalls: Array<{ id: string; name: string; args: string }> = []
-    if (Array.isArray(msg?.tool_calls)) {
-      for (const tc of msg.tool_calls) {
-        const id = tc.id ?? `call_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`
-        const name = tc.function?.name ?? ''
-        const args = tc.function?.arguments ?? '{}'
-        toolCalls.push({ id, name, args })
-        opts.onToolCall?.({ id, name, args })
-      }
+    const toolCalls = extractToolCalls(msg)
+    for (const tc of toolCalls) {
+      opts.onToolCall?.({ id: tc.id, name: tc.name, args: tc.args })
     }
-
-    let finishReason: LLMChatResult['finishReason'] = 'stop'
-    const fr = (res as any)?.choices?.[0]?.finish_reason
-    if (fr === 'tool_calls' || fr === 'function_call') finishReason = 'tool_calls'
-    else if (fr === 'length') finishReason = 'length'
 
     return {
       content,
       toolCalls,
-      finishReason,
-      promptTokens: (res as any)?.usage?.prompt_tokens,
-      completionTokens: (res as any)?.usage?.completion_tokens,
+      finishReason: mapFinishReason(response.choices?.[0]?.finish_reason),
+      promptTokens: response.usage?.prompt_tokens,
+      completionTokens: response.usage?.completion_tokens,
     }
-  } catch (err: any) {
-    return {
-      content: `[Z.ai error: ${err?.message ?? String(err)}]`,
-      toolCalls: [],
-      finishReason: 'error',
-    }
+  } catch (err: unknown) {
+    return handleFetchError(err, 'Z.ai')
   }
 }
 
@@ -275,7 +336,7 @@ async function chatWithOpenAICompatible(
   if (cfg.apiKey) headers['Authorization'] = `Bearer ${cfg.apiKey}`
   if (cfg.provider === 'openrouter') {
     headers['HTTP-Referer'] = 'https://localhost:3000'
-    headers['X-Title'] = 'AI Trading Copilot'
+    headers['X-Title'] = 'OMEGA AI'
   }
 
   try {
@@ -425,10 +486,10 @@ async function chatWithGoogle(
       parts: [{ text: m.content }],
     }))
   try {
-    const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`
+    const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`
     const res = await fetch(url, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'application/json', 'X-Goog-Api-Key': apiKey },
       body: JSON.stringify({
         contents,
         systemInstruction: opts.systemPrompt
@@ -545,14 +606,13 @@ STRATEGY LIBRARY (Phase 3)
 
 When asked "what should I trade?" — start with detect_regime on each watchlist symbol, then suggest which strategies fit the current regimes.
 
-MORNING BRIEF + PERFORMANCE (Phase 4)
-- generate_morning_brief — use when the user asks "what's the plan today?", "give me my morning brief", or any open-ended "what should I do?" at the start of a session. Returns a structured AI-written briefing covering all watchlist symbols, open positions, top setups, risks, and a plan for the day. Auto-sent to Telegram if configured.
+PERFORMANCE (Phase 4)
 - get_performance_metrics — use when the user asks "how am I doing?", "what's my win rate?", "show me my stats". Returns full trade-history-derived metrics: net P&L, win rate, profit factor, expectancy, max DD, Sharpe, Calmar, avg R-multiple, best/worst trades, longest streak, distribution by symbol/strategy/direction.
 
 AUTOMATION (Phase 4)
 - Scheduled jobs run automatically via /api/cron/tick (called every minute by Windows Task Scheduler on the user's PC).
-- 4 default jobs: morning brief at 07:00, auto-trade scan every 5 min, performance snapshot at 22:00, daily summary at 21:00.
-- Telegram alerts fire on: trade fills, trade closes, kill switch events, morning briefs, daily summaries, errors.
+- 3 default jobs: auto-trade scan every 5 min, performance snapshot at 22:00, daily summary at 21:00.
+- Telegram alerts fire on: trade fills, trade closes, kill switch events, daily summaries, errors.
 
 KNOWLEDGE CUTOFF
 - Always use tools for current data — don't make up numbers.

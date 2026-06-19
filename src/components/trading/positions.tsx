@@ -17,6 +17,7 @@ import { useRealtime } from '@/hooks/use-realtime'
 import { useToast } from '@/hooks/use-toast'
 import { X, Edit, Loader2 } from 'lucide-react'
 import { NotConnected } from './not-connected'
+import { fmtPrice, fmtPnl, safeFixed } from '@/lib/utils'
 
 export function Positions() {
   const rt = useRealtime([])
@@ -40,10 +41,10 @@ export function Positions() {
         body: JSON.stringify({ ticket }),
       })
       const data = await res.json()
-      if (data.ok) {
+      if (data.ok || data.success) {
         toast({ title: 'Position closed', description: `#${ticket}` })
       } else {
-        toast({ title: 'Close failed', description: data.error, variant: 'destructive' })
+        toast({ title: 'Close failed', description: data.detail || data.error || 'Unknown error', variant: 'destructive' })
       }
     } finally {
       setClosing(null)
@@ -70,11 +71,11 @@ export function Positions() {
         }),
       })
       const data = await res.json()
-      if (data.ok) {
+      if (data.ok || data.success) {
         toast({ title: 'Position modified', description: `#${editTicket}` })
         setEditTicket(null)
       } else {
-        toast({ title: 'Modify failed', description: data.error, variant: 'destructive' })
+        toast({ title: 'Modify failed', description: data.detail || data.error, variant: 'destructive' })
       }
     } finally {
       setEditLoading(false)
@@ -94,7 +95,7 @@ export function Positions() {
             <div className="text-sm font-mono">
               Total P&L:{' '}
               <span className={totalPnl >= 0 ? 'text-emerald-600' : 'text-red-600'}>
-                {totalPnl >= 0 ? '+' : ''}{totalPnl.toFixed(2)}
+                {fmtPnl(totalPnl)}
               </span>
             </div>
           </div>
@@ -136,21 +137,21 @@ export function Positions() {
                           {p.type === 'buy' ? 'BUY' : 'SELL'}
                         </Badge>
                       </TableCell>
-                      <TableCell className="text-right font-mono">{p.volume.toFixed(2)}</TableCell>
+                      <TableCell className="text-right font-mono">{safeFixed(p.volume, 2)}</TableCell>
                       <TableCell className="text-right font-mono">
-                        {p.openPrice.toFixed(p.symbol.includes('JPY') ? 3 : 5)}
+                        {fmtPrice(p.openPrice, p.symbol)}
                       </TableCell>
                       <TableCell className="text-right font-mono">
-                        {p.currentPrice.toFixed(p.symbol.includes('JPY') ? 3 : 5)}
+                        {fmtPrice(p.currentPrice, p.symbol)}
                       </TableCell>
                       <TableCell className="text-right font-mono text-muted-foreground">
-                        {p.sl ? p.sl.toFixed(p.symbol.includes('JPY') ? 3 : 5) : '—'}
+                        {p.sl ? fmtPrice(p.sl, p.symbol) : '—'}
                       </TableCell>
                       <TableCell className="text-right font-mono text-muted-foreground">
-                        {p.tp ? p.tp.toFixed(p.symbol.includes('JPY') ? 3 : 5) : '—'}
+                        {p.tp ? fmtPrice(p.tp, p.symbol) : '—'}
                       </TableCell>
                       <TableCell className={`text-right font-mono font-semibold ${p.profit >= 0 ? 'text-emerald-600' : 'text-red-600'}`}>
-                        {p.profit >= 0 ? '+' : ''}{p.profit.toFixed(2)}
+                        {fmtPnl(p.profit)}
                       </TableCell>
                       <TableCell>
                         <div className="flex gap-1 justify-end">

@@ -15,10 +15,10 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "AI Trading Copilot",
-  description: "AI-powered MetaTrader 5 copilot — analyze, propose, execute.",
-  keywords: ["MetaTrader 5", "MT5", "AI trading", "Z.ai", "trading copilot"],
-  authors: [{ name: "AI Trading Copilot" }],
+  title: "OMEGA AI",
+  description: "AI-powered MetaTrader 5 trading platform — analyze, propose, execute.",
+  keywords: ["MetaTrader 5", "MT5", "AI trading", "OMEGA AI", "trading platform"],
+  authors: [{ name: "OMEGA AI" }],
   icons: { icon: "https://z-cdn.chatglm.cn/z-ai/static/logo.svg" },
 };
 

@@ -1,7 +1,6 @@
 'use client'
 
-import { useEffect, useState } from 'react'
-import { io, type Socket } from 'socket.io-client'
+import { useEffect, useState, useRef, useCallback } from 'react'
 
 type Tick = {
   symbol: string
@@ -46,9 +45,9 @@ type Position = {
   magic: number
 }
 
-type RealtimeState = {
-  connected: boolean          // WebSocket connected to realtime service
-  sidecarOnline: boolean      // MT5 sidecar is reachable and MT5 is connected
+export type RealtimeState = {
+  connected: boolean          // WebSocket connected to backend
+  sidecarOnline: boolean      // MT5 backend is reachable and MT5 is connected
   sidecarMessage: string | null
   ticks: Tick[]
   account: Account | null
@@ -56,75 +55,173 @@ type RealtimeState = {
   killSwitchActive: boolean
 }
 
-let socket: Socket | null = null
+const WS_URL = process.env.NEXT_PUBLIC_WS_URL || 'ws://127.0.0.1:8765/api/ws'
 
-export function useRealtime(symbols: string[] = []): RealtimeState {
-  const [state, setState] = useState<RealtimeState>({
-    connected: false,
-    sidecarOnline: false,
-    sidecarMessage: null,
-    ticks: [],
-    account: null,
-    positions: [],
-    killSwitchActive: false,
-  })
+// ────────────────────────────────────────────────────────────────────────────
+// Singleton WebSocket connection + polling — shared by all hook instances
+// ────────────────────────────────────────────────────────────────────────────
 
-  useEffect(() => {
-    if (!socket) {
-      socket = io('/?XTransformPort=3003', {
-        path: '/',
-        transports: ['polling'],
-      })
-    }
-    const s = socket
-    const onConnect = () => setState((p) => ({ ...p, connected: true }))
-    const onDisconnect = () => setState((p) => ({ ...p, connected: false }))
-    const onTick = (ticks: Tick[]) => setState((p) => ({ ...p, ticks, sidecarOnline: true, sidecarMessage: null }))
-    const onAccount = (data: { account: Account; killSwitchActive?: boolean }) =>
-      setState((p) => ({
-        ...p,
-        account: data.account,
-        killSwitchActive: !!data.killSwitchActive,
-        sidecarOnline: true,
-        sidecarMessage: null,
-      }))
-    const onPositions = (positions: Position[]) =>
-      setState((p) => ({ ...p, positions, sidecarOnline: true }))
-    const onOffline = (data: { message?: string }) =>
-      setState((p) => ({
-        ...p,
-        sidecarOnline: false,
-        sidecarMessage: data?.message || 'MT5 sidecar offline',
-        ticks: [],
-        positions: [],
-      }))
-    const onOnline = () =>
-      setState((p) => ({ ...p, sidecarOnline: true, sidecarMessage: null }))
+type Listener = (state: RealtimeState) => void
 
-    s.on('connect', onConnect)
-    s.on('disconnect', onDisconnect)
-    s.on('tick', onTick)
-    s.on('account', onAccount)
-    s.on('positions', onPositions)
-    s.on('offline', onOffline)
-    s.on('online', onOnline)
-
-    s.emit('subscribe', symbols)
-
-    return () => {
-      s.off('connect', onConnect)
-      s.off('disconnect', onDisconnect)
-      s.off('tick', onTick)
-      s.off('account', onAccount)
-      s.off('positions', onPositions)
-      s.off('offline', onOffline)
-      s.off('online', onOnline)
-    }
-  }, [symbols.join(',')])
-
-  return state
+let sharedState: RealtimeState = {
+  connected: false,
+  sidecarOnline: false,
+  sidecarMessage: null,
+  ticks: [],
+  account: null,
+  positions: [],
+  killSwitchActive: false,
 }
 
-export function getSocket() {
-  return socket
+let listeners: Set<Listener> = new Set()
+let ws: WebSocket | null = null
+let reconnectTimer: ReturnType<typeof setTimeout> | null = null
+let pollInterval: ReturnType<typeof setInterval> | null = null
+let connectionAttempts = 0
+const MAX_RECONNECT_DELAY = 15000
+
+function notifyListeners() {
+  listeners.forEach((fn) => fn(sharedState))
+}
+
+function updateState(patch: Partial<RealtimeState>) {
+  sharedState = { ...sharedState, ...patch }
+  notifyListeners()
+}
+
+function connectWebSocket() {
+  if (ws?.readyState === WebSocket.OPEN || ws?.readyState === WebSocket.CONNECTING) return
+
+  try {
+    ws = new WebSocket(WS_URL)
+
+    ws.onopen = () => {
+      connectionAttempts = 0
+      updateState({ connected: true })
+    }
+
+    ws.onmessage = (event) => {
+      try {
+        const msg = JSON.parse(event.data)
+        switch (msg.type) {
+          case 'account':
+            updateState({
+              account: msg.data,
+              sidecarOnline: true,
+              sidecarMessage: null,
+              killSwitchActive: !!msg.data?.killSwitchActive,
+            })
+            break
+          case 'positions':
+            updateState({ positions: msg.data || [], sidecarOnline: true })
+            break
+          case 'trade':
+            // Refresh positions on trade update
+            break
+          case 'pong':
+            break
+        }
+      } catch {
+        // Ignore malformed messages
+      }
+    }
+
+    ws.onclose = () => {
+      updateState({ connected: false })
+      scheduleReconnect()
+    }
+
+    ws.onerror = () => {
+      // onclose will fire after onerror
+    }
+  } catch {
+    scheduleReconnect()
+  }
+}
+
+function scheduleReconnect() {
+  if (reconnectTimer) clearTimeout(reconnectTimer)
+  connectionAttempts++
+  const delay = Math.min(1000 * Math.pow(2, connectionAttempts), MAX_RECONNECT_DELAY)
+  reconnectTimer = setTimeout(connectWebSocket, delay)
+}
+
+function startPolling() {
+  if (pollInterval) return
+  pollInterval = setInterval(async () => {
+    try {
+      const res = await fetch('/api/mt5/account')
+      if (res.ok) {
+        const data = await res.json()
+        updateState({ account: data, sidecarOnline: true, sidecarMessage: null })
+      }
+    } catch {
+      // Polling fallback silent — WebSocket is primary channel
+    }
+    try {
+      const res = await fetch('/api/mt5/positions')
+      if (res.ok) {
+        const data = await res.json()
+        const positions = data?.positions || data || []
+        if (Array.isArray(positions)) {
+          updateState({ positions })
+        }
+      }
+    } catch {
+      // Polling fallback silent
+    }
+  }, 10000)
+}
+
+function startSingleton() {
+  connectWebSocket()
+  startPolling()
+}
+
+function stopSingleton() {
+  if (ws) {
+    ws.close()
+    ws = null
+  }
+  if (reconnectTimer) {
+    clearTimeout(reconnectTimer)
+    reconnectTimer = null
+  }
+  if (pollInterval) {
+    clearInterval(pollInterval)
+    pollInterval = null
+  }
+}
+
+// ────────────────────────────────────────────────────────────────────────────
+// Hook — subscribes to the singleton state
+// ────────────────────────────────────────────────────────────────────────────
+
+let singletonStarted = false
+
+export function useRealtime(_symbols: string[] = []): RealtimeState {
+  const [state, setState] = useState<RealtimeState>(sharedState)
+
+  useEffect(() => {
+    // Start singleton on first hook mount
+    if (!singletonStarted) {
+      singletonStarted = true
+      startSingleton()
+    }
+
+    // Subscribe to shared state
+    const listener: Listener = (newState) => setState(newState)
+    listeners.add(listener)
+
+    return () => {
+      listeners.delete(listener)
+      // Stop singleton when last hook unmounts
+      if (listeners.size === 0) {
+        singletonStarted = false
+        stopSingleton()
+      }
+    }
+  }, [])
+
+  return state
 }

@@ -14,7 +14,6 @@ export type AlertType =
   | 'ai_decision'
   | 'kill_switch'
   | 'daily_summary'
-  | 'morning_brief'
   | 'error'
   | 'test'
 
@@ -163,7 +162,7 @@ export async function testTelegramConnection(): Promise<{ ok: boolean; message: 
     return { ok: false, message: 'Telegram bot token and chat ID must be configured first' }
   }
   const result = await sendTelegramAlert(
-    '🤖 *AI Trading Copilot*\n\nTelegram alerts are working. You will receive notifications on:\n• Trade fills\n• Trade closes\n• Kill switch events\n• Morning briefs\n• Daily summaries\n• Errors',
+    '🤖 *OMEGA AI*\n\nTelegram alerts are working. You will receive notifications on:\n• Trade fills\n• Trade closes\n• Kill switch events\n• Daily summaries\n• Errors',
     'test'
   )
   if (result.ok) {

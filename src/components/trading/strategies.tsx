@@ -15,7 +15,7 @@ import {
 } from '@/components/ui/table'
 import { Loader2, Play, Activity, FlaskConical, Zap, TrendingUp, TrendingDown } from 'lucide-react'
 import { useToast } from '@/hooks/use-toast'
-import { cn } from '@/lib/utils'
+import { cn, safeFixed, fmtPnl } from '@/lib/utils'
 
 type StrategyManifest = {
   id: string
@@ -292,14 +292,14 @@ function Backtester() {
             </CardHeader>
             <CardContent>
               <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-                <Metric label="Net Profit" value={`$${result.metrics.netProfit.toFixed(2)}`} sub={`${result.metrics.netProfitPct.toFixed(2)}%`} good={result.metrics.netProfit >= 0} />
-                <Metric label="Win Rate" value={`${result.metrics.winRate.toFixed(1)}%`} sub={`${result.metrics.wins}W / ${result.metrics.losses}L`} good={result.metrics.winRate >= 50} />
-                <Metric label="Profit Factor" value={isFinite(result.metrics.profitFactor) ? result.metrics.profitFactor.toFixed(2) : '∞'} good={result.metrics.profitFactor >= 1.5} />
-                <Metric label="Expectancy" value={`$${result.metrics.expectancy.toFixed(2)}`} good={result.metrics.expectancy >= 0} />
-                <Metric label="Max DD" value={`${result.metrics.maxDrawdownPct.toFixed(2)}%`} sub={`$${result.metrics.maxDrawdown.toFixed(2)}`} good={result.metrics.maxDrawdownPct < 15} />
-                <Metric label="Sharpe" value={result.metrics.sharpeRatio.toFixed(2)} good={result.metrics.sharpeRatio >= 1} />
-                <Metric label="Calmar" value={result.metrics.calmarRatio.toFixed(2)} good={result.metrics.calmarRatio >= 1} />
-                <Metric label="Avg R" value={`${result.metrics.avgRMultiple.toFixed(2)}R`} good={result.metrics.avgRMultiple >= 0} />
+                <Metric label="Net Profit" value={'$' + safeFixed(result.metrics.netProfit, 2)} sub={safeFixed(result.metrics.netProfitPct, 2) + '%'} good={result.metrics.netProfit >= 0} />
+                <Metric label="Win Rate" value={safeFixed(result.metrics.winRate, 1) + '%'} sub={`${result.metrics.wins}W / ${result.metrics.losses}L`} good={result.metrics.winRate >= 50} />
+                <Metric label="Profit Factor" value={isFinite(result.metrics.profitFactor) ? safeFixed(result.metrics.profitFactor, 2) : '∞'} good={result.metrics.profitFactor >= 1.5} />
+                <Metric label="Expectancy" value={'$' + safeFixed(result.metrics.expectancy, 2)} good={result.metrics.expectancy >= 0} />
+                <Metric label="Max DD" value={safeFixed(result.metrics.maxDrawdownPct, 2) + '%'} sub={'$' + safeFixed(result.metrics.maxDrawdown, 2)} good={result.metrics.maxDrawdownPct < 15} />
+                <Metric label="Sharpe" value={safeFixed(result.metrics.sharpeRatio, 2)} good={result.metrics.sharpeRatio >= 1} />
+                <Metric label="Calmar" value={safeFixed(result.metrics.calmarRatio, 2)} good={result.metrics.calmarRatio >= 1} />
+                <Metric label="Avg R" value={safeFixed(result.metrics.avgRMultiple, 2) + 'R'} good={result.metrics.avgRMultiple >= 0} />
               </div>
             </CardContent>
           </Card>
@@ -329,11 +329,11 @@ function Backtester() {
                 <div className="grid grid-cols-3 gap-2 mt-2">
                   <div className="text-xs p-2 rounded bg-muted/50">
                     <div className="text-muted-foreground">Train avg</div>
-                    <div className="font-mono font-semibold">{result.walkForward.trainAvgPct.toFixed(2)}%</div>
+                    <div className="font-mono font-semibold">{safeFixed(result.walkForward.trainAvgPct, 2)}%</div>
                   </div>
                   <div className="text-xs p-2 rounded bg-muted/50">
                     <div className="text-muted-foreground">Test avg</div>
-                    <div className="font-mono font-semibold">{result.walkForward.testAvgPct.toFixed(2)}%</div>
+                    <div className="font-mono font-semibold">{safeFixed(result.walkForward.testAvgPct, 2)}%</div>
                   </div>
                   <div className="text-xs p-2 rounded bg-muted/50">
                     <div className="text-muted-foreground">Windows</div>
@@ -371,12 +371,12 @@ function Backtester() {
                             {t.direction.toUpperCase()}
                           </Badge>
                         </TableCell>
-                        <TableCell className="text-xs font-mono">{t.entryPrice.toFixed(5)}</TableCell>
-                        <TableCell className="text-xs font-mono">{t.exitPrice.toFixed(5)}</TableCell>
+                        <TableCell className="text-xs font-mono">{safeFixed(t.entryPrice, 5)}</TableCell>
+                        <TableCell className="text-xs font-mono">{safeFixed(t.exitPrice, 5)}</TableCell>
                         <TableCell className={cn('text-xs font-mono text-right', t.pnl >= 0 ? 'text-emerald-600' : 'text-red-600')}>
-                          {t.pnl >= 0 ? '+' : ''}{t.pnl.toFixed(2)}
+                          {fmtPnl(t.pnl)}
                         </TableCell>
-                        <TableCell className="text-xs font-mono text-right">{t.rMultiple.toFixed(2)}</TableCell>
+                        <TableCell className="text-xs font-mono text-right">{safeFixed(t.rMultiple, 2)}</TableCell>
                         <TableCell className="text-xs text-muted-foreground">{t.exitReason}</TableCell>
                       </TableRow>
                     ))}
@@ -581,7 +581,7 @@ function AutoTradePanel() {
                             {d.direction.toUpperCase()}
                           </Badge>
                         </TableCell>
-                        <TableCell className="text-xs font-mono text-right">{d.entry.toFixed(5)}</TableCell>
+                        <TableCell className="text-xs font-mono text-right">{safeFixed(d.entry, 5)}</TableCell>
                         <TableCell className="text-xs">
                           {d.executed ? (
                             <span className="text-emerald-600">✓ #{d.ticket}</span>

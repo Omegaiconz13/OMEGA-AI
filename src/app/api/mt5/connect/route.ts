@@ -1,57 +1,51 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { getSidecarConfig, checkSidecar } from '@/lib/mt5/client'
-import { withSidecarError } from '@/lib/api/helpers'
-import { updateSettings } from '@/lib/settings'
+import { BACKEND_URL } from '@/lib/api/config'
 
 export const runtime = 'nodejs'
 
-/**
- * POST /api/mt5/connect
- * Body: { login, password, server, path? }
- *
- * Calls the sidecar's /mt5/connect endpoint to (re)initialize the MT5 connection.
- * Also persists credentials to Settings so they're used on next sidecar restart.
- */
-export async function POST(req: NextRequest) {
-  return withSidecarError(async () => {
-    const body = await req.json().catch(() => ({}))
-    const { login, password, server, path } = body
-
-    // Persist credentials to Settings (without overwriting if not provided)
-    const patch: any = {}
-    if (login !== undefined) patch.mt5Login = String(login)
-    if (server !== undefined) patch.mt5Server = server
-    if (path !== undefined) patch.mt5Path = path
-    if (Object.keys(patch).length > 0) {
-      await updateSettings(patch)
-    }
-
-    // Call the sidecar
-    const cfg = getSidecarConfig()
+export async function GET() {
+  try {
     const ctrl = new AbortController()
-    const t = setTimeout(() => ctrl.abort(), 15000)
-    try {
-      const res = await fetch(`${cfg.baseUrl}/mt5/connect`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ login, password, server, path }),
-        signal: ctrl.signal,
-      })
-      clearTimeout(t)
-      if (!res.ok) {
-        const errTxt = await res.text().catch(() => res.statusText)
-        return { ok: false, error: `Sidecar returned ${res.status}: ${errTxt.slice(0, 200)}` }
-      }
-      const data = await res.json()
-      if (data.error) {
-        return { ok: false, error: data.message }
-      }
-      // Refresh status
-      const status = await checkSidecar()
-      return { ok: true, status, message: data.message }
-    } catch (err: any) {
-      clearTimeout(t)
-      return { ok: false, error: `Cannot reach sidecar: ${err?.message || String(err)}` }
+    const t = setTimeout(() => ctrl.abort(), 5000)
+    const res = await fetch(`${BACKEND_URL}/api/health`, { signal: ctrl.signal })
+    clearTimeout(t)
+    if (!res.ok) {
+      return NextResponse.json({ ok: false, mt5Connected: false, message: `Backend returned ${res.status}` }, { status: 503 })
     }
-  })
+    const data = await res.json()
+    return NextResponse.json({
+      ok: data.mt5_connected,
+      mt5Connected: data.mt5_connected,
+      message: data.mt5_connected ? 'MT5 connected' : 'MT5 not connected',
+      mcpServers: data.mcp_servers,
+      version: data.version,
+    })
+  } catch (err: any) {
+    const msg = err?.name === 'AbortError' ? 'Backend timeout' : err?.message || 'Backend unreachable'
+    return NextResponse.json({ ok: false, mt5Connected: false, message: msg }, { status: 503 })
+  }
+}
+
+export async function POST(req: NextRequest) {
+  try {
+    const body = await req.json().catch(() => ({}))
+    // Backend MT5 connection details are in .env on the backend side
+    // Just check connectivity
+    const ctrl = new AbortController()
+    const t = setTimeout(() => ctrl.abort(), 5000)
+    const res = await fetch(`${BACKEND_URL}/api/health`, { signal: ctrl.signal })
+    clearTimeout(t)
+    if (!res.ok) {
+      return NextResponse.json({ ok: false, message: `Backend returned ${res.status}` }, { status: 503 })
+    }
+    const data = await res.json()
+    return NextResponse.json({
+      ok: data.mt5_connected,
+      mt5Connected: data.mt5_connected,
+      message: data.mt5_connected ? 'MT5 connected via backend' : 'Backend running but MT5 not connected',
+    })
+  } catch (err: any) {
+    const msg = err?.name === 'AbortError' ? 'Backend timeout' : err?.message || 'Backend unreachable'
+    return NextResponse.json({ ok: false, mt5Connected: false, message: msg }, { status: 503 })
+  }
 }

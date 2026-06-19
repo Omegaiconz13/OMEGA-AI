@@ -5,7 +5,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/com
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { RefreshCw, TrendingUp, TrendingDown, Minus } from 'lucide-react'
-import { cn } from '@/lib/utils'
+import { cn, safeFixed } from '@/lib/utils'
 
 type MatrixRow = {
   timeframe: string
@@ -54,11 +54,7 @@ export function MTFPanel({ symbol }: { symbol: string }) {
     return () => clearInterval(t)
   }, [symbol])
 
-  const fmtPrice = (n?: number) => {
-    if (n === null || n === undefined) return '—'
-    const digits = symbol.includes('JPY') ? 3 : symbol.startsWith('BTC') || symbol.startsWith('ETH') || symbol.startsWith('XAU') ? 2 : 5
-    return n.toFixed(digits)
-  }
+  // using safeFixed for price formatting
 
   const biasColor = (b: string) => {
     if (b === 'bullish') return 'bg-emerald-500 text-white'
@@ -132,7 +128,7 @@ export function MTFPanel({ symbol }: { symbol: string }) {
                         {biasIcon(row.bias)}
                         <span className="ml-1 capitalize">{row.bias}</span>
                       </Badge>
-                      <span className="font-mono text-muted-foreground">{fmtPrice(row.lastClose)}</span>
+                      <span className="font-mono text-muted-foreground">{safeFixed(row.lastClose, symbol.includes('JPY') ? 3 : 5)}</span>
                     </div>
                     {row.latestBOSChoCH && (
                       <div className="text-[10px] text-muted-foreground mt-0.5">
@@ -143,7 +139,7 @@ export function MTFPanel({ symbol }: { symbol: string }) {
                   <div className="text-right">
                     {row.retracement && (
                       <div className="text-[10px] text-muted-foreground">
-                        retr: {row.retracement.current_pct.toFixed(0)}%
+                        retr: {safeFixed(row.retracement?.current_pct, 0)}%
                       </div>
                     )}
                     {(row.activeOBs?.length || 0) > 0 && (

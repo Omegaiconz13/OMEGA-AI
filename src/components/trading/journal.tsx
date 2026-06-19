@@ -8,6 +8,7 @@ import { ScrollArea } from '@/components/ui/scroll-area'
 import { Input } from '@/components/ui/input'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { BookOpen, Search, Loader2 } from 'lucide-react'
+import { fmtPnl } from '@/lib/utils'
 
 type Entry = {
   id: string
@@ -114,7 +115,7 @@ export function Journal() {
                             variant="secondary"
                             className={`text-xs ${e.pnl >= 0 ? 'text-emerald-600' : 'text-red-600'}`}
                           >
-                            {e.pnl >= 0 ? '+' : ''}{e.pnl.toFixed(2)}
+                            {fmtPnl(e.pnl)}
                           </Badge>
                         )}
                       </div>

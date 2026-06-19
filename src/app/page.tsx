@@ -1,10 +1,11 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import {
   LayoutDashboard, MessageSquare, ArrowLeftRight, ListOrdered,
   BookOpen, Settings as SettingsIcon, Activity, LineChart, Layers,
-  BarChart3, Sunrise, Menu, X,
+  BarChart3, Menu, X, Cpu, ScanLine, Newspaper,
+  Shield, PiggyBank, PieChart, Brain, FlaskConical,
 } from 'lucide-react'
 import { ThemeToggle } from '@/components/theme-toggle'
 import { Dashboard } from '@/components/trading/dashboard'
@@ -15,46 +16,77 @@ import { Journal } from '@/components/trading/journal'
 import { Settings } from '@/components/trading/settings'
 import { Chart } from '@/components/trading/chart'
 import { Strategies } from '@/components/trading/strategies'
-import { MorningBrief } from '@/components/trading/morning-brief'
 import { Performance } from '@/components/trading/performance'
+import { EAs } from '@/components/trading/eas'
+import { ChartVision } from '@/components/trading/chart-vision'
+import { AIToolbar } from '@/components/trading/ai-toolbar'
+import { NewsFundamentals } from '@/components/trading/news-fundamentals'
+import { RiskDashboard } from '@/components/trading/risk-dashboard'
+import { PaperTrading } from '@/components/trading/paper-trading'
+import { PortfolioOptimizer } from '@/components/trading/portfolio-optimizer'
+import { TradeJournal as TradeJournalComponent } from '@/components/trading/trade-journal'
+import { CustomStrategies } from '@/components/trading/custom-strategies'
 import { useRealtime } from '@/hooks/use-realtime'
 import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 
-type Tab = 'dashboard' | 'chart' | 'chat' | 'trade' | 'positions' | 'strategies' | 'performance' | 'brief' | 'journal' | 'settings'
+type Tab = 'dashboard' | 'chart' | 'chat' | 'trade' | 'positions' | 'strategies' | 'performance' | 'journal' | 'eas' | 'vision' | 'news' | 'risk' | 'paper' | 'portfolio' | 'trade-journal' | 'backtest' | 'custom-strategies' | 'settings'
 
 const TABS: { id: Tab; label: string; icon: typeof LayoutDashboard; group?: string }[] = [
   { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard, group: 'Overview' },
   { id: 'chart', label: 'Chart', icon: LineChart, group: 'Overview' },
-  { id: 'chat', label: 'AI Copilot', icon: MessageSquare, group: 'Overview' },
+  { id: 'chat', label: 'OMEGA AI', icon: MessageSquare, group: 'Overview' },
   { id: 'trade', label: 'Trade', icon: ArrowLeftRight, group: 'Trading' },
   { id: 'positions', label: 'Positions', icon: ListOrdered, group: 'Trading' },
+  { id: 'eas', label: 'Trade Templates', icon: Cpu, group: 'Trading' },
   { id: 'strategies', label: 'Strategies', icon: Layers, group: 'Trading' },
+  { id: 'news', label: 'News & Fundamentals', icon: Newspaper, group: 'Insights' },
+  { id: 'vision', label: 'Chart Vision', icon: ScanLine, group: 'Insights' },
   { id: 'performance', label: 'Performance', icon: BarChart3, group: 'Insights' },
-  { id: 'brief', label: 'Morning Brief', icon: Sunrise, group: 'Insights' },
   { id: 'journal', label: 'Journal', icon: BookOpen, group: 'Insights' },
+  { id: 'risk', label: 'Risk Dashboard', icon: Shield, group: 'Insights' },
+  { id: 'paper', label: 'Paper Trading', icon: PiggyBank, group: 'Trading' },
+  { id: 'portfolio', label: 'Portfolio Optimizer', icon: PieChart, group: 'Insights' },
+  { id: 'trade-journal', label: 'Trade Journal', icon: Brain, group: 'Insights' },
+  { id: 'backtest', label: 'Backtest', icon: FlaskConical, group: 'Trading' },
+  { id: 'custom-strategies', label: 'My Library', icon: BookOpen, group: 'Trading' },
   { id: 'settings', label: 'Settings', icon: SettingsIcon, group: 'System' },
 ]
 
 // Group tabs for sidebar sections
 const TAB_GROUPS = ['Overview', 'Trading', 'Insights', 'System'] as const
 
-function loadInitialTab(): Tab {
-  if (typeof localStorage === 'undefined') return 'dashboard'
-  const saved = localStorage.getItem('tab') as Tab | null
-  return saved && TABS.some((t) => t.id === saved) ? saved : 'dashboard'
-}
-
 export default function Home() {
-  const [tab, setTab] = useState<Tab>(loadInitialTab)
+  const [tab, setTab] = useState<Tab>('dashboard')
   const [mobileOpen, setMobileOpen] = useState(false)
+  const [mounted, setMounted] = useState(false)
   const rt = useRealtime([])
+
+  // Restore tab from localStorage after mount to avoid hydration mismatch
+  useEffect(() => {
+    if (typeof localStorage !== 'undefined') {
+      const saved = localStorage.getItem('tab') as Tab | null
+      if (saved && TABS.some((t) => t.id === saved)) {
+        setTab(saved)
+      }
+    }
+    setMounted(true)
+  }, [])
 
   function setTabAndSave(t: Tab) {
     setTab(t)
     setMobileOpen(false)
     if (typeof localStorage !== 'undefined') localStorage.setItem('tab', t)
+  }
+
+  // Don't render content until mounted to avoid hydration mismatch
+  if (!mounted) {
+    return (
+      <div className="min-h-screen flex bg-background items-center justify-center">
+        <div className="text-muted-foreground text-sm">Loading...</div>
+      </div>
+    )
   }
 
   return (
@@ -85,8 +117,8 @@ export default function Home() {
               <Activity className="h-4 w-4 text-primary-foreground" />
             </div>
             <div className="min-w-0">
-              <div className="text-sm font-semibold leading-tight truncate">AI Trading Copilot</div>
-              <div className="text-[10px] text-muted-foreground leading-tight">Phase 4 • MT5 + Z.ai</div>
+              <div className="text-sm font-semibold leading-tight truncate">OMEGA AI</div>
+              <div className="text-[10px] text-muted-foreground leading-tight">AI-Powered Trading Platform</div>
             </div>
           </div>
           <div className="flex items-center gap-1 shrink-0">
@@ -171,7 +203,7 @@ export default function Home() {
           </div>
           {rt.account && rt.sidecarOnline && (
             <div className="text-[10px] text-muted-foreground">
-              Equity: <span className="font-mono text-foreground">{rt.account.equity.toFixed(2)} {rt.account.currency}</span>
+              Equity: <span className="font-mono text-foreground">{rt.account.equity?.toFixed(2) ?? '—'} {rt.account.currency || ''}</span>
             </div>
           )}
           <div className={cn('text-[10px]', rt.sidecarOnline ? 'text-muted-foreground' : 'text-amber-600')}>
@@ -228,15 +260,29 @@ export default function Home() {
         {/* Main content */}
         <main className="flex-1 p-3 sm:p-6 pb-20 lg:pb-6 overflow-x-hidden">
           <div className="max-w-7xl mx-auto">
+            {/* AI Toolbar visible on trading tabs */}
+            {['chart', 'trade', 'positions', 'strategies', 'eas'].includes(tab) && (
+              <div className="flex justify-end mb-3">
+                <AIToolbar symbol="BTCUSDm" timeframe="H1" position="inline" />
+              </div>
+            )}
             {tab === 'dashboard' && <Dashboard onNavigate={(t) => setTabAndSave(t as Tab)} />}
             {tab === 'chart' && <Chart />}
             {tab === 'chat' && <Chat />}
             {tab === 'trade' && <Trade />}
             {tab === 'positions' && <Positions />}
+            {tab === 'eas' && <EAs />}
             {tab === 'strategies' && <Strategies />}
+            {tab === 'news' && <NewsFundamentals />}
+            {tab === 'vision' && <ChartVision />}
             {tab === 'performance' && <Performance />}
-            {tab === 'brief' && <MorningBrief />}
             {tab === 'journal' && <Journal />}
+            {tab === 'backtest' && <Strategies />}
+            {tab === 'custom-strategies' && <CustomStrategies />}
+            {tab === 'risk' && <RiskDashboard />}
+            {tab === 'paper' && <PaperTrading />}
+            {tab === 'portfolio' && <PortfolioOptimizer />}
+            {tab === 'trade-journal' && <TradeJournalComponent />}
             {tab === 'settings' && <Settings />}
           </div>
         </main>
@@ -246,7 +292,7 @@ export default function Home() {
           <div className="px-3 sm:px-6 py-3">
             <div className="flex items-center justify-between text-xs text-muted-foreground gap-2 flex-wrap max-w-7xl mx-auto">
               <div className="flex items-center gap-3">
-                <span>Phase 4 — AI Trading Copilot</span>
+                <span>OMEGA AI — AI-Powered Trading Platform</span>
               </div>
               <div className="flex items-center gap-2">
                 <Button

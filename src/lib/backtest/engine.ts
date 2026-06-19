@@ -175,10 +175,10 @@ export function runBacktest(cfg: BacktestConfig): BacktestResult {
         const priceDiff = isLong
           ? finalExit - openTrade.entryPrice
           : openTrade.entryPrice - finalExit
-        const grossPnl = priceDiff * openTrade.volume * (cfg.symbol.includes('JPY') ? 1 : 1) * 100_000 / (cfg.symbol.includes('JPY') ? 100_000 : 1)
-        // Simplified P&L: (priceDiff / entry) * notional
-        const notional = openTrade.entryPrice * openTrade.volume * (cfg.symbol.includes('JPY') ? 1000 : 100_000)
-        const pnl = (priceDiff / openTrade.entryPrice) * notional - cfg.commissionPerLot * openTrade.volume
+        // P&L = priceDiff * volume * contractSize (100k units per standard lot)
+        // For JPY-quoted pairs, convert from JPY to account currency (USD)
+        const rawPnl = priceDiff * openTrade.volume * 100_000
+        const pnl = (cfg.symbol.includes('JPY') ? rawPnl / openTrade.entryPrice : rawPnl) - cfg.commissionPerLot * openTrade.volume
         equity += pnl
         const rMultiple = priceDiff / Math.abs(openTrade.entryPrice - sl)
         trades.push({
@@ -192,7 +192,7 @@ export function runBacktest(cfg: BacktestConfig): BacktestResult {
           pnl,
           pnlPct: (pnl / cfg.initialBalance) * 100,
           rMultiple,
-          holdBars: i - signalsByIndex.get(openTrade.signal.index)?.[0]?.index || 0,
+          holdBars: i - (signalsByIndex.get(openTrade.signal.index)?.[0]?.index ?? 0),
           exitReason,
         })
         openTrade = null
@@ -211,7 +211,7 @@ export function runBacktest(cfg: BacktestConfig): BacktestResult {
       const priceRisk = Math.abs(sig.sl - entryPrice)
       // Simplified: lot = riskAmount / (priceRisk * contractSize * tickValue / tickSize)
       // Use 100_000 as default contract size (standard lot for FX)
-      const contractSize = cfg.symbol.includes('JPY') ? 100_000 : 100_000
+      const contractSize = 100_000 // standard forex lot
       const lot = priceRisk > 0 ? riskAmount / (priceRisk * contractSize / entryPrice) : 0.01
       const volume = Math.max(0.01, Math.min(100, Math.round(lot * 100) / 100))
       openTrade = { signal: sig, entryTime: candle.time, entryPrice, volume }
@@ -237,8 +237,8 @@ export function runBacktest(cfg: BacktestConfig): BacktestResult {
     const priceDiff = isLong
       ? exitPrice - openTrade.entryPrice
       : openTrade.entryPrice - exitPrice
-    const notional = openTrade.entryPrice * openTrade.volume * 100_000
-    const pnl = (priceDiff / openTrade.entryPrice) * notional - cfg.commissionPerLot * openTrade.volume
+    const rawPnl = priceDiff * openTrade.volume * 100_000
+    const pnl = (cfg.symbol.includes('JPY') ? rawPnl / openTrade.entryPrice : rawPnl) - cfg.commissionPerLot * openTrade.volume
     equity += pnl
     trades.push({
       signal: openTrade.signal,

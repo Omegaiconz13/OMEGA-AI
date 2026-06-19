@@ -1,83 +1,112 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { runBacktest, type BacktestConfig } from '@/lib/backtest/engine'
-import { getStrategyManifest } from '@/lib/strategies/manifest'
-import { getCandles, getSMCAnalysis, type Candle } from '@/lib/mt5/client'
-import { logAudit } from '@/lib/risk/engine'
-import { withSidecarError, isSidecarOfflineResponse } from '@/lib/api/helpers'
+import { getBackendConfig } from '@/lib/mt5/client'
 
 export const runtime = 'nodejs'
 export const maxDuration = 60
 
+// Pure TS backtest engine — runs locally without the Python backend
+import { runBacktest } from '@/lib/backtest/engine'
+import type { Candle } from '@/lib/strategies/generators'
+import { SIGNAL_GENERATORS } from '@/lib/strategies/generators'
+
 export async function POST(req: NextRequest) {
-  return withSidecarError(async () => {
-    const t0 = Date.now()
+  try {
     const body = await req.json()
-    const strategyId = body.strategyId as string
-    const symbol = body.symbol as string
-    const timeframe = (body.timeframe as string) || 'H1'
-    const count = Math.min(1000, Math.max(100, body.count || 500))
-    const params = body.params || {}
-    const initialBalance = body.initialBalance || 10000
-    const riskPerTradePct = body.riskPerTradePct || 1.0
-    const spread = body.spread || 0.0002
-    const commissionPerLot = body.commissionPerLot || 7.0
-    const slippage = body.slippage || 0
-    const walkForward = body.walkForward || undefined
+    const { strategyId, symbol, timeframe = 'H1', count = 500, params = {}, initialBalance = 10000, riskPerTradePct = 1.0, walkForward, spread = 0.0002, commissionPerLot = 7.0, slippage = 0.0001 } = body
 
-    const manifest = getStrategyManifest(strategyId)
-    if (!manifest) {
-      return NextResponse.json({ error: `Unknown strategy: ${strategyId}` }, { status: 400 })
+    // Validate strategy exists
+    if (!SIGNAL_GENERATORS[strategyId]) {
+      return NextResponse.json(
+        { error: `Unknown strategy: ${strategyId}. Available: ${Object.keys(SIGNAL_GENERATORS).join(', ')}` },
+        { status: 400 }
+      )
     }
 
-    // Merge default params with overrides
-    const mergedParams = { ...manifest.defaultParams, ...params }
+    // Fetch candles from MT5 backend
+    const cfg = getBackendConfig()
+    const ctrl = new AbortController()
+    const t = setTimeout(() => ctrl.abort(), 15000)
+    const barCount = Math.min(1000, Math.max(100, Number(count) || 500))
 
-    // Fetch candles from MT5
-    const candles: Candle[] = await getCandles(symbol, timeframe, count)
-    if (candles.length < 50) {
-      return NextResponse.json({ error: 'Not enough candles from MT5' }, { status: 400 })
+    let candles: Candle[] = []
+    try {
+      const res = await fetch(
+        `${cfg.baseUrl}/api/chart/${encodeURIComponent(symbol)}?timeframe=${timeframe}&bars=${barCount}`,
+        { signal: ctrl.signal }
+      )
+      clearTimeout(t)
+      if (res.ok) {
+        const data = await res.json()
+        const raw = data.data || data.candles || data
+        if (Array.isArray(raw)) {
+          candles = raw.map((c: any) => ({
+            time: typeof c.time === 'number' ? c.time : (typeof c.time === 'string' ? parseInt(c.time) : 0),
+            open: Number(c.open) || 0,
+            high: Number(c.high) || 0,
+            low: Number(c.low) || 0,
+            close: Number(c.close) || 0,
+            volume: Number(c.volume) || 0,
+          }))
+        }
+      }
+    } catch {
+      return NextResponse.json({ error: 'Cannot fetch candle data from MT5 backend. Is the backend running on port 8765?' }, { status: 503 })
     }
 
-    // For SMC strategy, fetch real SMC analysis from sidecar (no fabrication)
+    if (candles.length < 30) {
+      return NextResponse.json({ error: `Not enough candles (${candles.length}) — need at least 30` }, { status: 400 })
+    }
+
+    // Fetch SMC data if this is the SMC strategy
+    let smcData: any = undefined
     if (strategyId === 'smc_ob_retest') {
       try {
-        const smcData = await getSMCAnalysis(symbol, timeframe, count, Number(mergedParams.swingLength) || 10)
-        mergedParams.__smcData = smcData
-      } catch (err) {
-        // SMC analysis failed — backtest will run with no SMC signals
-        console.warn('[backtest] SMC analysis fetch failed:', err)
+        const smcRes = await fetch(`${cfg.baseUrl}/api/analysis/smc`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ symbol, timeframe, count: barCount }),
+          signal: AbortSignal.timeout(10000),
+        })
+        if (smcRes.ok) {
+          const raw = await smcRes.json()
+          smcData = {
+            order_blocks: raw.order_blocks?.recent || [],
+            bos_choch: raw.bos_choch || [],
+            fvg: raw.fair_value_gaps?.recent || [],
+          }
+        }
+      } catch {
+        // SMC data unavailable — strategy will return no signals
       }
     }
 
-    const cfg: BacktestConfig = {
+    // Merge SMC data into params
+    const mergedParams = { ...params }
+    if (smcData) (mergedParams as any).__smcData = smcData
+
+    // Run backtest
+    const result = runBacktest({
       strategyId,
       symbol,
       timeframe,
       params: mergedParams,
       candles,
-      initialBalance,
-      riskPerTradePct,
-      spread,
-      commissionPerLot,
-      slippage,
-      walkForward,
-    }
-
-    const result = runBacktest(cfg)
-
-    await logAudit({
-      category: 'tool',
-      action: 'backtest.run',
-      payloadJson: JSON.stringify({
-        strategyId, symbol, timeframe, count,
-        trades: result.metrics.totalTrades,
-        netPct: result.metrics.netProfitPct,
-        walkForwardVerdict: result.walkForward?.verdict,
-      }),
-      outcome: 'success',
-      durationMs: Date.now() - t0,
+      initialBalance: Number(initialBalance) || 10000,
+      riskPerTradePct: Number(riskPerTradePct) || 1.0,
+      spread: Number(spread) || 0.0002,
+      commissionPerLot: Number(commissionPerLot) || 7.0,
+      slippage: Number(slippage) || 0.0001,
+      walkForward: walkForward ? {
+        trainWindow: Number(walkForward.trainWindow) || 200,
+        testWindow: Number(walkForward.testWindow) || 100,
+      } : undefined,
     })
 
-    return result
-  })
+    return NextResponse.json(result)
+  } catch (err: any) {
+    return NextResponse.json(
+      { error: err?.message || 'Backtest failed' },
+      { status: 500 }
+    )
+  }
 }

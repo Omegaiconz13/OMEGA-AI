@@ -135,7 +135,7 @@ export function Chat({ conversationId }: { conversationId?: string }) {
         <div className="flex items-center justify-between">
           <CardTitle className="text-sm font-medium flex items-center gap-2">
             <Bot className="h-4 w-4" />
-            AI Copilot
+            OMEGA AI
           </CardTitle>
           <Badge variant="outline" className="text-xs">
             {convId ? 'Active session' : 'New session'}

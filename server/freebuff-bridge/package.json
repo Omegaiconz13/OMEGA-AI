@@ -1,0 +1,24 @@
+{
+  "name": "omega-freebuff-bridge",
+  "version": "1.0.0",
+  "description": "Bridge between OMEGA AI (Python) and Freebuff/Codebuff SDK (TypeScript)",
+  "main": "dist/bridge_server.js",
+  "scripts": {
+    "build": "tsc",
+    "start": "node dist/bridge_server.js",
+    "dev": "tsx watch src/bridge_server.ts"
+  },
+  "dependencies": {
+    "@codebuff/sdk": "^0.10.7",
+    "cors": "^2.8.6",
+    "express": "^4.22.2",
+    "zod": "^4.4.3"
+  },
+  "devDependencies": {
+    "@types/cors": "^2.8.19",
+    "@types/express": "^4.17.25",
+    "@types/node": "^20.19.43",
+    "tsx": "^4.22.4",
+    "typescript": "^5.9.3"
+  }
+}

@@ -206,6 +206,140 @@ export function adx(high: number[], low: number[], close: number[], period: numb
 }
 
 /**
+ * SuperTrend indicator — ATR-based trend following.
+ * Returns { supertrend: number[], direction: number[] } where direction = 1 (up) or -1 (down).
+ */
+export function supertrend(high: number[], low: number[], close: number[], period: number, multiplier: number): {
+  supertrend: number[]
+  direction: number[]
+} {
+  const n = high.length
+  const result: number[] = new Array(n).fill(NaN)
+  const direction: number[] = new Array(n).fill(0)
+  const atrLine = atr(high, low, close, period)
+  
+  // Upper/lower bands
+  const upperBand: number[] = new Array(n).fill(NaN)
+  const lowerBand: number[] = new Array(n).fill(NaN)
+  
+  for (let i = period; i < n; i++) {
+    if (isNaN(atrLine[i])) continue
+    const mid = (high[i] + low[i]) / 2
+    upperBand[i] = mid + multiplier * atrLine[i]
+    lowerBand[i] = mid - multiplier * atrLine[i]
+    
+    if (i === period) {
+      direction[i] = close[i] > upperBand[i] ? -1 : 1
+    } else {
+      // Calculate current bands
+      const prevUpper = upperBand[i - 1]
+      const prevLower = lowerBand[i - 1]
+      upperBand[i] = close[i] > prevUpper ? mid + multiplier * atrLine[i] : upperBand[i]
+      lowerBand[i] = close[i] < prevLower ? mid - multiplier * atrLine[i] : lowerBand[i]
+      
+      if (direction[i - 1] === 1) {
+        direction[i] = close[i] < lowerBand[i] ? -1 : 1
+      } else {
+        direction[i] = close[i] > upperBand[i] ? 1 : -1
+      }
+    }
+    result[i] = direction[i] === 1 ? lowerBand[i] : upperBand[i]
+  }
+  
+  return { supertrend: result, direction }
+}
+
+/**
+ * Parabolic SAR — trailing stop and reversal.
+ */
+export function parabolicSar(high: number[], low: number[], step: number = 0.02, maxStep: number = 0.2): number[] {
+  const n = high.length
+  const sar: number[] = new Array(n).fill(NaN)
+  if (n < 2) return sar
+  
+  let isUp = high[1] > high[0] // Initial direction
+  let ep = isUp ? high[1] : low[1]
+  let af = step
+  sar[0] = isUp ? low[0] : high[0] // Start at extreme opposite
+  sar[1] = sar[0] + af * (ep - sar[0])
+  
+  for (let i = 2; i < n; i++) {
+    if (isUp) {
+      // Long position
+      sar[i] = sar[i - 1] + af * (ep - sar[i - 1])
+      // Don't let SAR go above the prior two lows
+      sar[i] = Math.min(sar[i], low[i - 1], low[i - 2])
+      if (high[i] > ep) {
+        ep = high[i]
+        af = Math.min(af + step, maxStep)
+      }
+      // Flip if price goes below SAR
+      if (low[i] < sar[i]) {
+        isUp = false
+        sar[i] = ep
+        ep = low[i]
+        af = step
+      }
+    } else {
+      // Short position
+      sar[i] = sar[i - 1] + af * (ep - sar[i - 1])
+      sar[i] = Math.max(sar[i], high[i - 1], high[i - 2])
+      if (low[i] < ep) {
+        ep = low[i]
+        af = Math.min(af + step, maxStep)
+      }
+      if (high[i] > sar[i]) {
+        isUp = true
+        sar[i] = ep
+        ep = high[i]
+        af = step
+      }
+    }
+  }
+  return sar
+}
+
+/**
+ * Stochastic oscillator — %K and %D lines.
+ */
+export function stochastic(high: number[], low: number[], close: number[], kPeriod: number, dPeriod: number): {
+  k: number[]
+  d: number[]
+} {
+  const n = high.length
+  const rawK: number[] = new Array(n).fill(NaN)
+  for (let i = kPeriod - 1; i < n; i++) {
+    let hh = -Infinity, ll = Infinity
+    for (let j = i - kPeriod + 1; j <= i; j++) {
+      hh = Math.max(hh, high[j])
+      ll = Math.min(ll, low[j])
+    }
+    rawK[i] = hh === ll ? 50 : ((close[i] - ll) / (hh - ll)) * 100
+  }
+  const k = sma(rawK, dPeriod)
+  const d = sma(k, dPeriod)
+  return { k, d }
+}
+
+/**
+ * VWAP — Volume-Weighted Average Price (cumulative).
+ * Requires volume data.
+ */
+export function vwap(high: number[], low: number[], close: number[], volume: number[]): number[] {
+  const n = high.length
+  const out: number[] = new Array(n).fill(NaN)
+  let cumVP = 0
+  let cumVol = 0
+  for (let i = 0; i < n; i++) {
+    const typPrice = (high[i] + low[i] + close[i]) / 3
+    cumVP += typPrice * volume[i]
+    cumVol += volume[i]
+    out[i] = cumVol > 0 ? cumVP / cumVol : NaN
+  }
+  return out
+}
+
+/**
  * Detect swing highs/lows — simple centered pivot approach.
  * Returns array of { index, type: 'high'|'low', level }.
  */

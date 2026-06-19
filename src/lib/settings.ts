@@ -1,8 +1,12 @@
 /**
  * Settings helpers — single-row settings table.
+ *
+ * Sensitive fields (llmApiKey, telegramBotToken) are encrypted at rest
+ * using AES-256-GCM. See crypto.ts for details.
  */
 import 'server-only'
 import { db } from '@/lib/db'
+import { encrypt, decrypt, isEncrypted } from '@/lib/crypto'
 import type { LLMProviderId } from '@/lib/llm/provider'
 import { DEFAULT_RISK_CONFIG } from '@/lib/risk/engine'
 
@@ -52,7 +56,7 @@ export async function getSettings(): Promise<AppSettings> {
     mt5ConnectedAt: row.mt5ConnectedAt,
     llmProvider: row.llmProvider as LLMProviderId,
     llmModel: row.llmModel,
-    llmApiKey: row.llmApiKey,
+    llmApiKey: row.llmApiKey ? decryptStoredKey(row.llmApiKey) : null,
     llmBaseUrl: row.llmBaseUrl,
     tradeMode: row.tradeMode as 'copilot' | 'auto',
     accountType: row.accountType as 'demo' | 'live',
@@ -67,10 +71,26 @@ export async function getSettings(): Promise<AppSettings> {
     killSwitchActive: row.killSwitchActive,
     killSwitchUntil: row.killSwitchUntil,
     watchlist: safeParseWatchlist(row.watchlistJson),
-    telegramBotToken: row.telegramBotToken,
+    telegramBotToken: row.telegramBotToken ? decryptStoredKey(row.telegramBotToken) : null,
     telegramChatId: row.telegramChatId,
   }
 }
+
+/** Decrypt a stored value, handling migration from plaintext to encrypted */
+function decryptStoredKey(value: string): string {
+  if (!value) return value
+  if (isEncrypted(value)) {
+    const decrypted = decrypt(value)
+    // If decryption succeeds and produces meaningful output, return it
+    if (decrypted) return decrypted
+  }
+  // Not encrypted yet — this is a pre-migration plaintext value
+  // Auto-migrate by re-saving will happen on next updateSettings call
+  return value
+}
+
+/** Fields that should be encrypted at rest */
+const SENSITIVE_FIELDS = new Set(['llmApiKey', 'telegramBotToken'])
 
 export async function updateSettings(patch: Partial<AppSettings>): Promise<AppSettings> {
   const dbPatch: Record<string, unknown> = {}
@@ -78,6 +98,9 @@ export async function updateSettings(patch: Partial<AppSettings>): Promise<AppSe
     if (v === undefined) continue
     if (k === 'watchlist') {
       dbPatch.watchlistJson = JSON.stringify(v)
+    } else if (SENSITIVE_FIELDS.has(k) && typeof v === 'string' && v.length > 0) {
+      // Encrypt sensitive fields at rest
+      dbPatch[k] = encrypt(v)
     } else {
       // Convert dates to ISO if needed
       dbPatch[k] = v instanceof Date ? v : v

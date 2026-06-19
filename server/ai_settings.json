@@ -1,0 +1,8 @@
+{
+  "ai_provider": "gemini",
+  "ai_model": "gemini-2.0-flash-exp",
+  "ai_api_key": "AIzaSyCPZXtdTQ9iwTeB5xauvLPDPucJNGjgUcs",
+  "ai_base_url": "https://generativelanguage.googleapis.com/v1beta/openai/",
+  "ai_temperature": 0.3,
+  "ai_max_tokens": 4096
+}

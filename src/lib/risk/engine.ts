@@ -112,6 +112,7 @@ export async function evaluateTrade(opts: {
   trade: MT5TradeRequest
   spread?: number // in price units
   normalSpread?: number // typical spread for symbol
+  entryPrice?: number // current market price for lot sizing
   // Symbol info needed for lot sizing
   tickValue?: number
   tickSize?: number
@@ -185,23 +186,26 @@ export async function evaluateTrade(opts: {
     reasons.push('Stop-loss is required on live accounts')
   }
 
-  // 9. Lot size computation if SL + symbol info provided
+  // 9. Lot size computation if SL + entry price + symbol info provided
   let computedLot: number | undefined
   let riskAmount: number | undefined
   if (trade.sl && trade.sl > 0 && opts.tickValue && opts.tickSize) {
-    const { lot, riskAmount: ra } = calculateLotSize({
-      equity: account.equity,
-      riskPct: cfg.riskPerTradePct,
-      entry: 0,
-      sl: trade.sl,
-      tickValue: opts.tickValue,
-      tickSize: opts.tickSize,
-      volumeMin: opts.volumeMin ?? 0.01,
-      volumeMax: opts.volumeMax ?? 100,
-      volumeStep: opts.volumeStep ?? 0.01,
-    })
-    computedLot = lot
-    riskAmount = ra
+    const entryPrice = opts.entryPrice ?? 0
+    if (entryPrice > 0) {
+      const { lot, riskAmount: ra } = calculateLotSize({
+        equity: account.equity,
+        riskPct: cfg.riskPerTradePct,
+        entry: entryPrice,
+        sl: trade.sl,
+        tickValue: opts.tickValue,
+        tickSize: opts.tickSize,
+        volumeMin: opts.volumeMin ?? 0.01,
+        volumeMax: opts.volumeMax ?? 100,
+        volumeStep: opts.volumeStep ?? 0.01,
+      })
+      computedLot = lot
+      riskAmount = ra
+    }
   }
 
   return {
@@ -232,12 +236,17 @@ export async function evaluateTradeComprehensive(opts: {
     getNews(trade.symbol, cfg.newsFilterMinutes).catch(() => null),
   ])
 
+  // Determine entry price: use provided price, or derive from symbol info
+  const entryPrice = opts.entryPrice
+    ?? (symbolInfo ? (trade.direction === 'buy' ? symbolInfo.ask : symbolInfo.bid) : undefined)
+
   // Run base checks first
   const baseVerdict = await evaluateTrade({
     cfg,
     account,
     positions,
     trade,
+    entryPrice,
     spread: symbolInfo ? symbolInfo.spread * symbolInfo.point : undefined,
     normalSpread: symbolInfo ? symbolInfo.point * 20 : undefined, // heuristic baseline
     tickValue: symbolInfo?.tickValue,
@@ -289,6 +298,7 @@ export async function evaluateTradeComprehensive(opts: {
         }
       } catch (err) {
         // correlation check failed — don't veto, just skip
+        console.warn('[risk] correlation check failed:', err instanceof Error ? err.message : err)
       }
     }
   }

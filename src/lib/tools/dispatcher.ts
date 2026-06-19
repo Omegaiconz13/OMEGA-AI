@@ -333,25 +333,7 @@ export const TOOL_SPECS: LLMTool[] = [
       },
     },
   },
-  // ─── Phase 4: Morning brief + performance ───
-  {
-    type: 'function',
-    function: {
-      name: 'generate_morning_brief',
-      description:
-        'Generate (or fetch today\'s) morning brief — a structured AI-written market briefing covering all watchlist symbols: regime, bias, confluence score, key levels, open positions review, top setups, risks, and a plan for the day. Returns markdown content + structured summary. Auto-sent to Telegram if configured.',
-      parameters: {
-        type: 'object',
-        properties: {
-          force: {
-            type: 'boolean',
-            description: 'If true, regenerate even if today\'s brief already exists (default false)',
-          },
-        },
-        required: [],
-      },
-    },
-  },
+  // ─── Phase 4: Performance ───
   {
     type: 'function',
     function: {
@@ -791,35 +773,6 @@ export async function dispatchTool(
         )
         const regime = await regRes.json()
         data = regime
-        break
-      }
-      // ─── Phase 4 tools ───
-      case 'generate_morning_brief': {
-        const force = args.force === true
-        const { generateMorningBrief } = await import('@/lib/brief/engine')
-        const result = await generateMorningBrief(force)
-        if (!result.ok || !result.brief) {
-          return { ok: false, error: result.error || 'Failed to generate brief' }
-        }
-        data = {
-          briefDate: result.brief.briefDate,
-          generatedAt: result.brief.generatedAt,
-          content: result.brief.content,
-          summary: {
-            overallBias: result.brief.summary.overallBias,
-            topSetups: result.brief.summary.topSetups,
-            risks: result.brief.summary.risks,
-            perSymbol: result.brief.summary.perSymbol.map((s) => ({
-              symbol: s.symbol,
-              regime: s.regime,
-              bias: s.bias,
-              confluence: s.confluence,
-              price: s.price,
-              changePct: Math.round(s.changePct * 100) / 100,
-            })),
-            openPositions: result.brief.summary.openPositionsSummary,
-          },
-        }
         break
       }
       case 'get_performance_metrics': {

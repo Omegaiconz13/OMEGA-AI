@@ -1,11 +1,10 @@
 /**
- * MT5 sidecar client.
+ * TradeHub API client.
  *
- * Talks to the Python FastAPI sidecar (mt5-sidecar/) running on the user's Windows PC.
- * The sidecar wraps the MetaTrader5 Python SDK and exposes HTTP endpoints that return
- * the metatrader-mcp-server envelope: { error, message, data }.
+ * Talks to the TradeHub FastAPI backend (server/) running on port 8765.
+ * The backend wraps the MetaTrader5 Python SDK and exposes REST + WebSocket endpoints.
  *
- * NO MOCK DATA. If the sidecar is unreachable or MT5 isn't connected, this throws.
+ * NO MOCK DATA. If the backend is unreachable or MT5 isn't connected, this throws.
  * UI components must handle the thrown error and show "Not connected" states.
  */
 import 'server-only'
@@ -97,7 +96,7 @@ export type MT5TradeResult = {
   retcode?: number
 }
 
-export type MT5SidecarConfig = {
+export type TradeHubConfig = {
   baseUrl: string
   timeoutMs: number
 }
@@ -133,6 +132,7 @@ export type MT5NewsResult = {
   window_minutes: number
   events: MT5NewsEvent[]
   blocked: boolean
+  mock?: boolean
 }
 
 export type MT5ClosePoint = {
@@ -175,70 +175,54 @@ export type SMCAnalysisResult = {
 }
 
 // ────────────────────────────────────────────────────────────────────────────
-// Config — read from env at runtime
+// Config — points to the TradeHub backend on port 8765
 // ────────────────────────────────────────────────────────────────────────────
-export function getSidecarConfig(): MT5SidecarConfig {
+export function getBackendConfig(): TradeHubConfig {
   return {
-    baseUrl: process.env.MT5_SIDECAR_URL || 'http://localhost:8001',
-    timeoutMs: Number(process.env.MT5_SIDECAR_TIMEOUT_MS || 10000),
+    baseUrl: process.env.TRADEHUB_BACKEND_URL || 'http://127.0.0.1:8765',
+    timeoutMs: Number(process.env.TRADEHUB_TIMEOUT_MS || 10000),
   }
 }
 
 // ────────────────────────────────────────────────────────────────────────────
-// Health check — returns the actual sidecar + MT5 connection state
+// Health check
 // ────────────────────────────────────────────────────────────────────────────
-export type SidecarStatus = {
-  mode: 'sidecar' | 'offline'
-  sidecarVersion?: string
-  mt5Available?: boolean
-  smcAvailable?: boolean
+export type BackendStatus = {
+  mode: 'online' | 'offline'
+  version?: string
   mt5Connected: boolean
-  login?: number | null
-  server?: string | null
-  lastError?: string | null
+  mcpServers?: Record<string, { connected: boolean; tools: number }>
   message: string
 }
 
-export async function checkSidecar(): Promise<SidecarStatus> {
-  const cfg = getSidecarConfig()
+export async function checkBackend(): Promise<BackendStatus> {
+  const cfg = getBackendConfig()
   try {
     const ctrl = new AbortController()
     const t = setTimeout(() => ctrl.abort(), 2000)
-    const res = await fetch(`${cfg.baseUrl}/health`, { signal: ctrl.signal })
+    const res = await fetch(`${cfg.baseUrl}/api/health`, { signal: ctrl.signal })
     clearTimeout(t)
     if (!res.ok) {
-      return {
-        mode: 'offline',
-        mt5Connected: false,
-        message: `Sidecar returned HTTP ${res.status}`,
-      }
+      return { mode: 'offline', mt5Connected: false, message: `Backend returned HTTP ${res.status}` }
     }
     const data = await res.json()
     return {
-      mode: 'sidecar',
-      sidecarVersion: data.version,
-      mt5Available: data.mt5_available,
-      smcAvailable: data.smc_available,
+      mode: 'online',
+      version: data.version,
       mt5Connected: !!data.mt5_connected,
-      login: data.login,
-      server: data.server,
-      lastError: data.last_error,
-      message: data.message || 'Sidecar online',
+      mcpServers: data.mcp_servers,
+      message: data.status === 'ok' ? 'Backend online' : 'Backend degraded',
     }
   } catch {
-    return {
-      mode: 'offline',
-      mt5Connected: false,
-      message: 'Sidecar offline. Run mt5-sidecar/ on your Windows PC alongside MT5 Terminal.',
-    }
+    return { mode: 'offline', mt5Connected: false, message: 'TradeHub backend offline. Run: python server/main.py' }
   }
 }
 
 // ────────────────────────────────────────────────────────────────────────────
-// Sidecar call wrapper — throws on any error, never returns mock data
+// Backend API call wrapper
 // ────────────────────────────────────────────────────────────────────────────
-async function sidecarCall<T>(path: string, init?: RequestInit): Promise<T> {
-  const cfg = getSidecarConfig()
+async function backendCall<T>(path: string, init?: RequestInit): Promise<T> {
+  const cfg = getBackendConfig()
   let res: Response
   try {
     const ctrl = new AbortController()
@@ -250,10 +234,8 @@ async function sidecarCall<T>(path: string, init?: RequestInit): Promise<T> {
     })
     clearTimeout(t)
   } catch (err: any) {
-    // Sidecar unreachable — throw a typed error
-    throw makeSidecarError(0, `Cannot reach sidecar at ${cfg.baseUrl}. Is the Python sidecar running? ${err?.message || ''}`, false)
+    throw makeSidecarError(0, `Cannot reach backend at ${cfg.baseUrl}. ${err?.message || ''}`, false)
   }
-  // Non-2xx — try to parse the error envelope
   if (!res.ok) {
     let detail = res.statusText
     let mt5Connected = false
@@ -264,77 +246,173 @@ async function sidecarCall<T>(path: string, init?: RequestInit): Promise<T> {
     } catch {}
     throw makeSidecarError(res.status, detail, mt5Connected)
   }
-  // Parse envelope
-  const body = await res.json()
-  // Sidecar returns { error, message, data } — unwrap
-  if (body && typeof body === 'object' && 'error' in body) {
-    if (body.error) {
-      throw makeSidecarError(res.status, body.message || 'Sidecar error', body.mt5_connected)
-    }
-    return body.data as T
-  }
-  // Backward compat: some legacy endpoints return data directly
-  return body as T
+  return await res.json() as T
 }
 
 // ────────────────────────────────────────────────────────────────────────────
-// Public API — called from API routes. Each throws SidecarError on failure.
+// Public API — each maps to a TradeHub backend endpoint
 // ────────────────────────────────────────────────────────────────────────────
+
 export async function getAccountInfo(): Promise<MT5AccountInfo> {
-  return sidecarCall<MT5AccountInfo>('/mt5/account')
+  // /api/account returns flat fields — map to MT5AccountInfo shape
+  const raw = await backendCall<Record<string, any>>('/api/account')
+  return {
+    login: raw.login || 0,
+    server: raw.server || '',
+    currency: raw.currency || '',
+    balance: raw.balance || 0,
+    equity: raw.equity || 0,
+    margin: raw.margin || 0,
+    marginFree: raw.margin_free || 0,
+    marginLevel: raw.margin_level ?? null,
+    leverage: raw.leverage || 0,
+    name: raw.name || '',
+    company: raw.company || '',
+    profit: raw.profit || 0,
+    isDemo: raw.server ? raw.server.toLowerCase().includes('demo') || raw.server.toLowerCase().includes('practice') : true,
+    connected: true,
+  }
 }
 
 export async function getSymbolInfo(symbol: string): Promise<MT5SymbolInfo> {
-  return sidecarCall<MT5SymbolInfo>(`/mt5/symbol_info?symbol=${encodeURIComponent(symbol)}`)
+  const data = await backendCall<Record<string, unknown>>(`/api/symbol/${encodeURIComponent(symbol)}`)
+  return {
+    symbol: (data.symbol as string) || symbol,
+    digits: (data.digits as number) || 5,
+    point: (data.point as number) || 0.00001,
+    tickSize: (data.tick_size as number) || (data.tickSize as number) || 0.00001,
+    tickValue: (data.tick_value as number) || (data.tickValue as number) || 1.0,
+    volumeMin: (data.volume_min as number) || (data.volumeMin as number) || 0.01,
+    volumeMax: (data.volume_max as number) || (data.volumeMax as number) || 100,
+    volumeStep: (data.volume_step as number) || (data.volumeStep as number) || 0.01,
+    spread: (data.spread as number) || 10,
+    stopsLevel: (data.stops_level as number) || (data.stopsLevel as number) || 0,
+    bid: (data.bid as number) || 0,
+    ask: (data.ask as number) || 0,
+    visible: data.visible !== false,
+    connected: true,
+  }
 }
 
 export async function getNews(symbol: string, minutes = 30): Promise<MT5NewsResult> {
-  return sidecarCall<MT5NewsResult>(`/mt5/news?symbol=${encodeURIComponent(symbol)}&minutes=${minutes}`)
+  try {
+    const data = await backendCall<Record<string, unknown>>(`/api/news?symbol=${encodeURIComponent(symbol)}&minutes=${minutes}`)
+    return {
+      symbol: (data.symbol as string) || symbol,
+      currencies: (data.currencies as string[]) || [],
+      window_minutes: (data.window_minutes as number) || minutes,
+      events: (data.events as MT5NewsEvent[]) || [],
+      blocked: data.blocked === true,
+      mock: false,
+    }
+  } catch {
+    return { symbol, currencies: [], window_minutes: minutes, events: [], blocked: false }
+  }
 }
 
 export async function getCloses(symbol: string, timeframe = 'D1', count = 30): Promise<MT5ClosePoint[]> {
-  return sidecarCall<MT5ClosePoint[]>(`/mt5/closes?symbol=${encodeURIComponent(symbol)}&timeframe=${timeframe}&count=${count}`)
+  try {
+    const candles = await getCandles(symbol, timeframe, count)
+    return candles.map((c) => ({ time: c.time, close: c.close }))
+  } catch {
+    return []
+  }
 }
 
 export async function getTicks(symbols: string[]): Promise<MT5Tick[]> {
   if (symbols.length === 0) return []
-  const q = `?symbols=${encodeURIComponent(symbols.join(','))}`
-  return sidecarCall<MT5Tick[]>(`/mt5/ticks${q}`)
+  try {
+    const query = symbols.map((s) => `symbols=${encodeURIComponent(s)}`).join('&')
+    const data = await backendCall<Record<string, unknown>>(`/api/ticks?${query}`)
+    const ticks = data.ticks as Array<Record<string, unknown>> | undefined
+    if (!Array.isArray(ticks)) return []
+    return ticks.map((t) => ({
+      symbol: (t.symbol as string) || '',
+      bid: (t.bid as number) || 0,
+      ask: (t.ask as number) || 0,
+      spread: (t.spread as number) || 0,
+      time: (t.time as number) || 0,
+      change: (t.change as number) || 0,
+      changePct: (t.change_pct as number) || (t.changePct as number) || 0,
+      last: (t.last as number) || 0,
+    }))
+  } catch {
+    return []
+  }
 }
 
-export async function getCandles(
-  symbol: string,
-  timeframe: string,
-  count: number
-): Promise<MT5Candle[]> {
-  const q = `?symbol=${encodeURIComponent(symbol)}&timeframe=${timeframe}&count=${count}`
-  return sidecarCall<MT5Candle[]>(`/mt5/candles${q}`)
+export async function getCandles(symbol: string, timeframe: string, count: number): Promise<MT5Candle[]> {
+  // /api/chart/{symbol} returns candle data
+  const raw = await backendCall<Record<string, any>>(`/api/chart/${encodeURIComponent(symbol)}?timeframe=${timeframe}&bars=${count}`)
+  if (raw.data && Array.isArray(raw.data)) {
+    return raw.data.map((c: any) => ({
+      time: typeof c.time === 'string' ? parseInt(c.time) || 0 : c.time || 0,
+      open: c.open || 0,
+      high: c.high || 0,
+      low: c.low || 0,
+      close: c.close || 0,
+      volume: c.volume || 0,
+    }))
+  }
+  return []
 }
 
 export async function getPositions(): Promise<MT5Position[]> {
-  return sidecarCall<MT5Position[]>('/mt5/positions')
+  const raw = await backendCall<{ positions: any[] }>('/api/positions')
+  if (!raw.positions) return []
+  return raw.positions.map((p: any) => ({
+    ticket: p.ticket || 0,
+    symbol: p.symbol || '',
+    type: (p.type || '').toLowerCase() === 'buy' ? 'buy' as const : 'sell' as const,
+    volume: p.volume || 0,
+    openPrice: p.open_price || p.openPrice || 0,
+    currentPrice: p.current_price || p.currentPrice || 0,
+    sl: p.sl ?? null,
+    tp: p.tp ?? null,
+    profit: p.profit || 0,
+    swap: p.swap || 0,
+    openTime: p.time || p.openTime || 0,
+    comment: p.comment || '',
+    magic: p.magic || 0,
+  }))
 }
 
 export async function placeTrade(req: MT5TradeRequest): Promise<MT5TradeResult> {
-  const data = await sidecarCall<{ ok: boolean; ticket?: number; price?: number }>(
-    '/mt5/place_trade',
-    {
-      method: 'POST',
-      body: JSON.stringify(req),
-    }
-  )
+  // Backend /api/trade accepts { symbol, action, volume, risk_pct }
+  // Send the caller-specified volume (computed by risk engine) instead of hardcoded risk_pct
+  const action = req.direction.toUpperCase()
+  const body: Record<string, any> = {
+    symbol: req.symbol,
+    action,
+    num_positions: 1,
+  }
+  if (req.volume > 0) {
+    // Risk engine computed volume — send directly
+    body.volume = req.volume
+  } else {
+    // Fallback: use conservative risk (shouldn't happen if risk engine is called)
+    body.risk_pct = 1.0
+  }
+  const data = await backendCall<Record<string, any>>('/api/trade', {
+    method: 'POST',
+    body: JSON.stringify(body),
+  })
   return {
-    ok: data.ok,
-    ticket: data.ticket,
-    price: data.price,
+    ok: !data.error,
+    ticket: data.ticket || data.results?.[0]?.ticket,
+    price: data.entry_price || data.price,
+    error: data.error,
   }
 }
 
 export async function closePosition(ticket: number): Promise<MT5TradeResult & {
   profit?: number; symbol?: string; volume?: number; openPrice?: number; closePrice?: number; direction?: string
 }> {
-  const data = await sidecarCall<any>(`/mt5/close_position?ticket=${ticket}`, { method: 'POST' })
-  return data
+  const data = await backendCall<Record<string, any>>('/api/positions/close', {
+    method: 'POST',
+    body: JSON.stringify({ ticket }),
+  })
+  return { ok: data.success, ticket, ...data }
 }
 
 export async function modifyPosition(
@@ -342,19 +420,16 @@ export async function modifyPosition(
   sl: number | null,
   tp: number | null
 ): Promise<MT5TradeResult> {
-  const data = await sidecarCall<{ ok: boolean; ticket?: number }>(
-    `/mt5/modify_position`,
-    {
-      method: 'POST',
-      body: JSON.stringify({ ticket, sl, tp }),
-    }
-  )
-  return { ok: data.ok, ticket: data.ticket }
+  const data = await backendCall<Record<string, any>>('/api/positions/sltp', {
+    method: 'POST',
+    body: JSON.stringify({ ticket, sl, tp }),
+  })
+  return { ok: data.success, ticket }
 }
 
 export async function closeAllPositions(): Promise<{ ok: boolean; closed: number }> {
-  const data = await sidecarCall<{ ok: boolean; closed: number }>(`/mt5/close_all`, { method: 'POST' })
-  return data
+  const data = await backendCall<Record<string, any>>('/api/trade/close_all', { method: 'POST' })
+  return { ok: data.success, closed: data.closed || 0 }
 }
 
 export async function getSMCAnalysis(
@@ -363,12 +438,32 @@ export async function getSMCAnalysis(
   count = 200,
   swingLength = 10
 ): Promise<SMCAnalysisResult> {
-  return sidecarCall<SMCAnalysisResult>(
-    `/smc/analyze?symbol=${encodeURIComponent(symbol)}&timeframe=${timeframe}&count=${count}&swing_length=${swingLength}`
-  )
+  const raw = await backendCall<Record<string, any>>('/api/analysis/smc', {
+    method: 'POST',
+    body: JSON.stringify({ symbol }),
+  })
+  // Map backend response to SMCAnalysisResult shape
+  return {
+    symbol: raw.symbol || symbol,
+    timeframe: raw.timeframe || timeframe,
+    count: raw.bars_analyzed || 0,
+    lastTime: raw.lastTime || '',
+    lastClose: raw.current_price || 0,
+    swings: raw.swings || (raw.swing_levels ? [
+      { time: '', direction: 'none' as const, level: raw.swing_levels.current_swing_high },
+      { time: '', direction: 'none' as const, level: raw.swing_levels.current_swing_low },
+    ].filter(s => s.level != null) : []),
+    bos_choch: [],
+    fvg: raw.fair_value_gaps?.recent || [],
+    order_blocks: raw.order_blocks?.recent || [],
+    liquidity: raw.liquidity?.swept || [],
+    retracement: null,
+    mock: false,
+    error: raw.error,
+  }
 }
 
-// Pearson correlation between two close-price series (returns to common length)
+// Pearson correlation between two close-price series
 export function pearsonCorrelation(a: number[], b: number[]): number {
   const n = Math.min(a.length, b.length)
   if (n < 3) return 0

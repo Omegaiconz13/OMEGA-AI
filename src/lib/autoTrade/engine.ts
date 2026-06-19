@@ -17,7 +17,7 @@ import 'server-only'
 import { db } from '@/lib/db'
 import { getSettings } from '@/lib/settings'
 import { getRiskConfig, evaluateTradeComprehensive, logAudit } from '@/lib/risk/engine'
-import { getCandles, checkSidecar } from '@/lib/mt5/client'
+import { getCandles, getSMCAnalysis, checkBackend } from '@/lib/mt5/client'
 import { placeTrade, getAccountInfo, getPositions } from '@/lib/mt5/client'
 import { STRATEGY_MANIFESTS, getStrategyManifest, type StrategyManifest } from '@/lib/strategies/manifest'
 import { SIGNAL_GENERATORS, type Candle } from '@/lib/strategies/generators'
@@ -119,13 +119,13 @@ export async function runScanCycle(): Promise<ScanResult> {
     return result
   }
 
-  // Check sidecar status — skip scan entirely if MT5 not connected
-  const sidecarStatus = await checkSidecar()
-  if (!sidecarStatus.mt5Connected) {
+  // Check backend status — skip scan entirely if MT5 not connected
+  const backendStatus = await checkBackend()
+  if (!backendStatus.mt5Connected) {
     await logAudit({
       category: 'system',
       action: 'auto_trade.scan.skipped',
-      payloadJson: JSON.stringify({ reason: 'MT5 not connected', sidecarMode: sidecarStatus.mode }),
+      payloadJson: JSON.stringify({ reason: 'MT5 not connected', mode: backendStatus.mode }),
       outcome: 'success',
       durationMs: Date.now() - t0,
     })
@@ -172,10 +172,8 @@ export async function runScanCycle(): Promise<ScanResult> {
     }
     for (const symbol of state.symbols) {
       try {
-        // Fetch candles
-        const candlesRes = await fetch(`${process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000'}/api/mt5/candles?symbol=${symbol}&timeframe=${manifest.timeframe}&count=300`)
-        const candlesData = await candlesRes.json()
-        const candles: Candle[] = candlesData.candles || []
+        // Fetch candles via direct function call (no HTTP self-fetch)
+        const candles = await getCandles(symbol, manifest.timeframe, 300)
         if (candles.length < 50) continue
 
         // Detect regime
@@ -188,8 +186,7 @@ export async function runScanCycle(): Promise<ScanResult> {
         const ctx = { symbol, candles, params: manifest.defaultParams }
         let signals
         if (strategyId === 'smc_ob_retest') {
-          const smcRes = await fetch(`${process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000'}/api/smc/analyze?symbol=${symbol}&timeframe=${manifest.timeframe}&count=300`)
-          const smcData = await smcRes.json()
+          const smcData = await getSMCAnalysis(symbol, manifest.timeframe, 300)
           signals = gen(ctx, smcData)
         } else {
           signals = gen(ctx)

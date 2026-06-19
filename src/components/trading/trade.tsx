@@ -11,6 +11,7 @@ import { useRealtime } from '@/hooks/use-realtime'
 import { useToast } from '@/hooks/use-toast'
 import { AlertTriangle, Loader2, ArrowUpRight, ArrowDownRight } from 'lucide-react'
 import { NotConnected } from './not-connected'
+import { fmtPrice, fmtPct } from '@/lib/utils'
 
 const SYMBOLS = ['EURUSD', 'GBPUSD', 'USDJPY', 'XAUUSD', 'BTCUSD', 'ETHUSD']
 
@@ -35,31 +36,33 @@ export function Trade() {
   async function submit() {
     setLoading(true)
     try {
+      // Use Next.js API route (server-side proxy) instead of direct backend call
       const res = await fetch('/api/trade/place', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           symbol,
-          direction,
-          volume: Number(volume),
+          direction,  // 'buy' or 'sell'
+          volume: Number(volume) || 0.01,
           sl: sl ? Number(sl) : null,
           tp: tp ? Number(tp) : null,
           comment: comment || 'Manual trade',
         }),
       })
       const data = await res.json()
-      if (data.ok) {
+      if (data.ok || data.result?.ok) {
+        const ticket = data.result?.ticket || data.ticket
         toast({
           title: 'Trade placed',
-          description: data.result?.ticket ? `Ticket #${data.result.ticket}` : 'OK',
+          description: ticket ? `Ticket #${ticket}` : 'Order sent',
         })
         setSl('')
         setTp('')
         setComment('')
       } else {
         toast({
-          title: data.error || 'Trade failed',
-          description: data.reasons?.join('; '),
+          title: 'Trade failed',
+          description: data.error || data.result?.error || 'Unknown error',
           variant: 'destructive',
         })
       }
@@ -76,15 +79,20 @@ export function Trade() {
       return
     }
     const price = direction === 'buy' ? tick.ask : tick.bid
-    // Heuristic: 1% SL, 2% TP based on risk-reward
+    if (!price) {
+      toast({ title: 'No valid price for SL/TP calculation', variant: 'destructive' })
+      return
+    }
+    // Heuristic: 0.5% SL, 1.0% TP based on risk-reward
     const slDist = price * 0.005
     const tpDist = price * 0.01
+    const decimals = symbol.includes('JPY') ? 3 : 5
     if (direction === 'buy') {
-      setSl((price - slDist).toFixed(symbol.includes('JPY') ? 3 : 5))
-      setTp((price + tpDist).toFixed(symbol.includes('JPY') ? 3 : 5))
+      setSl((price - slDist).toFixed(decimals))
+      setTp((price + tpDist).toFixed(decimals))
     } else {
-      setSl((price + slDist).toFixed(symbol.includes('JPY') ? 3 : 5))
-      setTp((price - tpDist).toFixed(symbol.includes('JPY') ? 3 : 5))
+      setSl((price + slDist).toFixed(decimals))
+      setTp((price - tpDist).toFixed(decimals))
     }
     toast({ title: 'Suggested SL/TP', description: '0.5% SL, 1.0% TP — adjust as needed' })
   }
@@ -225,25 +233,25 @@ export function Trade() {
                 <div className="space-y-1 p-3 rounded-lg bg-emerald-50 dark:bg-emerald-950/30">
                   <div className="text-xs text-muted-foreground">BID</div>
                   <div className="text-xl font-mono font-semibold text-emerald-700 dark:text-emerald-400">
-                    {tick.bid.toFixed(symbol.includes('JPY') ? 3 : symbol.startsWith('BTC') || symbol.startsWith('ETH') || symbol.startsWith('XAU') ? 2 : 5)}
+                    {fmtPrice(tick.bid, symbol)}
                   </div>
                 </div>
                 <div className="space-y-1 p-3 rounded-lg bg-red-50 dark:bg-red-950/30">
                   <div className="text-xs text-muted-foreground">ASK</div>
                   <div className="text-xl font-mono font-semibold text-red-700 dark:text-red-400">
-                    {tick.ask.toFixed(symbol.includes('JPY') ? 3 : symbol.startsWith('BTC') || symbol.startsWith('ETH') || symbol.startsWith('XAU') ? 2 : 5)}
+                    {fmtPrice(tick.ask, symbol)}
                   </div>
                 </div>
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <div className="text-xs">
                   <span className="text-muted-foreground">Spread:</span>{' '}
-                  <span className="font-mono">{tick.spread.toFixed(symbol.includes('JPY') ? 3 : 5)}</span>
+                  <span className="font-mono">{fmtPrice(tick.spread, symbol)}</span>
                 </div>
                 <div className="text-xs text-right">
                   <span className="text-muted-foreground">24h:</span>{' '}
                   <span className={`font-mono ${tick.changePct >= 0 ? 'text-emerald-600' : 'text-red-600'}`}>
-                    {tick.changePct >= 0 ? '+' : ''}{tick.changePct.toFixed(2)}%
+                    {fmtPct(tick.changePct)}
                   </span>
                 </div>
               </div>

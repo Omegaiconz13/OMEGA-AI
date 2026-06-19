@@ -4,7 +4,7 @@ import { useState, useEffect, useRef } from 'react'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
-import { AlertTriangle, ShieldOff, Activity, DollarSign, TrendingUp, TrendingDown, Wifi, WifiOff } from 'lucide-react'
+import { AlertTriangle, ShieldOff, Activity, DollarSign, TrendingUp, TrendingDown, Wifi, WifiOff, Zap } from 'lucide-react'
 import { useRealtime } from '@/hooks/use-realtime'
 import { ScrollArea } from '@/components/ui/scroll-area'
 import {
@@ -12,6 +12,9 @@ import {
 } from '@/components/ui/table'
 import { WatchlistMTF } from './watchlist-mtf'
 import { NotConnected } from './not-connected'
+import { PulseSignals } from './pulse-signals'
+import { QuickTools } from './quick-tools'
+import { fmtPnl, fmtPct, fmtPrice, fmtMoney, safeFixed } from '@/lib/utils'
 
 const DEFAULT_WATCHLIST = ['EURUSD', 'GBPUSD', 'USDJPY', 'XAUUSD', 'BTCUSD', 'ETHUSD']
 
@@ -104,19 +107,10 @@ export function Dashboard({ onNavigate }: { onNavigate: (tab: string) => void })
     )
   }
 
-  const fmtMoney = (n: number | null | undefined, cur = 'USD') =>
-    n === null || n === undefined
-      ? '—'
-      : new Intl.NumberFormat('en-US', { style: 'currency', currency: cur, maximumFractionDigits: 2 }).format(n)
-
-  const fmtPrice = (n: number, sym: string) => {
-    if (!n && n !== 0) return '—'
-    const digits = sym.includes('JPY') ? 3 : sym.startsWith('BTC') || sym.startsWith('ETH') ? 2 : sym.startsWith('XAU') ? 2 : 5
-    return n.toFixed(digits)
-  }
+  // Remove duplicate fmtMoney/fmtPrice - using imports from utils
 
   const acc = rt.account
-  const equityPct = acc && acc.balance > 0 ? ((acc.equity - acc.balance) / acc.balance) * 100 : 0
+  const equityPct = acc && acc.balance > 0 ? ((acc.equity - acc.balance) / acc.balance) * 100 : null
   const floatingPnl = acc?.profit ?? 0
   const isProfit = floatingPnl >= 0
 
@@ -137,13 +131,11 @@ export function Dashboard({ onNavigate }: { onNavigate: (tab: string) => void })
                 <Badge variant={acc?.isDemo ? 'secondary' : 'destructive'}>
                   {acc?.isDemo ? 'DEMO' : 'LIVE'}
                 </Badge>
-                <Badge variant={rt.sidecarMode === 'sidecar' ? 'default' : 'outline'} className="text-xs">
-                  {rt.sidecarMode === 'sidecar' ? (
+                <Badge variant={rt.sidecarOnline ? 'default' : 'outline'} className="text-xs">
+                  {rt.sidecarOnline ? (
                     <><Wifi className="h-3 w-3 mr-1" /> Live</>
-                  ) : rt.sidecarMode === 'mock' ? (
-                    <><WifiOff className="h-3 w-3 mr-1" /> Mock</>
                   ) : (
-                    '—'
+                    <><WifiOff className="h-3 w-3 mr-1" /> Offline</>
                   )}
                 </Badge>
               </div>
@@ -154,11 +146,11 @@ export function Dashboard({ onNavigate }: { onNavigate: (tab: string) => void })
             <Metric
               label="Equity"
               value={fmtMoney(acc?.equity, acc?.currency || 'USD')}
-              trend={equityPct >= 0 ? 'up' : 'down'}
-              trendValue={`${equityPct >= 0 ? '+' : ''}${equityPct.toFixed(2)}%`}
+              trend={equityPct !== null && equityPct >= 0 ? 'up' : 'down'}
+              trendValue={fmtPct(equityPct)}
             />
             <Metric label="Free Margin" value={fmtMoney(acc?.marginFree, acc?.currency || 'USD')} />
-            <Metric label="Floating P&L" value={fmtMoney(floatingPnl, acc?.currency || 'USD')} trend={isProfit ? 'up' : 'down'} />
+            <Metric label="Total P&L" value={fmtMoney(floatingPnl, acc?.currency || 'USD')} trend={isProfit ? 'up' : 'down'} />
           </CardContent>
         </Card>
 
@@ -182,10 +174,10 @@ export function Dashboard({ onNavigate }: { onNavigate: (tab: string) => void })
                   size="sm"
                   className="w-full"
                   onClick={async () => {
-                    await fetch('/api/kill-switch', {
-                      method: 'POST',
+                    await fetch('/api/settings', {
+                      method: 'PATCH',
                       headers: { 'Content-Type': 'application/json' },
-                      body: JSON.stringify({ action: 'deactivate' }),
+                      body: JSON.stringify({ killSwitchActive: false }),
                     })
                   }}
                 >
@@ -252,12 +244,12 @@ export function Dashboard({ onNavigate }: { onNavigate: (tab: string) => void })
                       <TableCell className="text-right font-mono">{fmtPrice(t.bid, t.symbol)}</TableCell>
                       <TableCell className="text-right font-mono">{fmtPrice(t.ask, t.symbol)}</TableCell>
                       <TableCell className="text-right font-mono text-muted-foreground">
-                        {t.spread.toFixed(t.symbol.includes('JPY') ? 3 : 5)}
+                        {safeFixed(t.spread, t.symbol.includes('JPY') ? 3 : 5)}
                       </TableCell>
                       <TableCell className={`text-right font-mono ${t.changePct >= 0 ? 'text-emerald-600' : 'text-red-600'}`}>
                         <span className="inline-flex items-center gap-1">
                           {t.changePct >= 0 ? <TrendingUp className="h-3 w-3" /> : <TrendingDown className="h-3 w-3" />}
-                          {t.changePct >= 0 ? '+' : ''}{t.changePct.toFixed(2)}%
+                          {fmtPct(t.changePct)}
                         </span>
                       </TableCell>
                     </TableRow>
@@ -269,8 +261,24 @@ export function Dashboard({ onNavigate }: { onNavigate: (tab: string) => void })
         </CardContent>
       </Card>
 
-      {/* Phase 2: Multi-Timeframe Confluence Snapshot */}
+      {/* Quick Access Tools */}
+      <Card>
+        <CardHeader className="pb-2">
+          <CardTitle className="text-sm font-medium flex items-center gap-2">
+            <Zap className="h-4 w-4 text-amber-500" /> Quick Access Tools
+          </CardTitle>
+          <CardDescription className="text-xs">One-click actions for common tasks</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <QuickTools />
+        </CardContent>
+      </Card>
+
+      {/* Multi-Timeframe Confluence Snapshot */}
       <WatchlistMTF symbols={DEFAULT_WATCHLIST} />
+
+      {/* Pulse Signals */}
+      <PulseSignals />
 
       {/* Open positions */}
       <Card>
@@ -311,11 +319,11 @@ export function Dashboard({ onNavigate }: { onNavigate: (tab: string) => void })
                           {p.type === 'buy' ? 'BUY' : 'SELL'}
                         </Badge>
                       </TableCell>
-                      <TableCell className="text-right font-mono">{p.volume.toFixed(2)}</TableCell>
+                      <TableCell className="text-right font-mono">{safeFixed(p.volume, 2)}</TableCell>
                       <TableCell className="text-right font-mono">{fmtPrice(p.openPrice, p.symbol)}</TableCell>
                       <TableCell className="text-right font-mono">{fmtPrice(p.currentPrice, p.symbol)}</TableCell>
                       <TableCell className={`text-right font-mono ${p.profit >= 0 ? 'text-emerald-600' : 'text-red-600'}`}>
-                        {p.profit >= 0 ? '+' : ''}{p.profit.toFixed(2)}
+                        {fmtPnl(p.profit)}
                       </TableCell>
                     </TableRow>
                   ))

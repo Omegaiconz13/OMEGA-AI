@@ -13,7 +13,7 @@ import { Loader2, RefreshCw, TrendingUp, TrendingDown, Award, AlertCircle } from
 import {
   LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer, Area, AreaChart, ReferenceLine,
 } from 'recharts'
-import { cn } from '@/lib/utils'
+import { cn, safeFixed, fmtPnl, fmtPct } from '@/lib/utils'
 
 type PerformanceMetrics = {
   period: string
@@ -87,7 +87,7 @@ export function Performance() {
     drawdown: Math.round(p.drawdown * 100) / 100,
   }))
 
-  const fmtMoney = (n: number) => `${n >= 0 ? '+' : ''}${n.toFixed(2)}`
+  // using fmtPnl from utils instead of local fmtMoney
   const isProfit = (n: number) => n >= 0
 
   return (
@@ -117,14 +117,14 @@ export function Performance() {
 
       {/* Metrics grid */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-        <MetricCard label="Net P&L" value={fmtMoney(metrics.netProfit)} sub={`${metrics.netProfitPct.toFixed(2)}%`} good={isProfit(metrics.netProfit)} />
-        <MetricCard label="Win Rate" value={`${metrics.winRate.toFixed(1)}%`} sub={`${metrics.wins}W / ${metrics.losses}L`} good={metrics.winRate >= 50} />
-        <MetricCard label="Profit Factor" value={isFinite(metrics.profitFactor) ? metrics.profitFactor.toFixed(2) : '∞'} good={metrics.profitFactor >= 1.5} />
-        <MetricCard label="Expectancy" value={fmtMoney(metrics.expectancy)} good={isProfit(metrics.expectancy)} />
-        <MetricCard label="Max DD" value={`${metrics.maxDrawdownPct.toFixed(2)}%`} good={metrics.maxDrawdownPct < 15} />
-        <MetricCard label="Sharpe" value={metrics.sharpeRatio.toFixed(2)} good={metrics.sharpeRatio >= 1} />
-        <MetricCard label="Calmar" value={metrics.calmarRatio.toFixed(2)} good={metrics.calmarRatio >= 1} />
-        <MetricCard label="Avg R" value={`${metrics.avgRMultiple.toFixed(2)}R`} good={isProfit(metrics.avgRMultiple)} />
+        <MetricCard label="Net P&L" value={fmtPnl(metrics.netProfit)} sub={safeFixed(metrics.netProfitPct, 2) + '%'} good={isProfit(metrics.netProfit)} />
+        <MetricCard label="Win Rate" value={safeFixed(metrics.winRate, 1) + '%'} sub={`${metrics.wins}W / ${metrics.losses}L`} good={metrics.winRate >= 50} />
+        <MetricCard label="Profit Factor" value={isFinite(metrics.profitFactor) ? safeFixed(metrics.profitFactor, 2) : '∞'} good={metrics.profitFactor >= 1.5} />
+        <MetricCard label="Expectancy" value={fmtPnl(metrics.expectancy)} good={isProfit(metrics.expectancy)} />
+        <MetricCard label="Max DD" value={safeFixed(metrics.maxDrawdownPct, 2) + '%'} good={metrics.maxDrawdownPct < 15} />
+        <MetricCard label="Sharpe" value={safeFixed(metrics.sharpeRatio, 2)} good={metrics.sharpeRatio >= 1} />
+        <MetricCard label="Calmar" value={safeFixed(metrics.calmarRatio, 2)} good={metrics.calmarRatio >= 1} />
+        <MetricCard label="Avg R" value={safeFixed(metrics.avgRMultiple, 2) + 'R'} good={isProfit(metrics.avgRMultiple)} />
       </div>
 
       {/* Equity curve */}
@@ -209,7 +209,7 @@ export function Performance() {
               </CardTitle>
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold text-emerald-600">+{metrics.bestTrade.pnl.toFixed(2)}</div>
+              <div className="text-2xl font-bold text-emerald-600">{fmtPnl(metrics.bestTrade.pnl)}</div>
               <div className="text-xs text-muted-foreground mt-1">
                 {metrics.bestTrade.symbol} • #{metrics.bestTrade.ticket}
               </div>
@@ -224,7 +224,7 @@ export function Performance() {
               </CardTitle>
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold text-red-600">{metrics.worstTrade.pnl.toFixed(2)}</div>
+              <div className="text-2xl font-bold text-red-600">{fmtPnl(metrics.worstTrade.pnl)}</div>
               <div className="text-xs text-muted-foreground mt-1">
                 {metrics.worstTrade.symbol} • #{metrics.worstTrade.ticket}
               </div>
@@ -243,7 +243,7 @@ export function Performance() {
               </span>
             </div>
             <div className="text-xs text-muted-foreground mt-1">
-              Avg hold: {metrics.avgHoldHours.toFixed(1)}h
+              Avg hold: {safeFixed(metrics.avgHoldHours, 1)}h
             </div>
           </CardContent>
         </Card>
@@ -273,9 +273,9 @@ export function Performance() {
                     <TableRow key={s.symbol}>
                       <TableCell className="text-xs font-medium">{s.symbol}</TableCell>
                       <TableCell className="text-xs text-right font-mono">{s.trades}</TableCell>
-                      <TableCell className="text-xs text-right font-mono">{s.winRate.toFixed(0)}%</TableCell>
+                      <TableCell className="text-xs text-right font-mono">{safeFixed(s.winRate, 0)}%</TableCell>
                       <TableCell className={cn('text-xs text-right font-mono', s.pnl >= 0 ? 'text-emerald-600' : 'text-red-600')}>
-                        {s.pnl >= 0 ? '+' : ''}{s.pnl.toFixed(2)}
+                        {fmtPnl(s.pnl)}
                       </TableCell>
                     </TableRow>
                   ))
@@ -330,14 +330,14 @@ export function Performance() {
               <div className="text-xs text-muted-foreground">Buys</div>
               <div className="text-xl font-bold">{metrics.tradeDistribution.byDirection.buys}</div>
               <div className={cn('text-xs font-mono', metrics.tradeDistribution.byDirection.buysPnl >= 0 ? 'text-emerald-600' : 'text-red-600')}>
-                {metrics.tradeDistribution.byDirection.buysPnl >= 0 ? '+' : ''}{metrics.tradeDistribution.byDirection.buysPnl.toFixed(2)}
+                {fmtPnl(metrics.tradeDistribution.byDirection.buysPnl)}
               </div>
             </div>
             <div className="p-3 rounded bg-red-50 dark:bg-red-950/30">
               <div className="text-xs text-muted-foreground">Sells</div>
               <div className="text-xl font-bold">{metrics.tradeDistribution.byDirection.sells}</div>
               <div className={cn('text-xs font-mono', metrics.tradeDistribution.byDirection.sellsPnl >= 0 ? 'text-emerald-600' : 'text-red-600')}>
-                {metrics.tradeDistribution.byDirection.sellsPnl >= 0 ? '+' : ''}{metrics.tradeDistribution.byDirection.sellsPnl.toFixed(2)}
+                {fmtPnl(metrics.tradeDistribution.byDirection.sellsPnl)}
               </div>
             </div>
           </div>

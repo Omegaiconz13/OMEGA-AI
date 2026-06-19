@@ -1,9 +1,9 @@
 import { NextResponse } from 'next/server'
-import { checkSidecar } from '@/lib/mt5/client'
+import { checkBackend } from '@/lib/mt5/client'
 
 export const runtime = 'nodejs'
 
 export async function GET() {
-  const status = await checkSidecar()
+  const status = await checkBackend()
   return NextResponse.json(status)
 }

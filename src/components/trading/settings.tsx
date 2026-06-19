@@ -377,9 +377,9 @@ export function Settings() {
                 placeholder={provider?.defaultModel}
                 className="font-mono text-xs"
               />
-              {provider && provider.suggestedModels.length > 0 && (
+              {provider?.suggestedModels && provider.suggestedModels.length > 0 && (
                 <div className="flex flex-wrap gap-1 mt-1">
-                  {provider.suggestedModels.map((m) => (
+                  {(provider.suggestedModels ?? []).map((m) => (
                     <button
                       key={m}
                       onClick={() => setSettings({ ...settings, llmModel: m })}
@@ -705,7 +705,7 @@ function NotificationsTab({
         <CardHeader>
           <CardTitle className="text-sm font-medium">Telegram Alerts</CardTitle>
           <CardDescription>
-            Get notified on your phone for every trade fill, kill switch, morning brief, and daily summary.
+            Get notified on your phone for every trade fill, kill switch, and daily summary.
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">

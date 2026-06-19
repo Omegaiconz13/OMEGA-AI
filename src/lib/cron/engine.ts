@@ -12,11 +12,10 @@
 import 'server-only'
 import { db } from '@/lib/db'
 import { logAudit } from '@/lib/risk/engine'
-import { generateMorningBrief } from '@/lib/brief/engine'
 import { computePerformance } from '@/lib/performance/calculator'
 import { runScanCycle } from '@/lib/autoTrade/engine'
 
-export type CronJobKind = 'morning_brief' | 'auto_trade_scan' | 'performance_snapshot' | 'daily_summary'
+export type CronJobKind = 'auto_trade_scan' | 'performance_snapshot' | 'daily_summary'
 
 export type CronJobConfig = {
   name: string
@@ -26,12 +25,6 @@ export type CronJobConfig = {
 }
 
 export const DEFAULT_CRON_JOBS: CronJobConfig[] = [
-  {
-    name: 'morning-brief-daily',
-    kind: 'morning_brief',
-    schedule: '0 7 * * *', // 07:00 every day
-    enabled: true,
-  },
   {
     name: 'auto-trade-scan-5min',
     kind: 'auto_trade_scan',
@@ -144,14 +137,6 @@ export async function runCronTick(): Promise<TickResult> {
     let error: string | undefined
     try {
       switch (job.kind as CronJobKind) {
-        case 'morning_brief': {
-          const r = await generateMorningBrief()
-          if (!r.ok) {
-            outcome = 'error'
-            error = r.error
-          }
-          break
-        }
         case 'auto_trade_scan': {
           await runScanCycle()
           break
@@ -201,12 +186,12 @@ export async function runCronTick(): Promise<TickResult> {
         lastError: error,
       },
     })
-    result.ran.push({ name: job.name, kind: job.kind as CronJobKind, outcome, durationMs, error })
+    result.ran.push({ name: job.name, kind: job.kind as CronJobKind, outcome: outcome ?? '', durationMs, error })
     await logAudit({
       category: 'system',
       action: `cron.${job.kind}`,
       payloadJson: JSON.stringify({ name: job.name, outcome, durationMs }),
-      outcome,
+      outcome: outcome as 'success' | 'error' | 'vetoed',
       errorMsg: error,
       durationMs,
     })

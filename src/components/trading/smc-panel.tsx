@@ -10,7 +10,7 @@ import {
   Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
 } from '@/components/ui/table'
 import { RefreshCw, TrendingUp, TrendingDown, Layers, Droplet, Target, Activity } from 'lucide-react'
-import { cn } from '@/lib/utils'
+import { cn, safeFixed } from '@/lib/utils'
 
 type SMCEvent = {
   time: string
@@ -70,11 +70,7 @@ export function SMCPanel({ symbol, timeframe = 'H4' }: { symbol: string; timefra
     return () => clearInterval(t)
   }, [symbol, tf])
 
-  const fmtPrice = (n?: number | null) => {
-    if (n === null || n === undefined) return '—'
-    const digits = symbol.includes('JPY') ? 3 : symbol.startsWith('BTC') || symbol.startsWith('ETH') || symbol.startsWith('XAU') ? 2 : 5
-    return n.toFixed(digits)
-  }
+  // using safeFixed for price formatting
 
   const fmtTime = (iso: string) => {
     try {
@@ -122,17 +118,17 @@ export function SMCPanel({ symbol, timeframe = 'H4' }: { symbol: string; timefra
           <div className="grid grid-cols-3 gap-2 text-xs">
             <div className="p-2 rounded bg-muted/50">
               <div className="text-muted-foreground">Last close</div>
-              <div className="font-mono font-semibold">{fmtPrice(data.lastClose)}</div>
+              <div className="font-mono font-semibold">{safeFixed(data.lastClose, symbol.includes('JPY') ? 3 : 5)}</div>
             </div>
             <div className="p-2 rounded bg-muted/50">
               <div className="text-muted-foreground">Retracement</div>
               <div className={cn('font-mono font-semibold', data.retracement.direction === 'bullish' ? 'text-emerald-600' : 'text-red-600')}>
-                {data.retracement.current_pct.toFixed(1)}% {data.retracement.direction}
+                {safeFixed(data.retracement.current_pct, 1)}% {data.retracement.direction}
               </div>
             </div>
             <div className="p-2 rounded bg-muted/50">
               <div className="text-muted-foreground">Deepest</div>
-              <div className="font-mono">{data.retracement.deepest_pct.toFixed(1)}%</div>
+              <div className="font-mono">{safeFixed(data.retracement.deepest_pct, 1)}%</div>
             </div>
           </div>
         )}
@@ -162,7 +158,7 @@ export function SMCPanel({ symbol, timeframe = 'H4' }: { symbol: string; timefra
                       {e.direction}
                     </Badge>
                   </TableCell>
-                  <TableCell className="text-xs py-1 text-right font-mono">{fmtPrice(e.level)}</TableCell>
+                  <TableCell className="text-xs py-1 text-right font-mono">{safeFixed(e.level, symbol.includes('JPY') ? 3 : 5)}</TableCell>
                 </TableRow>
               ))}
               {(!data?.bos_choch || data.bos_choch.length === 0) && (
@@ -197,9 +193,9 @@ export function SMCPanel({ symbol, timeframe = 'H4' }: { symbol: string; timefra
                       {e.direction}
                     </Badge>
                   </TableCell>
-                  <TableCell className="text-xs py-1 text-right font-mono">{fmtPrice(e.top)}</TableCell>
-                  <TableCell className="text-xs py-1 text-right font-mono">{fmtPrice(e.bottom)}</TableCell>
-                  <TableCell className="text-xs py-1 text-right font-mono">{e.percentage?.toFixed(0)}%</TableCell>
+                  <TableCell className="text-xs py-1 text-right font-mono">{safeFixed(e.top, symbol.includes('JPY') ? 3 : 5)}</TableCell>
+                  <TableCell className="text-xs py-1 text-right font-mono">{safeFixed(e.bottom, symbol.includes('JPY') ? 3 : 5)}</TableCell>
+                  <TableCell className="text-xs py-1 text-right font-mono">{safeFixed(e.percentage, 0)}%</TableCell>
                 </TableRow>
               ))}
               {(!data?.order_blocks || data.order_blocks.filter((o) => !o.mitigated).length === 0) && (
@@ -233,8 +229,8 @@ export function SMCPanel({ symbol, timeframe = 'H4' }: { symbol: string; timefra
                       {e.direction}
                     </Badge>
                   </TableCell>
-                  <TableCell className="text-xs py-1 text-right font-mono">{fmtPrice(e.top)}</TableCell>
-                  <TableCell className="text-xs py-1 text-right font-mono">{fmtPrice(e.bottom)}</TableCell>
+                  <TableCell className="text-xs py-1 text-right font-mono">{safeFixed(e.top, symbol.includes('JPY') ? 3 : 5)}</TableCell>
+                  <TableCell className="text-xs py-1 text-right font-mono">{safeFixed(e.bottom, symbol.includes('JPY') ? 3 : 5)}</TableCell>
                 </TableRow>
               ))}
               {(!data?.fvg || data.fvg.filter((f) => !f.mitigated).length === 0) && (
@@ -268,7 +264,7 @@ export function SMCPanel({ symbol, timeframe = 'H4' }: { symbol: string; timefra
                       {e.direction === 'bullish' ? 'EQH' : 'EQL'}
                     </Badge>
                   </TableCell>
-                  <TableCell className="text-xs py-1 text-right font-mono">{fmtPrice(e.level)}</TableCell>
+                  <TableCell className="text-xs py-1 text-right font-mono">{safeFixed(e.level, symbol.includes('JPY') ? 3 : 5)}</TableCell>
                   <TableCell className="text-xs py-1">
                     {e.swept ? (
                       <span className="text-amber-600">swept</span>
