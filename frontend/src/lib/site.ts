@@ -15,13 +15,11 @@ const UPSTREAM = {
   docs: "https://vibetrading.wiki/docs/",
 } as const;
 
-/**
- * A fork points these at its own repository. Leave them unset to keep the
- * upstream links, which the UI labels as upstream rather than pretending they
- * are fork support.
- */
+/** Omega AI's own public home; overridable for a renamed fork or mirror. */
+const FORK_REPOSITORY = "https://github.com/Omegaiconz13/Vibe-Trading";
+
 const configuredRepository =
-  import.meta.env.VITE_REPOSITORY_URL?.trim().replace(/\/+$/, "") || UPSTREAM.repository;
+  import.meta.env.VITE_REPOSITORY_URL?.trim().replace(/\/+$/, "") || FORK_REPOSITORY;
 const configuredSupport =
   import.meta.env.VITE_SUPPORT_URL?.trim().replace(/\/+$/, "") ||
   `${configuredRepository}/issues`;

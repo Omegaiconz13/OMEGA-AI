@@ -20,9 +20,9 @@ describe("release identity", () => {
   it("keeps upstream attribution separate from the fork's support channel", () => {
     expect(SITE.upstream.name).toBe("Vibe-Trading");
     expect(SITE.upstream.repository).toBe("https://github.com/HKUDS/Vibe-Trading");
-    expect(SITE.repository).toMatch(/^https:\/\//);
-    expect(SITE.support).toBe(`${SITE.repository}/issues`);
-    expect(SITE.sourceIsUpstream).toBe(SITE.repository === SITE.upstream.repository);
+    expect(SITE.repository).toBe("https://github.com/Omegaiconz13/Vibe-Trading");
+    expect(SITE.support).toBe("https://github.com/Omegaiconz13/Vibe-Trading/issues");
+    expect(SITE.sourceIsUpstream).toBe(false);
   });
 
   it("names the fork, not upstream, in the copyright line", () => {

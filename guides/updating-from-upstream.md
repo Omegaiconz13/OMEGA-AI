@@ -10,18 +10,19 @@ read-only, so upstream releases can be merged without rebuilding the product.
 |---|---|
 | `upstream/main` | HKUDS's released branch. Never commit or push here. |
 | `omega-ai` | The Omega AI product branch. All fork work lives here. |
-| `origin` | Your own fork, once you create one. Push only here. |
+| `origin` | `Omegaiconz13/Vibe-Trading`, your public fork. Push only here. |
 | `omega-pre-upstream-merge` | Local tag created before the 0.1.20 merge. |
 
-The current repository has `upstream` configured. `origin` is intentionally
-absent until a fork URL exists; add it when ready:
+The current repository has both remotes configured: `upstream` is HKUDS and
+`origin` is the Omega AI fork. Push the product branch with:
 
 ```bash
-git remote add origin git@github.com:<you>/<your-fork>.git
 git push -u origin omega-ai
 ```
 
 Do not push `omega-ai` to `upstream`; it will be rejected, and it should be.
+The fork's `main` stays a mirror of upstream, so GitHub's sync button remains
+useful; `omega-ai` is the branch that carries the product.
 
 ## Routine update
 

@@ -94,6 +94,26 @@ export function LandingFooter() {
                   </Link>
                 </li>
               ))}
+              <li>
+                <a
+                  href={SITE.repository}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex min-h-9 items-center text-[14.5px] text-landing-soft transition-colors hover:text-landing-fg"
+                >
+                  Source
+                </a>
+              </li>
+              <li>
+                <a
+                  href={SITE.support}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex min-h-9 items-center text-[14.5px] text-landing-soft transition-colors hover:text-landing-fg"
+                >
+                  Support
+                </a>
+              </li>
             </ul>
           </nav>
         </div>
