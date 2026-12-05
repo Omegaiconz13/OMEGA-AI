@@ -2,7 +2,7 @@
 
 The in-app journal is one ledger shared by the web Journal page and the
 agent: the page edits it over ``/journal/*`` API routes, and the
-``trade_journal`` agent tool reads the same store, so anything the user
+``trade_journal_store`` agent tool reads the same store, so anything the user
 records — a manual fill, an imported statement CSV, a daily note — is
 available to research and reflection without re-uploading files.
 """

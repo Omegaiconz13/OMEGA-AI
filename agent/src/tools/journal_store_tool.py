@@ -18,10 +18,11 @@ from src.journal.store import JournalStore
 
 
 class TradeJournalStoreTool(BaseTool):
-    name = "trade_journal"
+    name = "trade_journal_store"
     description = (
         "Read the user's stored trade journal (the fills and daily notes saved on the "
-        "Journal page). scope=summary returns paired round trips and metrics "
+        "Journal page). Use this instead of `analyze_trade_journal` when the trades "
+        "are already recorded in-app. scope=summary returns paired round trips and metrics "
         "(net P&L per currency, win rate, profit factor, max drawdown, per-symbol "
         "stats, open positions); scope=executions lists raw fills; scope=entries "
         "lists the dated journal notes. Use this before analyzing recorded trading "
@@ -48,10 +49,16 @@ class TradeJournalStoreTool(BaseTool):
     }
     is_readonly = True
 
+    def __init__(self, store: JournalStore | None = None) -> None:
+        # Injection is for tests and hosts that already own a store; the
+        # default keeps the tool pointed at the same local database as
+        # /journal/* routes.
+        self._store = store
+
     def execute(self, **kwargs: Any) -> str:
         scope = kwargs.get("scope") or "summary"
         symbol = kwargs.get("symbol")
-        store = JournalStore()
+        store = self._store or JournalStore()
         if scope == "executions":
             try:
                 limit = int(kwargs.get("limit") or 100)

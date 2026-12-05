@@ -2,8 +2,8 @@
 
 Reads use the standard auth gate; mutations use the settings write gate,
 matching the paper-account routes. The same store backs the
-``trade_journal`` agent tool, so anything saved here is visible to the
-agent without re-uploading files.
+``trade_journal_store`` agent tool, so anything saved here is visible to
+the agent without re-uploading files.
 """
 
 from __future__ import annotations
