@@ -10,7 +10,7 @@
 export const SITE = {
   name: "Omega AI",
   product: "Vibe-Trading",
-  version: "0.1.19",
+  version: "0.1.20",
   /** Repository and issue tracker are the only real support channels today. */
   repository: "https://github.com/HKUDS/Vibe-Trading",
   support: "https://github.com/HKUDS/Vibe-Trading/issues",

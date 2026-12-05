@@ -44,9 +44,6 @@ const Charts = lazy(() =>
 const OptionsLab = lazy(() =>
   import("@/pages/OptionsLab").then((m) => ({ default: m.OptionsLab })),
 );
-const PixelOffice = lazy(() =>
-  import("@/pages/PixelOffice").then((m) => ({ default: m.PixelOffice })),
-);
 const Privacy = lazy(() => import("@/pages/Privacy").then((m) => ({ default: m.Privacy })));
 const Terms = lazy(() => import("@/pages/Terms").then((m) => ({ default: m.Terms })));
 const Cookies = lazy(() => import("@/pages/Cookies").then((m) => ({ default: m.Cookies })));
@@ -88,7 +85,6 @@ export const router = createBrowserRouter([
       // The chat is the agent's front door; /agent keeps old links working.
       { path: "/agent/chat", element: wrap(Agent) },
       { path: "/agent", element: <Navigate to="/agent/chat" replace /> },
-      { path: "/pixel-office", element: wrap(PixelOffice) },
       { path: "/runtime", element: wrap(Runtime) },
       { path: "/scheduled", element: wrap(Scheduled) },
       { path: "/reports", element: wrap(Reports) },

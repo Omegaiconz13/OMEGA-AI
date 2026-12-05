@@ -2,27 +2,25 @@
 
 ## 📡 Data Sources & Smart Fallback
 
-The `get_market_data` tool supports **29 market-data sources**. With `source: "auto"`, it infers the market from the symbol and tries that market’s configured chain. Some sources require credentials, a local terminal or your own files.
+The `get_market_data` tool supports **27 market-data sources**. With `source: "auto"`, it infers the market from the symbol and tries that market’s configured chain. Some sources require credentials, a local terminal or your own files.
 
 | Source | Markets | Auth | Role |
 |--------|---------|------|------|
 | `tencent` | A-share + HK | none | first public source in the default A-share and HK chains |
-| `mootdx` | A-share (explicit-only) | none | retired from the default chain 2026-10: TDX servers stopped answering the client protocol it speaks (#1729) |
 | `eastmoney` | A / US / HK | none | OHLCV + deep fundamentals & flow tools (throttled) |
 | `baostock` · `akshare` | A (+ US/HK/futures/macro/fx) | none | free fallbacks |
 | `tushare` | A / HK equities, mainland indices and listed funds | token | daily bars |
 | `gildata` | A / HK / CN index | `GILDATA_TOKEN` + `market_quotes` | Market quotes (explicit Gildata requests only) · `source="gildata"` |
 | `yahoo` | US / HK / Canada / UK | none | direct chart/quotes/options; TSX `.TO` / TSXV `.V`; LSE `.L` with declared-currency normalization |
-| `sina` · `stooq` | US | none | K-line to 1984 · EOD CSV |
+| `sina` | US | none | K-line to 1984 |
+| `stooq` | US (explicit-only) | none | retired from the default chain 2026-11: stooq.com answers every scripted client with a JavaScript bot challenge instead of CSV |
 | `yfinance` | US / HK / Canada / UK | none | wrapper; TSX `.TO` / TSXV `.V`; LSE `.L` under the same GBP/GBp contract |
 | `longbridge` | US / HK | App Key + App Secret + Access Token | optional historical OHLCV source; install the optional SDK |
 | `finnhub` · `alphavantage` · `tiingo` · `fmp` | US | key | optional providers |
-| `lse_data` | US / UK / Canada / forex / crypto | `LSE_API_KEY` (any plan tier) | split-adjusted OHLCV from `1m`; UK quotes scaled from pence to GBP; needs the optional `lse_data` extra |
 | `nobitex` · `wallex` | crypto (Iranian Toman pairs) | none | public UDF endpoints; **explicit-only** — the only Toman-quoted sources, so they never join the crypto chain where a USD-quoted series could stand in for one |
 | `okx` · `ccxt` · `binance` | crypto | none | OKX + 100+ exchanges + Binance historical / USD-M perps |
 | `futu` | HK / A | OpenD | optional local FutuOpenD |
 | `mt5` | forex / metals | MT5 terminal | MetaTrader 5 (Exness-style) forex / metal bars, 1m–1D |
-| `tickerall` | forex / metals | key + account (read-only) | same broker MT5 feed, **hosted** — no local terminal, any OS (explicit-only, never in auto fallback) |
 | `pykrx` | Korea (KRX: KOSPI/KOSDAQ) | none | daily KOSPI / KOSDAQ bars for `.KS` / `.KQ` (optional `krx` extra) |
 | `india_broker` | India (NSE/BSE) | broker login | read-only Zerodha / Shoonya / Dhan bars for `.NS` / `.BO` (fallback-chain tail) |
 | `b3_cotahist` | Brazil (B3) | none | official daily B3 cash/odd-lot bars (raw, BRL) from the local store populated by `python -m src.br_data sync`; offline fallback for `.SA` |
@@ -34,16 +32,16 @@ configured `date_format`; an explicitly mapped date column takes precedence.
 **Fallback chains (by IP-ban risk):**
 
 - **A-share** → `tencent` · `eastmoney` · `baostock` · `yahoo` · `akshare` · `tushare` · `local`
-- **US** → `yahoo` · `stooq` · `sina` · `eastmoney` · `yfinance` · `tiingo` · `fmp` · `finnhub` · `alphavantage` · `longbridge` · `lse_data` · `akshare` · `local`
+- **US** → `yahoo` · `sina` · `eastmoney` · `yfinance` · `tiingo` · `fmp` · `finnhub` · `alphavantage` · `longbridge` · `akshare` · `local`
 - **HK** → `tencent` · `eastmoney` · `yahoo` · `futu` · `akshare` · `yfinance` · `tushare` · `longbridge` · `local`
 - **India (NSE/BSE)** → `yahoo` · `yfinance` · `india_broker` · `local`
 - **Brazil (B3 `.SA`)** → `yahoo` · `yfinance` · `b3_cotahist` · `local`
 - **Korea (KOSPI/KOSDAQ)** → `pykrx` · `yahoo` · `yfinance` · `local`
 - **Indices** → `yahoo` · `yfinance` · `local`
-- **UK (LSE)** → `yahoo` · `yfinance` · `lse_data` · `local` *(declared GBP/GBp quotes only)*
-- **Crypto** → `okx` · `binance` · `ccxt` · `yfinance` · `lse_data` · `local`
-- **Forex / metals** → `mt5` · `akshare` · `yfinance` · `lse_data` · `local`
-- **Canada** → `yahoo` · `yfinance` · `lse_data` · `local` &nbsp;·&nbsp; **Vietnam / Argentina** → `yahoo` · `yfinance` · `local`
+- **UK (LSE)** → `yahoo` · `yfinance` · `local` *(declared GBP/GBp quotes only)*
+- **Crypto** → `okx` · `binance` · `ccxt` · `yfinance` · `local`
+- **Forex / metals** → `mt5` · `akshare` · `yfinance` · `local`
+- **Canada / Vietnam / Argentina** → `yahoo` · `yfinance` · `local`
 - **China futures** → `akshare` · `local` &nbsp;·&nbsp; **funds** → `tushare` · `akshare` · `local` &nbsp;·&nbsp; **macro** → `akshare` · `tushare` · `local`
 
 ### A-share installation and availability
@@ -63,44 +61,11 @@ extras you already use when adding `ashare` (for example,
 `"vibe-trading-ai[ashare,deepseek]"`) and repeat any existing `--with` arguments
 in that command.
 
-`mootdx` is not included in the base install or the `ashare` extra. Its legacy
-loader is explicit-only and retired from automatic fallback; installing its
-SDK does not guarantee compatibility with the TDX server protocol. A missing
-`mootdx` import is expected with the base install.
-
 Automatic fallback skips unavailable loaders. If an Eastmoney-backed request is
 throttled, select `source: "auto"` or an available alternative such as
 `tencent` or `baostock`. The startup preflight covers selected services, not
 every optional loader; an SDK reported as installed does not establish that
 its remote data service is reachable.
-
-### Using LSE Data
-
-LSE Data is an optional, key-gated source for US, UK and Canadian equities plus
-forex and crypto, and the only one here with deep intraday history from `1m`.
-Install its client and add a key of any plan tier in **Settings → Data
-sources**, or set it directly:
-
-```bash
-pip install "vibe-trading-ai[lse_data]"
-```
-
-```dotenv
-LSE_API_KEY=...
-```
-
-Every plan tier works. The free plan covers the nine included markets; a paid
-market (CME Group, Nasdaq TotalView) or a date before your plan's history
-answers a plan refusal, which the loader reports as "no rows" for that symbol
-so the automatic chain can serve it. UK cash quotes are pence at the exchange;
-the loader declares `GBp` and lets the gateway scale to GBP.
-
-US and Canadian equity bars follow the vendor's extended session: intraday runs
-04:00-20:00 ET, and a daily bar opens and closes on the first and last extended
-trade rather than the 09:30/16:00 prints. Volume is the vendor's tape, not the
-consolidated total. A backtest on this source therefore differs slightly from
-the same window on yahoo/yfinance; the provenance records `adjustment: "split"`
-either way.
 
 ### Using Longbridge explicitly
 
@@ -154,31 +119,30 @@ Each Gildata feature requires a token and a separate opt-in under Settings → D
 Detailed inventories are folded below to keep the main README scannable. Open them when you want to inspect the available building blocks.
 
 <details>
-<summary><b>Finance Skill Library</b> <sub>89 skills across 9 categories</sub></summary>
+<summary><b>Finance Skill Library</b> <sub>91 skills across 9 categories</sub></summary>
 
-- 📊 89 specialized finance skills organized into 9 categories
+- 📊 91 specialized finance skills organized into 9 categories
 - 🌐 Complete coverage from traditional markets to crypto & DeFi
 - 🔬 Comprehensive capabilities spanning data sourcing to quantitative research
 
 | Category | Skills | Examples |
 |----------|--------|----------|
-| Data Source | 9 | `data-routing`, `tushare`, `yfinance`, `okx-market`, `akshare`, `mootdx`, `ccxt`, `eastmoney`, `sec-edgar` |
-| Strategy | 19 | `strategy-generate`, `cross-market-strategy`, `technical-basic`, `candlestick`, `ichimoku`, `elliott-wave`, `smc`, `multi-factor`, `ml-strategy` |
-| Analysis | 23 | `factor-research`, `correlation-regime`, `macro-analysis`, `global-macro`, `valuation-model`, `investor-lenses`, `credit-analysis`, `dividend-analysis` |
+| Data Source | 8 | `data-routing`, `tushare`, `yfinance`, `okx-market`, `akshare`, `ccxt`, `eastmoney`, `sec-edgar` |
+| Strategy | 20 | `strategy-generate`, `cross-market-strategy`, `technical-basic`, `candlestick`, `ichimoku`, `elliott-wave`, `smc`, `multi-factor`, `ml-strategy` |
+| Analysis | 24 | `factor-research`, `correlation-regime`, `macro-analysis`, `global-macro`, `valuation-model`, `investor-lenses`, `credit-analysis`, `dividend-analysis` |
 | Asset Class | 9 | `options-strategy`, `options-advanced`, `convertible-bond`, `etf-analysis`, `asset-allocation`, `sector-rotation` |
 | Crypto | 7 | `perp-funding-basis`, `liquidation-heatmap`, `stablecoin-flow`, `defi-yield`, `onchain-analysis` |
 | Flow | 8 | `hk-connect-flow`, `us-etf-flow`, `edgar-sec-filings`, `financial-statement`, `adr-hshare` |
-| Tool | 10 | `backtest-diagnose`, `report-generate`, `pine-script`, `doc-reader`, `web-reader`, `vnpy-export`, `trade-journal` |
+| Tool | 11 | `backtest-diagnose`, `report-generate`, `pine-script`, `doc-reader`, `web-reader`, `vnpy-export`, `trade-journal` |
 | Research | 3 | `alpha-zoo`, `strategy-dev-manager`, `strategy-discovery` |
 | Risk Analysis | 1 | `ashare-pre-st-filter` |
 
 The read-only `report_audit` tool preserves signed financial values in Markdown
 tables and `label: value` lines, so losses are checked as losses rather than profits.
-Backtest reports ground their figures in the engine's own output for that call.
-For list results, equivalent references such as `data.positions[0].contribution_pct`
-and `data.positions.0.contribution_pct` select the same element; an explicit index
-cannot borrow another element's value. Correction hints suggest exact references
-without treating the suggestion itself as evidence.
+Since 0.1.20 an answer is not checked, rewritten or redacted figure by figure
+before it reaches you; the figure checks run only as offline diagnostics
+(`agent/evals/grounding`). Tool calls are still checked against the instruments
+the run has resolved.
 
 </details>
 
@@ -255,9 +219,9 @@ Paper-vs-live is a **structural per-broker runtime guard** (account-id format, h
 </details>
 
 <details>
-<summary><b>Preset Trading Teams</b> <sub>30 swarm presets</sub></summary>
+<summary><b>Preset Trading Teams</b> <sub>31 swarm presets</sub></summary>
 
-- 🏢 30 ready-to-use agent teams
+- 🏢 31 ready-to-use agent teams
 - ⚡ Pre-configured finance workflows
 - 🎯 Investment, trading & risk management presets
 
@@ -278,6 +242,8 @@ Bring your own: drop preset YAMLs into <code>~/.vibe-trading/swarm/presets/</cod
 alongside the bundled roster (same-name files override it, like user skills) and survive upgrades.
 
 </sub>
+
+Each task runs in its own agent workspace. The run record retains task summaries and lists the deliverables. Continuation reuses completed tasks and saved observations from runs created with the current node runtime. Earlier runs remain available in the dashboard. To repeat one, start a fresh run explicitly.
 
 </details>
 
@@ -317,7 +283,7 @@ Run `vibe-trading alpha list` to browse, `vibe-trading alpha show <id>` for form
 | **TaiwanEquity** | Taiwan (TWSE/TPEx) | long-only, no settlement hold, ±10% band on the tick grid, 1000-share lots, 0.1425% brokerage + 0.3% sell-side tax (0.1% for ETFs) |
 | **Crypto** | crypto spot / USD-M perps | funding settlements, execution/mark split |
 | **ChinaFutures** · **GlobalFutures** | futures | margin, contract multipliers |
-| **Forex** | FX / metals | via the `mt5` loader (local terminal) or the hosted `tickerall` loader (no terminal, any OS) |
+| **Forex** | FX / metals | via the `mt5` loader (local terminal) |
 | **Composite** | cross-market | one shared capital pool across markets (`source="auto"`) |
 | **options_portfolio** | options | multi-leg, Greeks, payoff/scenario |
 
@@ -454,13 +420,13 @@ Vibe-Trading/
 ├── agent/                          # Backend (Python)
 │   ├── cli/                        # CLI package — interactive TUI + subcommands
 │   ├── api_server.py               # FastAPI server — runs, sessions, upload, swarm, SSE
-│   ├── mcp_server.py               # MCP server — 85 tools for OpenClaw / Claude Desktop
+│   ├── mcp_server.py               # MCP server — 86 tools for OpenClaw / Claude Desktop
 │   │
 │   ├── src/
 │   │   ├── agent/                  # ReAct agent core
 │   │   │   ├── loop.py             #   5-layer compression + read/write tool batching
 │   │   │   ├── context.py          #   system prompt + auto-recall from persistent memory
-│   │   │   ├── skills.py           #   skill loader (89 bundled + user-created via CRUD)
+│   │   │   ├── skills.py           #   skill loader (91 bundled + user-created via CRUD)
 │   │   │   ├── tools.py            #   tool base class + registry
 │   │   │   ├── memory.py           #   lightweight workspace state per run
 │   │   │   ├── frontmatter.py      #   shared YAML frontmatter parser
@@ -469,7 +435,7 @@ Vibe-Trading/
 │   │   ├── memory/                 # Cross-session persistent memory
 │   │   │   └── persistent.py       #   file-based memory (~/.vibe-trading/memory/)
 │   │   │
-│   │   ├── tools/                  # 124 auto-discovered agent tools
+│   │   ├── tools/                  # 126 auto-discovered agent tools
 │   │   │   ├── backtest_tool.py    #   run backtests
 │   │   │   ├── remember_tool.py    #   cross-session memory (save/recall/forget)
 │   │   │   ├── skill_writer_tool.py #  skill CRUD (save/patch/delete/file)
@@ -485,26 +451,25 @@ Vibe-Trading/
 │   │   │   └── zoo/                #   qlib158 (154) + alpha101 (101) + gtja191 (191) + academic (12) + fundamental (20)
 │   │   │
 │   │   ├── api/                    # FastAPI route modules
-│   │   │   ├── alpha_routes.py     #   /alpha/list, /alpha/{id}, /alpha/bench, SSE stream
-│   │   │   └── charts_routes.py    #   /charts/meta, /charts/bars — chart data for the Vela workspace
+│   │   │   └── alpha_routes.py     #   /alpha/list, /alpha/{id}, /alpha/bench, SSE stream
 │   │   │
-│   │   ├── skills/                 # 89 finance skills in 9 categories (SKILL.md each)
+│   │   ├── skills/                 # 91 finance skills in 9 categories (SKILL.md each)
 │   │   ├── swarm/                  # Swarm DAG execution engine
-│   │   │   └── presets/            #   30 swarm preset YAML definitions
+│   │   │   └── presets/            #   31 swarm preset YAML definitions
 │   │   ├── session/                # Multi-turn chat + FTS5 session search
 │   │   └── providers/              # LLM provider abstraction
 │   │
 │   └── backtest/                   # Backtest engines
 │       ├── engines/                #   12 engines + composite cross-market engine + options_portfolio
-│       ├── loaders/                #   29 sources: tushare, okx, nobitex, wallex, binance, yfinance, akshare, baostock, tencent, mootdx, ccxt, futu, pykrx, local, eastmoney, sina, stooq, yahoo, finnhub, alphavantage, tiingo, fmp, longbridge, mt5, india_broker, tickerall, gildata, lse_data, b3_cotahist
+│       ├── loaders/                #   27 sources: tushare, okx, nobitex, wallex, binance, yfinance, akshare, baostock, tencent, ccxt, futu, pykrx, local, eastmoney, sina, stooq, yahoo, finnhub, alphavantage, tiingo, fmp, longbridge, mt5, india_broker, gildata, lse_data, b3_cotahist
 │       │   ├── base.py             #   DataLoader Protocol
 │       │   └── registry.py         #   Registry + auto-fallback chains
 │       └── optimizers/             #   MVO, equal vol, max div, risk parity
 │
 ├── frontend/                       # Web UI (React 19 + Vite + TypeScript)
 │   └── src/
-│       ├── pages/                  #   Home (/about landing), Agent, AlphaZoo, RunDetail, Compare, Correlation, Charts, Settings
-│       ├── components/             #   chat, charts, layout, landing
+│       ├── pages/                  #   Home, Agent, AlphaZoo, RunDetail, Compare, Correlation, Settings
+│       ├── components/             #   chat, charts, layout
 │       └── stores/                 #   Zustand state management
 │
 ├── Dockerfile                      # Multi-stage build

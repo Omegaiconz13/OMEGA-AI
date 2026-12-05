@@ -32,7 +32,11 @@ function output(body: OptionsStrategyCompareRequest): OptionsStrategyCompareResp
     status: "ok",
     comparison: { baseline_index: body.baseline_index ?? 0, baseline_name: baselineName },
     strategies: [],
-    expiry_curve: { spot: [100, 110], pnl: {}, delta_to_baseline: {} },
+    expiry_curve: {
+      spot: [100, 110],
+      pnl: Object.fromEntries(names.map((name, index) => [name, [index * 10, index * 10 + 1]])),
+      delta_to_baseline: { [targetName]: [5, 6] },
+    },
     scenario_grid: {
       iv_values: [0.3],
       spot: [100, 110],
@@ -53,6 +57,7 @@ it("maps a reversed pair to its original order and baseline without truncating s
   vi.mocked(api.compareOptionsStrategies).mockImplementation(async (body) => output(body));
   const many = {
     ...request,
+    underlying_qty: 0,
     alternatives: Array.from({ length: 5 }, (_, index) => ({ label: `Strategy ${index + 1}`, legs })),
   };
   render(<StrategyScenarioComparison request={many} />);
@@ -72,6 +77,7 @@ it("maps a reversed pair to its original order and baseline without truncating s
   expect(sent.baseline_index).toBe(1);
   expect(sent.entry_spot).toBe(100);
   expect(sent.spot_min).toBe(80);
+  expect(sent).not.toHaveProperty("underlying_qty");
   await waitFor(() => expect(screen.getByTestId("scenario-delta")).toHaveTextContent("5,6"));
   expect(screen.getByTestId("scenario-raw")).toHaveTextContent("0,1");
 });
@@ -97,6 +103,19 @@ it("aborts the previous comparison and ignores its stale grid", async () => {
   await waitFor(() => expect(screen.queryByText(/999/)).not.toBeInTheDocument());
   resolveSecond(output(secondBody));
   await waitFor(() => expect(screen.getByTestId("scenario-delta")).toHaveTextContent("5,6"));
+});
+
+it("refetches when only the shared stock position changes", async () => {
+  vi.mocked(api.compareOptionsStrategies).mockImplementation(async (body) => output(body));
+  const { rerender } = render(<StrategyScenarioComparison request={{ ...request, underlying_qty: 1 }} />);
+  openComparison();
+  await screen.findByTestId("comparison-export");
+  expect(vi.mocked(api.compareOptionsStrategies).mock.calls[0][0].underlying_qty).toBe(1);
+
+  rerender(<StrategyScenarioComparison request={{ ...request, underlying_qty: -0.5 }} />);
+  await waitFor(() => expect(api.compareOptionsStrategies).toHaveBeenCalledTimes(2));
+  expect(vi.mocked(api.compareOptionsStrategies).mock.calls[1][0].underlying_qty).toBe(-0.5);
+  await screen.findByTestId("comparison-export");
 });
 
 it("compares saved strategies with labels longer than the API key limit", async () => {
@@ -132,4 +151,95 @@ it("shows a bounded error and retries the same comparison", async () => {
   fireEvent.click(screen.getByRole("button", { name: "Retry connection" }));
   await waitFor(() => expect(screen.getByTestId("scenario-delta")).toHaveTextContent("5,6"));
   expect(api.compareOptionsStrategies).toHaveBeenCalledTimes(2);
+});
+
+it("exports only the accepted comparison snapshot with its reversed pair labels", async () => {
+  let resolveSecond!: (value: OptionsStrategyCompareResponse) => void;
+  vi.mocked(api.compareOptionsStrategies)
+    .mockImplementationOnce(async (body) => output(body))
+    .mockImplementationOnce(() => new Promise((resolve) => { resolveSecond = resolve; }));
+  const blobs: Blob[] = [];
+  Object.defineProperty(URL, "createObjectURL", {
+    configurable: true,
+    value: vi.fn((blob: Blob) => { blobs.push(blob); return "blob:comparison"; }),
+  });
+  Object.defineProperty(URL, "revokeObjectURL", { configurable: true, value: vi.fn() });
+  const click = vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(() => {});
+  const covered = { ...request, underlying_qty: 1 };
+
+  render(<StrategyScenarioComparison request={covered} />);
+  openComparison();
+  await screen.findByTestId("comparison-export");
+  fireEvent.change(screen.getByLabelText("Base"), { target: { value: "2" } });
+  await waitFor(() => expect(api.compareOptionsStrategies).toHaveBeenCalledTimes(2));
+  expect(screen.queryByTestId("comparison-export")).not.toBeInTheDocument();
+
+  const secondBody = vi.mocked(api.compareOptionsStrategies).mock.calls[1][0];
+  resolveSecond(output(secondBody));
+  const exportArea = await screen.findByTestId("comparison-export");
+  fireEvent.click(within(exportArea).getByRole("button", { name: /export json/i }));
+
+  await waitFor(() => expect(blobs).toHaveLength(1));
+  const document = JSON.parse(await blobs[0].text());
+  expect(document.format).toBe("vibe-options-strategy-comparison-v1");
+  expect(document.request).toEqual(secondBody);
+  expect(document.request.underlying_qty).toBe(1);
+  expect(document.result).toEqual(output(secondBody));
+  expect(document.source_request).toEqual(covered);
+  expect(document.pair).toEqual({
+    baseline_label: "Strategy 2",
+    target_label: "Strategy 1",
+    target_key: "strategy-1",
+  });
+  expect(click).toHaveBeenCalledTimes(1);
+  click.mockRestore();
+});
+
+it("refreshes chart and download labels without refetching an unchanged comparison", async () => {
+  vi.mocked(api.compareOptionsStrategies).mockImplementation(async (body) => output(body));
+  const { rerender } = render(<StrategyScenarioComparison request={request} />);
+  openComparison();
+  await screen.findByTestId("comparison-export");
+  const compare = vi.mocked(api.compareOptionsStrategies).mock.calls[0][0];
+
+  const renamed = {
+    ...request,
+    label: "Renamed baseline",
+    alternatives: request.alternatives!.map((item, index) =>
+      index === 0 ? { ...item, label: "Renamed alternative" } : item,
+    ),
+  };
+  rerender(<StrategyScenarioComparison request={renamed} />);
+  expect(within(screen.getByLabelText("Alternative")).getByRole("option", {
+    name: "Renamed alternative", selected: true,
+  })).toBeInTheDocument();
+  expect(screen.getByTestId("scenario-raw")).toHaveTextContent("Renamed alternative");
+  expect(screen.getByTestId("scenario-delta")).toHaveTextContent("Renamed alternative − Renamed baseline");
+  expect(api.compareOptionsStrategies).toHaveBeenCalledTimes(1);
+
+  const blobs: Blob[] = [];
+  Object.defineProperty(URL, "createObjectURL", {
+    configurable: true,
+    value: vi.fn((blob: Blob) => { blobs.push(blob); return "blob:comparison"; }),
+  });
+  Object.defineProperty(URL, "revokeObjectURL", { configurable: true, value: vi.fn() });
+  const click = vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(() => {});
+  try {
+    const area = screen.getByTestId("comparison-export");
+    fireEvent.click(within(area).getByRole("button", { name: /export json/i }));
+    fireEvent.click(within(area).getByRole("button", { name: /export csv/i }));
+    expect(blobs).toHaveLength(2);
+    const exported = JSON.parse(await blobs[0].text());
+    expect(exported.request).toEqual(compare);
+    expect(exported.result).toEqual(output(compare));
+    expect(exported.source_request).toEqual(renamed);
+    expect(exported.pair).toEqual({
+      baseline_label: "Renamed baseline",
+      target_label: "Renamed alternative",
+      target_key: "strategy-1",
+    });
+    expect(await blobs[1].text()).toContain("Renamed baseline,0,Renamed alternative,10,5");
+  } finally {
+    click.mockRestore();
+  }
 });

@@ -17,7 +17,7 @@ const sessions = [
 vi.mock("react-i18next", () => ({
   useTranslation: () => ({
     t: (key: string) => ({
-      "app.version": "v0.1.19",
+      "app.version": "v0.1.20",
       "layout.agent": "Chat",
       "layout.alphaZoo": "Alpha Zoo",
       "layout.cancel": "Cancel",
@@ -135,9 +135,9 @@ describe("Layout accessibility", () => {
 
     const about = screen.getByRole("button", { name: "About" });
     expect(about).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Settings" })).toHaveAttribute("href", "/settings");
+    expect(screen.getAllByRole("link", { name: "Settings" }).some((link) => link.getAttribute("href") === "/settings")).toBe(true);
     fireEvent.click(about);
-    expect(screen.getByRole("dialog", { name: "About Omega AI" })).toHaveTextContent("v0.1.19");
+    expect(screen.getByRole("dialog", { name: "About Omega AI" })).toHaveTextContent("v0.1.20");
   });
 
   it("dismisses the About dialog with Escape and returns focus to its trigger", () => {

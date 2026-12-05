@@ -1,4 +1,5 @@
 import type { OptionsPayoffRequest, OptionsPayoffResponse } from "./options";
+import { assertFiniteNumbers, csvText } from "./exportUtils";
 
 export const OPTIONS_ANALYSIS_FORMAT = "vibe-options-analysis-v1";
 
@@ -23,40 +24,29 @@ const CSV_COLUMNS = [
 type CsvColumn = (typeof CSV_COLUMNS)[number];
 type CsvRow = Partial<Record<CsvColumn, string | number>>;
 
-function assertFiniteNumbers(value: unknown, path = "export"): void {
-  if (typeof value === "number") {
-    if (!Number.isFinite(value)) throw new Error(`${path} must contain finite numbers`);
-    return;
-  }
-  if (Array.isArray(value)) {
-    value.forEach((item, index) => assertFiniteNumbers(item, `${path}[${index}]`));
-    return;
-  }
-  if (value && typeof value === "object") {
-    Object.entries(value).forEach(([key, item]) => assertFiniteNumbers(item, `${path}.${key}`));
-  }
-}
-
-function validateGrids(result: GridResult): void {
+function validateGrids(result: Partial<GridResult>, name = "analysis"): asserts result is GridResult {
   const expiry = result.expiry_curve;
-  if (expiry.spot.length !== expiry.pnl.length) {
-    throw new Error("expiry curve spot and P&L lengths differ");
-  }
   const scenario = result.scenario_grid;
+  if (!expiry || !scenario) {
+    throw new Error(`${name} is missing curve data`);
+  }
+  if (expiry.spot.length !== expiry.pnl.length) {
+    throw new Error(`${name} expiry curve spot and P&L lengths differ`);
+  }
   if (scenario.iv_values.length === 0 && scenario.spot.length === 0 && scenario.pnl.length === 0) {
     return;
   }
   if (scenario.iv_values.length !== scenario.pnl.length) {
-    throw new Error("scenario grid IV and P&L row counts differ");
+    throw new Error(`${name} scenario grid IV and P&L row counts differ`);
   }
   if (scenario.pnl.some((row) => row.length !== scenario.spot.length)) {
-    throw new Error("scenario grid spot and P&L column counts differ");
+    throw new Error(`${name} scenario grid spot and P&L column counts differ`);
   }
   if (
     scenario.spot.length !== expiry.spot.length
     || scenario.spot.some((value, index) => value !== expiry.spot[index])
   ) {
-    throw new Error("scenario grid and expiry curve must share one spot grid");
+    throw new Error(`${name} scenario grid and expiry curve must share one spot grid`);
   }
 }
 
@@ -64,11 +54,9 @@ function validateExport(request: OptionsPayoffRequest, result: OptionsPayoffResp
   assertFiniteNumbers(request, "request");
   assertFiniteNumbers(result, "result");
   validateGrids(result);
-}
-
-function csvText(value: string): string {
-  const safe = /^\s*[=+\-@]/.test(value) ? `'${value}` : value;
-  return /[",\r\n]/.test(safe) ? `"${safe.replace(/"/g, '""')}"` : safe;
+  for (const alternative of result.alternatives ?? []) {
+    if (alternative.status === "ok") validateGrids(alternative, `alternative ${alternative.label}`);
+  }
 }
 
 function renderRow(row: CsvRow): string {
@@ -80,11 +68,11 @@ function renderRow(row: CsvRow): string {
 
 function appendGridRows(
   rows: CsvRow[],
-  result: GridResult,
+  result: Partial<GridResult>,
   strategy: string,
   alternative: boolean,
 ): void {
-  validateGrids(result);
+  validateGrids(result, alternative ? `alternative ${strategy}` : "analysis");
   const prefix = alternative ? "alternative_" : "";
   result.expiry_curve.spot.forEach((spot, index) => {
     rows.push({
@@ -140,13 +128,7 @@ export function buildOptionsScenarioCsv(
       });
       continue;
     }
-    if (!alternative.expiry_curve || !alternative.scenario_grid) {
-      throw new Error(`alternative ${alternative.label} is missing curve data`);
-    }
-    appendGridRows(rows, {
-      expiry_curve: alternative.expiry_curve,
-      scenario_grid: alternative.scenario_grid,
-    }, alternative.label, true);
+    appendGridRows(rows, alternative, alternative.label, true);
   }
 
   for (const comparison of result.comparisons ?? []) {

@@ -8,6 +8,8 @@ Supports ``engine`` for backtest engine (daily/options, default daily).
 Usage: ``python -m backtest.runner <run_dir>``
 """
 
+from src.tools.path_utils import FileRoots
+
 import ast
 import copy
 import importlib.util
@@ -129,6 +131,17 @@ class BacktestConfigSchema(BaseModel):
     @field_validator("codes")
     @classmethod
     def codes_not_empty(cls, v: List[str]) -> List[str]:
+        """Validate that every requested instrument has supported execution rules.
+
+        Args:
+            v: Instrument codes, optionally prefixed with ``local:``.
+
+        Returns:
+            The original code list when every entry is supported.
+
+        Raises:
+            ValueError: If the list is empty, contains blanks or lacks execution rules.
+        """
         if not v:
             raise ValueError("codes must be a non-empty list")
         if any(not c.strip() for c in v):
@@ -257,7 +270,16 @@ class BacktestConfigSchema(BaseModel):
             raise ValueError(
                 "rebalance_mask requires position_adjustment='rebalance'"
             )
-        if pd.Timestamp(self.start_date) > pd.Timestamp(self.end_date):
+        start, end = pd.Timestamp(self.start_date), pd.Timestamp(self.end_date)
+        if (start.tz is None) != (end.tz is None):
+            date_bound = self.start_date if start.tz is None else self.end_date
+            if self.frozen_data_manifest and re.fullmatch(r"\d{4}-\d{2}-\d{2}", date_bound):
+                # A calendar date is relative to the frozen frame's source timezone,
+                # which is not necessarily the UTC offset on the exact timestamp.
+                # The frozen loader slices in that calendar and rejects empty windows.
+                return self
+            raise ValueError("start_date and end_date must both have timezones when using timed bounds")
+        if start > end:
             raise ValueError(
                 f"start_date ({self.start_date}) must be <= end_date ({self.end_date})"
             )
@@ -1490,6 +1512,10 @@ def main(run_dir: Path) -> None:
             (``VIBE_TRADING_ALLOWED_RUN_ROOTS`` plus the defaults) before any
             file is read so an arbitrary filesystem location cannot be used
             to source ``code/signal_engine.py``.
+
+    Raises:
+        ValueError: If strategy parameters do not match the signal engine constructor.
+        SystemExit: If configuration, paths, strategy loading or data fetching fail validation.
     """
     # Loading `.env` belongs to the process that RUNS a backtest, not to
     # importing this module. At import time it ran during pytest collection --
@@ -1510,9 +1536,12 @@ def main(run_dir: Path) -> None:
     # import ``signal_engine.py`` from anywhere on disk; the AST scrubber
     # below blocks executable top-level statements but a method body still
     # runs on instantiation. See ``safe_run_dir`` for the policy.
+    from src.config.accessor import get_env_config
     from src.tools.path_utils import safe_run_dir
+
+    roots = FileRoots.from_config(get_env_config().api)
     try:
-        run_dir = safe_run_dir(str(run_dir))
+        run_dir = safe_run_dir(str(run_dir), roots=roots)
     except ValueError as exc:
         print(json.dumps({"error": str(exc)}))
         sys.exit(1)
@@ -1568,7 +1597,7 @@ def main(run_dir: Path) -> None:
         print(json.dumps({"error": f"SignalEngine interface error: {exc}"}))
         sys.exit(1)
 
-    fetch_result = fetch_data_map(config)
+    fetch_result = fetch_data_map(config, roots=roots)
     data_map = fetch_result.data_map
     codes = fetch_result.codes
     source = fetch_result.source
@@ -1940,7 +1969,7 @@ def _select_market_engine(source: str, config: dict, codes: List[str]):
             market = _detect_submarket(codes)
             return GlobalEquityEngine(config, market=market)
         # A-shares need the same treatment. Every branchless source that serves
-        # them -- local, tencent, eastmoney, baostock, mootdx, sina -- used to
+        # them -- local, tencent, eastmoney, baostock, sina -- used to
         # land here and fall through to the crypto default, which applies none
         # of the A-share rules (stamp tax, T+1, price limits, 100-share lots)
         # and does charge an 8-hourly perpetual funding fee against the
@@ -2091,7 +2120,7 @@ def _fetch_auto(codes: List[str], config: dict, interval: str = "1D") -> dict:
     return merged
 
 
-def fetch_data_map(config: dict) -> DataFetchResult:
+def fetch_data_map(config: dict, *, roots: FileRoots) -> DataFetchResult:
     """Fetch and sanitize bars through the canonical loader registry.
 
     This is the shared entry point for backtest execution and reconstruction
@@ -2099,6 +2128,7 @@ def fetch_data_map(config: dict) -> DataFetchResult:
 
     Args:
         config: Backtest configuration containing codes, dates, source, and interval.
+        roots: Trusted file roots used to validate a frozen input manifest.
 
     Returns:
         Data and effective routing metadata. The input config is not mutated.
@@ -2116,11 +2146,14 @@ def fetch_data_map(config: dict) -> DataFetchResult:
         from backtest.frozen import load_frozen_benchmark, load_frozen_frames
 
         manifest_path = config["frozen_data_manifest"]
-        frames, manifest = load_frozen_frames(manifest_path, config)
+        frames, manifest = load_frozen_frames(manifest_path, config, roots=roots)
         reference = load_frozen_benchmark(manifest_path, manifest, config)
         return DataFetchResult(
             frames, list(frames), config.get("source", "auto"),
-            _AutoLoader(frames, name="local", benchmark_input=reference),
+            _AutoLoader(
+                frames, name="local", benchmark_input=reference,
+                calendar_timezone_groups=manifest.get("calendar_timezone_groups"),
+            ),
             manifest.get("sources", [config.get("source", "auto")]), manifest.get("caliber_warning"),
         )
     with ohlc_price_policy(config.get("allow_nonpositive_prices") is True):
@@ -2327,6 +2360,7 @@ class _AutoLoader:
         name: str | None = None,
         *,
         benchmark_input: "FrozenBenchmarkInput | None" = None,
+        calendar_timezone_groups: dict | None = None,
     ) -> None:
         """Wrap a fetched snapshot.
 
@@ -2337,10 +2371,12 @@ class _AutoLoader:
             name: Source name of ``inner``. When ``None`` the adapter exposes no
                 ``name``: a bare snapshot does not stand for any one source.
             benchmark_input: Optional separate reference, never returned by fetch.
+            calendar_timezone_groups: Original timezone equality groups for a frozen snapshot.
         """
         self._data = data_map
         self._inner = inner
         self.benchmark_input = benchmark_input
+        self.calendar_timezone_groups = calendar_timezone_groups
         if name is not None:
             self.name = name
 

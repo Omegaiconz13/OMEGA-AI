@@ -22,18 +22,11 @@ _DEGENERATE_DISPERSION_ATOL = 1e-12
 
 # ─── Annualisation factor mapping ───
 
-# mootdx (A-share) and futu (HK + A-share) are equity sources, so they mirror
-# the tushare/akshare column: 252 trading days and a 240-minute session. HK
-# sessions are marginally longer (~330 min) — an approximation in line with the
-# rest of this annualisation table; the key fix is that intraday mootdx/futu no
-# longer fall back to the bars_per_day=1 default, which mis-annualised vol/Sharpe.
+# Futu uses the equity approximation of 252 trading days and 240 minutes per session.
 _TRADING_DAYS = {
     # existing
     "tushare": 252, "yfinance": 252, "okx": 365, "akshare": 252, "ccxt": 365,
-    "mootdx": 252, "futu": 252, "mt5": 260,
-    # tickerall serves the same broker forex/CFD feed as mt5 (hosted, no local
-    # terminal), so it mirrors mt5's 24x5 annualisation everywhere in this table.
-    "tickerall": 260,
+    "futu": 252, "mt5": 260,
     # crypto
     "binance": 365,
     # Iranian crypto exchanges (24/7 markets, same annualisation as okx/ccxt)
@@ -77,12 +70,12 @@ _BARS_PER_DAY = {
             "lse_data": 390,
             # A-share equity (4.0h session)
             "tushare": 240, "gildata": 240, "akshare": 240, "baostock": 240, "tencent": 240,
-            "eastmoney": 240, "sina": 240, "mootdx": 240, "futu": 240,
+            "eastmoney": 240, "sina": 240, "futu": 240,
             # crypto (24h)
             "okx": 1440, "ccxt": 1440, "binance": 1440,
             "nobitex": 1440, "wallex": 1440,
             # forex/CFD (24h intraday)
-            "mt5": 1440, "tickerall": 1440,
+            "mt5": 1440,
             # Indian equity (6.25h session)
             "india_broker": 375,
             # Korean equity (6.5h session, 09:00-15:30 KST)
@@ -95,10 +88,10 @@ _BARS_PER_DAY = {
             "local": 78,
             "lse_data": 78,
             "tushare": 48, "gildata": 48,  "akshare": 48,  "baostock": 48,  "tencent": 48,
-            "eastmoney": 48,  "sina": 48,  "mootdx": 48,  "futu": 48,
+            "eastmoney": 48,  "sina": 48,  "futu": 48,
             "okx": 288,  "ccxt": 288,  "binance": 288,
             "nobitex": 288,  "wallex": 288,
-            "mt5": 288, "tickerall": 288,
+            "mt5": 288,
             "india_broker": 75,
             "pykrx": 78,
             # Brazilian equity (B3, 7h session 10:00-17:00 BRT; daily-only loader)
@@ -109,10 +102,10 @@ _BARS_PER_DAY = {
             "local": 26,
             "lse_data": 26,
             "tushare": 16, "gildata": 16,  "akshare": 16,  "baostock": 16,  "tencent": 16,
-            "eastmoney": 16,  "sina": 16,  "mootdx": 16,  "futu": 16,
+            "eastmoney": 16,  "sina": 16,  "futu": 16,
             "okx": 96,   "ccxt": 96,   "binance": 96,
             "nobitex": 96,   "wallex": 96,
-            "mt5": 96, "tickerall": 96,
+            "mt5": 96,
             "india_broker": 25,
             "pykrx": 26,
             # Brazilian equity (B3, 7h session 10:00-17:00 BRT; daily-only loader)
@@ -123,10 +116,10 @@ _BARS_PER_DAY = {
             "local": 13,
             "lse_data": 13,
             "tushare": 8, "gildata": 8,   "akshare": 8,   "baostock": 8,   "tencent": 8,
-            "eastmoney": 8,   "sina": 8,   "mootdx": 8,   "futu": 8,
+            "eastmoney": 8,   "sina": 8,   "futu": 8,
             "okx": 48,   "ccxt": 48,   "binance": 48,
             "nobitex": 48,   "wallex": 48,
-            "mt5": 48, "tickerall": 48,
+            "mt5": 48,
             "india_broker": 13,
             "pykrx": 13,
             # Brazilian equity (B3, 7h session 10:00-17:00 BRT; daily-only loader)
@@ -137,10 +130,10 @@ _BARS_PER_DAY = {
             "local": 7,
             "lse_data": 7,
             "tushare": 4, "gildata": 4,   "akshare": 4,   "baostock": 4,   "tencent": 4,
-            "eastmoney": 4,   "sina": 4,   "mootdx": 4,   "futu": 4,
+            "eastmoney": 4,   "sina": 4,   "futu": 4,
             "okx": 24,   "ccxt": 24,   "binance": 24,
             "nobitex": 24,   "wallex": 24,
-            "mt5": 24, "tickerall": 24,
+            "mt5": 24,
             "india_broker": 7,
             "pykrx": 7,
             # Brazilian equity (B3, 7h session 10:00-17:00 BRT; daily-only loader)
@@ -151,10 +144,10 @@ _BARS_PER_DAY = {
             "local": 2,
             "lse_data": 2,
             "tushare": 1,   "gildata": 1,  "akshare": 1,   "baostock": 1,   "tencent": 1,
-            "eastmoney": 1,   "sina": 1,   "mootdx": 1,   "futu": 1,
+            "eastmoney": 1,   "sina": 1,   "futu": 1,
             "okx": 6,    "ccxt": 6,    "binance": 6,
             "nobitex": 6,    "wallex": 6,
-            "mt5": 6, "tickerall": 6,
+            "mt5": 6,
             "india_broker": 2,
             "pykrx": 2,
             # Brazilian equity (B3, 7h session 10:00-17:00 BRT; daily-only loader)
@@ -165,10 +158,10 @@ _BARS_PER_DAY = {
             "local": 1,
             "lse_data": 1,
             "tushare": 1,   "gildata": 1,  "akshare": 1,   "baostock": 1,   "tencent": 1,
-            "eastmoney": 1,   "sina": 1,   "mootdx": 1,   "futu": 1,
+            "eastmoney": 1,   "sina": 1,   "futu": 1,
             "okx": 1,    "ccxt": 1,    "binance": 1,
             "nobitex": 1,    "wallex": 1,
-            "mt5": 1, "tickerall": 1,
+            "mt5": 1,
             "india_broker": 1,
             "pykrx": 1,
             # Brazilian equity (B3, 7h session 10:00-17:00 BRT; daily-only loader)
@@ -880,6 +873,7 @@ def _empty_metrics(initial_cash: float) -> Dict[str, Any]:
         "benchmark_return": 0, "excess_return": 0, "information_ratio": 0,
         "tracking_error": 0.0, "benchmark_beta": 0.0,
         "avg_turnover": 0.0, "total_turnover": 0.0,
-        "omega_ratio": 0, "tail_ratio": 0,
+        # No return sample: the ratios are undefined, as in _tail_shape.
+        "omega_ratio": None, "tail_ratio": None,
         "return_skew": 0.0, "return_kurtosis": 0.0,
     }

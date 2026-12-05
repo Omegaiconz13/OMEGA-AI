@@ -33,7 +33,7 @@ const baseProps = {
 
 describe("Composer", () => {
   it("renders controls that ride on the input above the hint", () => {
-    render(<Composer {...baseProps} footerControls={<div data-testid="input-controls" />} />);
+    render(<Composer {...baseProps} panels={<div data-testid="input-controls" />} />);
     const controls = screen.getByTestId("input-controls");
     expect(controls.closest("form")).not.toBeNull();
   });
