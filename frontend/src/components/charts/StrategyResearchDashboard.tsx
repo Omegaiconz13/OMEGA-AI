@@ -10,7 +10,7 @@ import { runTrades } from "@/lib/runReports";
 
 const BLUE = "#3676df";
 const DEEP_BLUE = "#2156ae";
-const ORANGE = "#ff8a3d";
+const NEGATIVE = "#c4554d";
 const GREEN = "#3b9b8f";
 const SLATE = "#8f98a6";
 
@@ -180,7 +180,7 @@ export function StrategyResearchDashboard({ run }: { run: RunData }) {
         { ...axis, type: "value", splitLine: { show: false }, axisLabel: { color: theme.textColor, fontSize: 10 } },
       ],
       series: [
-        { name: t("runDashboard.seriesDrawdown"), type: "line", showSymbol: false, data: drawdown, lineStyle: { color: ORANGE, width: 2 }, areaStyle: { color: "rgba(255,138,61,.10)" }, itemStyle: { color: ORANGE } },
+        { name: t("runDashboard.seriesDrawdown"), type: "line", showSymbol: false, data: drawdown, lineStyle: { color: NEGATIVE, width: 2 }, areaStyle: { color: "rgba(196,85,77,.10)" }, itemStyle: { color: NEGATIVE } },
         { name: t("runDashboard.seriesRollingSharpe"), type: "line", yAxisIndex: 1, showSymbol: false, connectNulls: false, data: sharpe, lineStyle: { color: GREEN, width: 1.5 }, itemStyle: { color: GREEN } },
       ],
     });
@@ -192,7 +192,7 @@ export function StrategyResearchDashboard({ run }: { run: RunData }) {
       grid: { left: 18, right: 18, top: 14, bottom: 18, containLabel: true },
       xAxis: { ...axis, type: "category", data: exits.map((trade, index) => trade.timestamp || String(index + 1)), axisLabel: { color: theme.textColor, fontSize: 9, hideOverlap: true } },
       yAxis: { ...axis, type: "value" },
-      series: [{ type: "bar", barMaxWidth: 12, data: exits.map((trade) => { const value = num(trade.pnl) || 0; return { value, itemStyle: { color: value >= 0 ? GREEN : ORANGE } }; }) }],
+      series: [{ type: "bar", barMaxWidth: 12, data: exits.map((trade) => { const value = num(trade.pnl) || 0; return { value, itemStyle: { color: value >= 0 ? GREEN : NEGATIVE } }; }) }],
     });
 
     let frame: number | null = null;
@@ -228,7 +228,7 @@ export function StrategyResearchDashboard({ run }: { run: RunData }) {
     [t("runDashboard.kpiTotalReturn"), pct(metrics.total_return), BLUE],
     [t("runDashboard.kpiAnnualReturn"), pct(metrics.annual_return), DEEP_BLUE],
     ["Sharpe", fixed(metrics.sharpe), GREEN],
-    [t("runDashboard.kpiMaxDrawdown"), pct(metrics.max_drawdown), ORANGE],
+    [t("runDashboard.kpiMaxDrawdown"), pct(metrics.max_drawdown), NEGATIVE],
     [t("runDashboard.kpiWinRate"), pct(metrics.win_rate), GREEN],
     [t("runDashboard.kpiTrades"), fixed(metrics.trade_count, 0), SLATE],
   ] as const;
@@ -245,7 +245,7 @@ export function StrategyResearchDashboard({ run }: { run: RunData }) {
           <div className="mt-4 flex max-w-4xl flex-wrap items-center gap-2">
             <h2 className="text-2xl font-semibold leading-tight tracking-[-0.025em] text-foreground md:text-[30px]">{identity.title}</h2>
             {identity.strategyInferred && (
-              <span className="inline-flex items-center gap-1 rounded-full border border-[#ff8a3d]/30 bg-[#ff8a3d]/10 px-2 py-0.5 text-[11px] text-[#c25a14]">
+              <span className="inline-flex items-center gap-1 rounded-full border border-primary/30 bg-primary/10 px-2 py-0.5 text-[11px] text-primary">
                 {t("runDashboard.strategyInferred")}
               </span>
             )}
@@ -279,7 +279,7 @@ export function StrategyResearchDashboard({ run }: { run: RunData }) {
 function TradeTable({ rows }: { rows: Array<Record<string, string>> }) {
   const { t } = useTranslation();
   if (!rows.length) return <EmptyData text={t("runDashboard.noTrades")} />;
-  return <div className="max-h-[440px] overflow-auto border border-[#dfe2e7]"><table className="w-full min-w-[760px] text-xs"><thead className="sticky top-0 bg-[#f5f7fa] text-muted-foreground dark:bg-slate-900"><tr><th className="px-3 py-2 text-left">{t("runDashboard.colTime")}</th><th className="px-3 py-2 text-left">{t("runDashboard.colSymbol")}</th><th className="px-3 py-2 text-left">{t("runDashboard.colSide")}</th><th className="px-3 py-2 text-right">{t("runDashboard.colPrice")}</th><th className="px-3 py-2 text-right">{t("runDashboard.colQty")}</th><th className="px-3 py-2 text-right">{t("runDashboard.colPnl")}</th><th className="px-3 py-2 text-left">{t("runDashboard.colReason")}</th></tr></thead><tbody>{rows.map((row, index) => { const pnl = num(row.pnl) || 0; return <tr key={`${row.timestamp}-${row.code}-${index}`} className="border-t border-[#dfe2e7]"><td className="px-3 py-2 font-mono">{row.timestamp || "—"}</td><td className="px-3 py-2 font-mono">{row.code || "—"}</td><td className="px-3 py-2 uppercase">{row.side || "—"}</td><td className="px-3 py-2 text-right font-mono">{fixed(row.price, 4)}</td><td className="px-3 py-2 text-right font-mono">{fixed(row.qty, 4)}</td><td className="px-3 py-2 text-right font-mono font-semibold" style={{ color: pnl > 0 ? GREEN : pnl < 0 ? ORANGE : SLATE }}>{fixed(pnl)}</td><td className="px-3 py-2 text-muted-foreground">{row.reason || "—"}</td></tr>; })}</tbody></table></div>;
+  return <div className="max-h-[440px] overflow-auto border border-[#dfe2e7]"><table className="w-full min-w-[760px] text-xs"><thead className="sticky top-0 bg-[#f5f7fa] text-muted-foreground dark:bg-slate-900"><tr><th className="px-3 py-2 text-left">{t("runDashboard.colTime")}</th><th className="px-3 py-2 text-left">{t("runDashboard.colSymbol")}</th><th className="px-3 py-2 text-left">{t("runDashboard.colSide")}</th><th className="px-3 py-2 text-right">{t("runDashboard.colPrice")}</th><th className="px-3 py-2 text-right">{t("runDashboard.colQty")}</th><th className="px-3 py-2 text-right">{t("runDashboard.colPnl")}</th><th className="px-3 py-2 text-left">{t("runDashboard.colReason")}</th></tr></thead><tbody>{rows.map((row, index) => { const pnl = num(row.pnl) || 0; return <tr key={`${row.timestamp}-${row.code}-${index}`} className="border-t border-[#dfe2e7]"><td className="px-3 py-2 font-mono">{row.timestamp || "—"}</td><td className="px-3 py-2 font-mono">{row.code || "—"}</td><td className="px-3 py-2 uppercase">{row.side || "—"}</td><td className="px-3 py-2 text-right font-mono">{fixed(row.price, 4)}</td><td className="px-3 py-2 text-right font-mono">{fixed(row.qty, 4)}</td><td className="px-3 py-2 text-right font-mono font-semibold" style={{ color: pnl > 0 ? GREEN : pnl < 0 ? NEGATIVE : SLATE }}>{fixed(pnl)}</td><td className="px-3 py-2 text-muted-foreground">{row.reason || "—"}</td></tr>; })}</tbody></table></div>;
 }
 
 function MetricTable({ metrics }: { metrics: Record<string, number> }) {

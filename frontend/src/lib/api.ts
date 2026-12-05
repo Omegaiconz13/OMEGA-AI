@@ -1247,6 +1247,9 @@ export interface DataSourceSettings {
   tushare_token_hint?: string | null;
   gildata_token_configured: boolean;
   gildata_token_hint?: string | null;
+  lse_api_key_configured?: boolean;
+  lse_api_key_hint?: string | null;
+  lse_sdk_installed?: boolean;
   baostock_supported: boolean;
   baostock_installed: boolean;
   baostock_message: string;
@@ -1260,6 +1263,8 @@ export interface UpdateDataSourceSettingsRequest {
   clear_tushare_token?: boolean;
   gildata_token?: string;
   clear_gildata_token?: boolean;
+  lse_api_key?: string;
+  clear_lse_api_key?: boolean;
   source_orders?: SourceOrderUpdate[];
 }
 
@@ -2433,3 +2438,79 @@ export const paperApi = {
     request<{ account: PaperAccount; result: PaperResult; committed: boolean }>(`/api/paper-accounts/${encodeURIComponent(id)}/advance`, { method: "POST", body: JSON.stringify(body) }),
   history: (id: string) => request<PaperResult[]>(`/api/paper-accounts/${encodeURIComponent(id)}/history`),
 };
+export interface ChartBar {
+  time: number;
+  open: number;
+  high: number;
+  low: number;
+  close: number;
+  volume: number;
+}
+
+export interface ChartSourceInfo {
+  name: string;
+  markets: string[];
+  price_caliber: string;
+}
+
+export interface ChartsMeta {
+  intervals: string[];
+  sources: ChartSourceInfo[];
+  defaults: { symbol: string; interval: string; source: string; max_bars: number };
+  limits: { max_bars: number; max_lookback_days: number };
+}
+
+export interface ChartProvenance {
+  source?: string;
+  requested_source?: string;
+  detected_source?: string;
+  fallback_used?: boolean;
+  adjustment?: string;
+  quote_currency?: string;
+  quote_currency_basis?: string;
+  currency_conversion?: string;
+  volume_unit?: string | null;
+  timezone?: string;
+  timestamp_basis?: string;
+  resolved_symbol?: string;
+}
+
+export interface ChartBarsResponse {
+  symbol: string;
+  interval: string;
+  source_requested: string;
+  start: string;
+  end: string;
+  bars: ChartBar[];
+  truncated: boolean;
+  skipped_rows: number;
+  provenance: ChartProvenance;
+}
+
+export interface ChartBarsQuery {
+  symbol: string;
+  start: string;
+  end: string;
+  interval: string;
+  source: string;
+  maxBars?: number;
+}
+
+export function fetchChartsMeta(signal?: AbortSignal): Promise<ChartsMeta> {
+  return request<ChartsMeta>("/charts/meta", { signal });
+}
+
+export function fetchChartBars(
+  query: ChartBarsQuery,
+  signal?: AbortSignal,
+): Promise<ChartBarsResponse> {
+  const params = new URLSearchParams({
+    symbol: query.symbol,
+    start: query.start,
+    end: query.end,
+    interval: query.interval,
+    source: query.source,
+  });
+  if (query.maxBars !== undefined) params.set("max_bars", String(query.maxBars));
+  return request<ChartBarsResponse>(`/charts/bars?${params.toString()}`, { signal });
+}

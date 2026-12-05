@@ -279,6 +279,10 @@ register_portfolio_routes(app)
 from src.api.paper_trade_routes import register_paper_trade_routes  # noqa: E402
 register_paper_trade_routes(app)
 
+# --- Trade journal (shared with the trade_journal agent tool) ---
+from src.api.journal_routes import register_journal_routes  # noqa: E402
+register_journal_routes(app)
+
 from src.api.connection_routes import register_connection_routes  # noqa: E402
 register_connection_routes(app)
 
@@ -319,6 +323,9 @@ register_alpha_routes(app)
 # --- Options analysis ---
 from src.api.options_routes import register_options_routes  # noqa: E402
 register_options_routes(app)
+
+from src.api.charts_routes import register_charts_routes  # noqa: E402
+register_charts_routes(app, require_local_or_auth)
 
 from src.api.shannon_routes import register_shannon_routes  # noqa: E402
 register_shannon_routes(app, require_auth)

@@ -50,10 +50,19 @@ export default defineConfig(({ mode }) => {
         "^/runs/[^/]+/?$": apiProxyWithHtmlFallback,
         "/runs": apiProxy,
         "/correlation": apiProxyWithHtmlFallback,
+        // /charts is still the API prefix (/charts/meta, /charts/bars); the
+        // SPA Charts route lives at /agent/charts, and /charts redirects to
+        // it client-side. Browser navigations (Accept: text/html) fall back
+        // to index.html; API fetches keep proxying.
+        "/charts": apiProxyWithHtmlFallback,
         // /options is both the SPA Options Lab route and an API prefix
         // (/options/payoff, /options/chain) — same dual role as /correlation.
         // Overrides the plain PROXY_PATHS entry above.
         "/options": apiProxyWithHtmlFallback,
+        // /journal is both the SPA Journal route and the API prefix
+        // (/journal/executions, /journal/entries, /journal/summary) — same
+        // dual role as /charts and /options.
+        "/journal": apiProxyWithHtmlFallback,
         "^/alpha(?:/|$)": apiProxy,
       },
     },
@@ -63,6 +72,8 @@ export default defineConfig(({ mode }) => {
           manualChunks: (id: string) => {
             if (/node_modules\/(react|react-dom|react-router)\//.test(id)) return "vendor-react";
             if (/node_modules\/echarts\//.test(id)) return "vendor-charts";
+            if (/node_modules\/@luxalgo\/vela\//.test(id)) return "vendor-vela";
+            if (/node_modules\/(@luxalgo\/vela-pinets|pinets)\//.test(id)) return "vendor-vela-pine";
             return undefined;
           },
         },
