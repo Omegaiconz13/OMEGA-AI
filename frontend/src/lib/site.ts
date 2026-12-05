@@ -7,13 +7,35 @@
  * metadata). Do not add a company name, postal address, phone number or email
  * that does not exist: an invented business detail is worse than none.
  */
+
+/** The project this fork is built on. Attribution is not a support channel. */
+const UPSTREAM = {
+  name: "Vibe-Trading",
+  repository: "https://github.com/HKUDS/Vibe-Trading",
+  docs: "https://vibetrading.wiki/docs/",
+} as const;
+
+/**
+ * A fork points these at its own repository. Leave them unset to keep the
+ * upstream links, which the UI labels as upstream rather than pretending they
+ * are fork support.
+ */
+const configuredRepository =
+  import.meta.env.VITE_REPOSITORY_URL?.trim().replace(/\/+$/, "") || UPSTREAM.repository;
+const configuredSupport =
+  import.meta.env.VITE_SUPPORT_URL?.trim().replace(/\/+$/, "") ||
+  `${configuredRepository}/issues`;
+
 export const SITE = {
   name: "Omega AI",
-  product: "Vibe-Trading",
+  /** Used in the `Omega AI — …` document-title fallback. */
+  product: "financial agent team",
   version: "0.1.20",
-  /** Repository and issue tracker are the only real support channels today. */
-  repository: "https://github.com/HKUDS/Vibe-Trading",
-  support: "https://github.com/HKUDS/Vibe-Trading/issues",
+  upstream: UPSTREAM,
+  repository: configuredRepository,
+  support: configuredSupport,
+  /** True while support still resolves to the upstream tracker. */
+  sourceIsUpstream: configuredRepository === UPSTREAM.repository,
   license: "MIT",
   licenseYear: 2026,
   /** Legal text was authored on this date; bump when the substance changes. */
@@ -24,5 +46,5 @@ export const SITE = {
 export function copyrightLine(): string {
   const year = new Date().getFullYear();
   const span = year > SITE.licenseYear ? `${SITE.licenseYear}–${year}` : `${year}`;
-  return `© ${span} Vibe-Trading Contributors`;
+  return `© ${span} Omega AI contributors`;
 }

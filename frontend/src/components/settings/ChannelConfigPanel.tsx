@@ -24,6 +24,7 @@ import {
   type ChannelTestBody,
   type ChannelTestResult,
 } from "@/lib/api";
+import { SITE } from "@/lib/site";
 
 const fieldClass =
   "w-full rounded-md border bg-background px-3 py-2 text-sm outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/20 disabled:cursor-not-allowed disabled:opacity-60";
@@ -112,7 +113,7 @@ const GUIDE_DEFS: Record<
     }),
   },
   email: {
-    docsUrl: "https://vibetrading.wiki/docs/",
+    docsUrl: SITE.upstream.docs,
     build: (t) => ({
       title: t("settings.channels.guides.email.title"),
       intro: t("settings.channels.guides.email.intro"),
@@ -127,7 +128,7 @@ const GUIDE_DEFS: Record<
     }),
   },
   websocket: {
-    docsUrl: "https://vibetrading.wiki/docs/",
+    docsUrl: SITE.upstream.docs,
     build: (t) => ({
       title: t("settings.channels.guides.websocket.title"),
       intro: t("settings.channels.guides.websocket.intro"),

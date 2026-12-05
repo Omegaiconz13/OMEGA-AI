@@ -15,7 +15,7 @@ const EXPLORE_LINKS = [
   { to: "/options", key: "layout.optionsLab" },
   { to: "/alpha-zoo", key: "layout.alphaZoo" },
   { to: "/correlation", key: "layout.correlation" },
-  { to: "/pixel-office", key: "layout.pixelOffice" },
+  { to: "/journal", key: "layout.journal" },
 ] as const;
 
 // The technical report is the paper behind the project (arXiv 2611.24845).
