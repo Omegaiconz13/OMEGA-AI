@@ -18,7 +18,7 @@ vi.mock("react-i18next", () => ({
   useTranslation: () => ({
     t: (key: string) => ({
       "app.version": "v0.1.19",
-      "layout.agent": "Agent",
+      "layout.agent": "Chat",
       "layout.alphaZoo": "Alpha Zoo",
       "layout.cancel": "Cancel",
       "layout.collapse": "Collapse",
@@ -33,12 +33,22 @@ vi.mock("react-i18next", () => ({
       "layout.mainNavigation": "Main navigation",
       "layout.newChat": "New Chat",
       "layout.noSessions": "No sessions yet",
+      "layout.showAll": "Show all",
+      "layout.newConversation": "New conversation",
+      "layout.about": "About",
+      "layout.aboutTitle": "About Omega AI",
+      "layout.aboutDescription": "Version information",
+      "layout.aboutClose": "Close",
+      "navigation.groups.workspace": "Workspace",
+      "navigation.groups.analysis": "Analysis",
+      "navigation.groups.operations": "Operations",
+      "navigation.groups.more": "More",
       "layout.rename": "Rename",
       "layout.reports": "Reports",
       "layout.runtime": "Runtime",
       "layout.sessions": "Sessions",
       "layout.settings": "Settings",
-      "layout.sidebar": "Vibe-Trading sidebar",
+      "layout.sidebar": "Omega AI sidebar",
       "layout.skipToMain": "Skip to main content",
     })[key] ?? key,
     i18n: {
@@ -120,12 +130,68 @@ describe("Layout accessibility", () => {
     vi.mocked(api.renameSession).mockReset().mockResolvedValue({ status: "ok" });
     vi.mocked(api.deleteSession).mockReset().mockResolvedValue({ status: "ok" });
   });
+  it("pins About and Settings in the footer, with About opening version details", () => {
+    renderLayout();
+
+    const about = screen.getByRole("button", { name: "About" });
+    expect(about).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Settings" })).toHaveAttribute("href", "/settings");
+    fireEvent.click(about);
+    expect(screen.getByRole("dialog", { name: "About Omega AI" })).toHaveTextContent("v0.1.19");
+  });
+
+  it("dismisses the About dialog with Escape and returns focus to its trigger", () => {
+    renderLayout();
+
+    const about = screen.getByRole("button", { name: "About" });
+    about.focus();
+    fireEvent.click(about);
+    const dialog = screen.getByRole("dialog", { name: "About Omega AI" });
+    const close = screen.getByRole("button", { name: "Close" });
+    expect(close).toHaveFocus();
+
+    fireEvent.keyDown(close, { key: "Tab" });
+    expect(close).toHaveFocus();
+
+    fireEvent.keyDown(dialog, { key: "Escape" });
+
+    expect(screen.queryByRole("dialog", { name: "About Omega AI" })).not.toBeInTheDocument();
+    expect(about).toHaveFocus();
+  });
+
+  it("moves through the language menu with arrow keys and restores focus on Escape", async () => {
+    renderLayout();
+
+    const trigger = screen.getByRole("button", { name: "Language" });
+    trigger.focus();
+    fireEvent.keyDown(trigger, { key: "ArrowDown" });
+
+    const english = await screen.findByRole("button", { name: "English" });
+    await waitFor(() => expect(english).toHaveFocus());
+
+    fireEvent.keyDown(english, { key: "Escape" });
+
+    expect(trigger).toHaveAttribute("aria-expanded", "false");
+    expect(trigger).toHaveFocus();
+  });
+
+  it("shows at most five sessions and offers Show all", async () => {
+    const many = Array.from({ length: 7 }, (_, i) => ({ session_id: `session-${i}`, title: `Chat ${i}` }));
+    vi.mocked(api.listSessions).mockResolvedValueOnce(many as never);
+    renderLayout();
+    await screen.findByText("Chat 0");
+    expect(screen.getByText("Chat 4")).toBeInTheDocument();
+    expect(screen.queryByText("Chat 5")).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Show all" }));
+    expect(await screen.findByText("Chat 6")).toBeInTheDocument();
+  });
+
   it("labels landmarks, brand, main content, and the new-chat affordance", () => {
     renderLayout();
 
-    expect(screen.getByRole("complementary", { name: "Vibe-Trading sidebar" })).toHaveClass("max-md:w-12");
+    expect(screen.getByRole("complementary", { name: "Omega AI sidebar" })).toHaveClass("max-md:w-[52px]");
     expect(screen.getByRole("navigation", { name: "Main navigation" })).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Vibe-Trading" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Omega AI" })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "New Chat" })).toHaveAttribute("title", "New Chat");
     expect(screen.getByText("Skip to main content")).toHaveAttribute("href", "#main");
     expect(screen.getByRole("main")).toHaveAttribute("id", "main");
@@ -145,13 +211,13 @@ describe("Layout accessibility", () => {
     const title = await screen.findByText(sessions[0].title);
     expect(title).toHaveClass("min-w-0", "truncate");
 
-    const renameButton = screen.getByRole("button", { name: "Rename" });
-    expect(renameButton.parentElement).toHaveClass("group-focus-within:opacity-100");
+    const renameButton = screen.getByRole("button", { name: /^Rename/i });
+    expect(renameButton.parentElement).toHaveClass("md:group-focus-within:opacity-100");
     fireEvent.click(renameButton);
 
     expect(screen.getByRole("textbox", { name: `Rename: ${sessions[0].title}` })).toHaveClass(
       "focus:ring-2",
-      "focus:ring-primary/40",
+      "focus:ring-ring",
     );
   });
 
@@ -177,13 +243,55 @@ describe("Layout accessibility", () => {
   it("synchronizes the sidebar preference from another tab", () => {
     window.localStorage.setItem("qa-sidebar", "expanded");
     renderLayout();
-    const sidebar = screen.getByRole("complementary", { name: "Vibe-Trading sidebar" });
-    expect(sidebar).toHaveClass("w-64");
+    const sidebar = screen.getByRole("complementary", { name: "Omega AI sidebar" });
+    expect(sidebar).toHaveClass("md:w-[212px]");
 
     window.localStorage.setItem("qa-sidebar", "collapsed");
     fireEvent(window, new StorageEvent("storage", { key: "qa-sidebar" }));
 
-    expect(sidebar).toHaveClass("w-12");
+    expect(sidebar).toHaveClass("md:w-[76px]");
+  });
+
+  it("peeks open on hover and focus, then returns to the icon rail", () => {
+    window.localStorage.setItem("qa-sidebar", "collapsed");
+    renderLayout();
+    const sidebar = screen.getByRole("complementary", { name: "Omega AI sidebar" });
+    expect(sidebar).toHaveClass("md:w-[76px]");
+
+    const panel = sidebar.querySelector("[data-rail-panel]");
+    const feature = screen.getByRole("link", { name: "Chat" });
+
+    fireEvent.mouseOver(sidebar, { relatedTarget: document.body });
+    // Peeking floats the panel over the content instead of reflowing the page.
+    expect(panel).toHaveClass("md:absolute");
+    expect(panel).toHaveClass("md:w-[212px]");
+    expect(sidebar).toHaveClass("md:w-[76px]");
+    expect(feature.textContent).toBe("Chat");
+
+    fireEvent.mouseOut(sidebar, { relatedTarget: document.body });
+    expect(panel).not.toHaveClass("md:absolute");
+
+    fireEvent.focus(feature);
+    expect(panel).toHaveClass("md:absolute");
+
+    fireEvent.blur(feature, { relatedTarget: document.body });
+    expect(panel).not.toHaveClass("md:absolute");
+    expect(sidebar).toHaveClass("md:w-[76px]");
+  });
+
+  it("pins from the header and collapses again when a feature is selected", () => {
+    window.localStorage.setItem("qa-sidebar", "collapsed");
+    renderLayout();
+    const sidebar = screen.getByRole("complementary", { name: "Omega AI sidebar" });
+    expect(sidebar).toHaveClass("md:w-[76px]");
+
+    fireEvent.click(screen.getByRole("button", { name: "Expand" }));
+    expect(sidebar).toHaveClass("md:w-[212px]");
+    expect(window.localStorage.getItem("qa-sidebar")).toBe("expanded");
+
+    fireEvent.click(screen.getByRole("link", { name: "Chat" }));
+    expect(sidebar).toHaveClass("md:w-[76px]");
+    expect(window.localStorage.getItem("qa-sidebar")).toBe("collapsed");
   });
 
   it("shows a connection failure instead of an empty history, and retries", async () => {
@@ -200,7 +308,7 @@ describe("Layout accessibility", () => {
     vi.mocked(api.renameSession).mockRejectedValueOnce(new Error("Rename failed"));
     renderLayout();
     await screen.findByText(sessions[0].title);
-    fireEvent.click(screen.getByRole("button", { name: "Rename" }));
+    fireEvent.click(screen.getByRole("button", { name: /^Rename/i }));
     const input = screen.getByRole("textbox");
     fireEvent.change(input, { target: { value: "My renamed chat" } });
     fireEvent.keyDown(input, { key: "Enter" });
@@ -214,7 +322,7 @@ describe("Layout accessibility", () => {
     vi.mocked(api.deleteSession).mockRejectedValueOnce(new Error("Delete failed"));
     renderLayout();
     await screen.findByText(sessions[0].title);
-    fireEvent.click(screen.getByRole("button", { name: "Delete" }));
+    fireEvent.click(screen.getByRole("button", { name: /^Delete/i }));
     fireEvent.click(screen.getByRole("button", { name: "Confirm" }));
     await waitFor(() => expect(toast.error).toHaveBeenCalledWith("Delete failed"));
     expect(screen.getByText(sessions[0].title)).toBeInTheDocument();
@@ -227,7 +335,7 @@ describe("Layout accessibility", () => {
     vi.mocked(api.renameSession).mockReturnValueOnce(new Promise((resolve) => { complete = resolve; }));
     renderLayout();
     await screen.findByText(sessions[0].title);
-    fireEvent.click(screen.getByRole("button", { name: "Rename" }));
+    fireEvent.click(screen.getByRole("button", { name: /^Rename/i }));
     const input = screen.getByRole("textbox");
     fireEvent.change(input, { target: { value: "Renamed once" } });
     fireEvent.keyDown(input, { key: "Enter" });
@@ -247,12 +355,12 @@ describe("Layout accessibility", () => {
     act(() => window.dispatchEvent(new Event("focus")));
 
     if (action === "rename") {
-      fireEvent.click(screen.getByRole("button", { name: "Rename" }));
+      fireEvent.click(screen.getByRole("button", { name: /^Rename/i }));
       fireEvent.change(screen.getByRole("textbox"), { target: { value: "New title" } });
       fireEvent.keyDown(screen.getByRole("textbox"), { key: "Enter" });
       await screen.findByText("New title");
     } else {
-      fireEvent.click(screen.getByRole("button", { name: "Delete" }));
+      fireEvent.click(screen.getByRole("button", { name: /^Delete/i }));
       fireEvent.click(screen.getByRole("button", { name: "Confirm" }));
       await waitFor(() => expect(screen.queryByText(sessions[0].title)).not.toBeInTheDocument());
     }

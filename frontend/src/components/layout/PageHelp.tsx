@@ -9,8 +9,8 @@ export function PageHelp() {
   const item = NAVIGATION_GROUPS.flatMap<NavigationItem>((group) => [...group.items]).find((entry) => isNavigationActive(entry.to, pathname));
   if (!item || item.id === "agent") return null;
   return (
-    <details key={item.id} className="group border-b border-border/60 bg-card/50 px-4 py-2">
-      <summary className="flex cursor-pointer list-none items-center gap-2 text-xs text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 [&::-webkit-details-marker]:hidden">
+    <details key={item.id} className="group shrink-0 border-b border-border/60 bg-card/50 px-4 py-2">
+      <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 text-xs text-muted-foreground md:min-h-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring [&::-webkit-details-marker]:hidden">
         <CircleHelp className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
         {t("navigation.howTo", { feature: t(`layout.${item.id}`) })}
         <ChevronDown className="ms-auto h-3 w-3 transition-transform group-open:rotate-180" aria-hidden="true" />
@@ -18,7 +18,7 @@ export function PageHelp() {
       <div className="max-w-3xl space-y-2 py-3 text-sm leading-relaxed">
         <p>{t(`navigation.descriptions.${item.id}`)}</p>
         <p className="text-muted-foreground">{t(`navigation.instructions.${item.id}`)}</p>
-        {item.id === "reports" && <Link to="/" className="inline-flex text-primary underline underline-offset-2">{t("navigation.startResearch")}</Link>}
+        {item.id === "reports" && <Link to="/agent/chat" className="inline-flex min-h-11 items-center text-brand underline underline-offset-2 md:min-h-0">{t("navigation.startResearch")}</Link>}
       </div>
     </details>
   );

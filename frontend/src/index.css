@@ -17,9 +17,14 @@
     --popover: 40 30% 99%;
     --popover-foreground: 28 18% 14%;
 
-    /* Brand accent */
-    --primary: 24 45% 38%;
+    /* Shared shell brand tokens, sampled from the landing page's #7ee068. */
+    --brand: 109.6 65.6% 64.3%;
+    --brand-foreground: 0 0% 0%;
+    --brand-hover: 110.2 72.7% 71%;
+    --ring: 109.6 65.6% 64.3%;
+    --primary: 0 0% 0%;
     --primary-foreground: 0 0% 100%;
+    --input: 0 0% 8%;
 
     --muted: 36 16% 92%;
     --muted-foreground: 28 10% 46%;
@@ -43,44 +48,45 @@
   }
 
   .dark {
-    /* Dark mode: 4-level surface system. Keep >=5 lightness points between
-       adjacent surfaces — smaller deltas are indistinguishable on most
-       panels (sidebar vs main blended at 5%/8%). */
-    --background: 28 16% 6%;       /* bg-base */
-    --foreground: 32 20% 93%;
-    --card: 28 15% 11%;            /* surface-1 */
-    --card-foreground: 32 20% 93%;
+    /* Fixed pitch-black theme: the app is a black app. Every surface is a
+       neutral gray on pure black — no hue anywhere. Keep >=5 lightness
+       points between adjacent surfaces so panels stay distinguishable. */
+    --background: 0 0% 0%;         /* pure black */
+    --foreground: 0 0% 96%;
+    --card: 0 0% 5%;               /* surface-1 */
+    --card-foreground: 0 0% 96%;
 
-    --popover: 28 15% 13%;         /* surface-1.5 (slightly lighter than card) */
-    --popover-foreground: 32 20% 93%;
+    --popover: 0 0% 7%;            /* surface-1.5 */
+    --popover-foreground: 0 0% 96%;
 
-    --primary: 28 52% 65%;
-    /* Dark ink, not white: white on this light umber measures 2.3:1, below
-       the 3:1 floor for a control; this ink measures 7.7:1. */
-    --primary-foreground: 28 30% 10%;
+    /* Keep existing primary users neutral until page-level action hierarchy is reviewed. */
+    --primary: 0 0% 100%;
+    --primary-foreground: 0 0% 0%;
 
-    --muted: 28 14% 17%;           /* surface-2 */
-    --muted-foreground: 32 12% 64%;
-    --destructive: 0 62% 50%;
+    --muted: 0 0% 11%;             /* surface-2 */
+    --muted-foreground: 0 0% 64%;
+    --destructive: 0 78% 66%;
     --destructive-foreground: 0 0% 100%;
-    --border: 28 12% 25%;          /* surface-3 */
+    --border: 0 0% 18%;            /* surface-3 */
 
-    /* Semantic colors */
+    /* Semantic colors. Danger is lightened for dark surfaces so error text
+       keeps 4.5:1 contrast even on its own 10% tint. */
     --success: 142 71% 45%;
-    --danger: 0 62% 50%;
+    --danger: 0 78% 66%;
     --warning: 38 92% 50%;
     --info: 217 91% 60%;
 
     /* Chart tokens */
-    --chart-grid: 28 16% 15%;
-    --chart-text: 32 12% 55%;
-    --chart-axis: 28 16% 27%;
+    --chart-grid: 0 0% 12%;
+    --chart-text: 0 0% 58%;
+    --chart-axis: 0 0% 24%;
     --chart-compare-a: #60a5fa;
     --chart-compare-b: #fbbf24;
   }
 
   * { @apply border-border; }
   body { @apply bg-background text-foreground; }
+
 
   /* Prose table enhancements */
   .prose table { border-collapse: collapse; width: 100%; }
@@ -195,7 +201,30 @@
 }
 .msg-enter { animation: msg-enter 300ms cubic-bezier(0.16, 1, 0.3, 1) both; }
 @media (prefers-reduced-motion: reduce) {
-  .msg-enter { animation: none; }
+ .msg-enter { animation: none; }
+ /* Motion is state at most here: no looping decoration, no transforms. */
+ *, *::before, *::after {
+ animation-duration: 0.01ms !important;
+ animation-delay: 0ms !important;
+ animation-iteration-count: 1 !important;
+ transition-duration: 0.01ms !important;
+ transition-delay: 0ms !important;
+ scroll-behavior: auto !important;
+ }
+}
+
+/* Touch layouts: any text field is at least a 44px target. */
+@media (max-width: 767px) {
+ input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="hidden"]):not([type="file"]),
+ select,
+ textarea {
+ min-height: 44px;
+ }
+ /* A 16px checkbox is drawn small but its label is the real target. */
+ label:has(> input[type="checkbox"]),
+ label:has(> input[type="radio"]) {
+ min-height: 44px;
+ }
 }
 
 /* RTL: mirror directional icons (chevrons, arrows) automatically */
@@ -225,4 +254,133 @@
 .vt-bidi .katex,
 .vt-bidi .katex * {
   direction: ltr;
+}
+/* ===== Marketing surface (/about) =====
+   The landing page owns a dark palette independent of the app theme.
+   These primitives mirror the reference design: frosted panels, a pill
+   button family and the leaf gradient used on the hero's second line. */
+.landing {
+  background-color: #050906;
+  color: #eef4ee;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+.landing-panel {
+  background: #0c150f;
+  border: 1px solid rgb(255 255 255 / 0.08);
+}
+.landing-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border-radius: 10px;
+  border: 1px solid transparent;
+  font-weight: 500;
+  white-space: nowrap;
+  transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease, transform 150ms ease;
+}
+.landing-btn:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px #050906, 0 0 0 5px rgb(126 224 104 / 0.55);
+}
+.landing-btn:active { transform: translateY(1px); }
+/* Netflix red for the primary actions — the one color that asks for a click. */
+.landing-btn-signal { background: #e50914; color: #fff; }
+.landing-btn-signal:hover { background: #b20710; }
+.landing-btn-ghost {
+  background: rgb(255 255 255 / 0.04);
+  border-color: rgb(255 255 255 / 0.14);
+  color: #eef4ee;
+}
+.landing-btn-ghost:hover { background: rgb(255 255 255 / 0.09); border-color: rgb(255 255 255 / 0.24); }
+.landing-leaf-text { color: #8deb77; }
+.landing-reveal {
+  opacity: 0;
+  transform: translateY(18px);
+  transition: opacity 650ms cubic-bezier(0.22, 1, 0.36, 1), transform 650ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition-delay: var(--reveal-delay, 0ms);
+}
+.landing-reveal[data-shown='true'] { opacity: 1; transform: none; }
+@media (prefers-reduced-motion: reduce) {
+  .landing-reveal { opacity: 1; transform: none; transition: none; }
+  .landing * { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; }
+}
+
+/* ===== Chart workspace chrome (Vela) =====
+   The Nineth quant panel is the chart's AI assistant. Its sidebar entry is
+   the one custom control in an otherwise Vela-native rail, so it wears the
+   brand accent and carries a small "AI" tag instead of being an anonymous
+   icon that only a tooltip can name. */
+.vela-sidebar-btn[data-panel-id="vibe.nineth"] {
+  color: hsl(var(--brand));
+  background: hsl(var(--brand) / 0.12);
+}
+.vela-sidebar-btn[data-panel-id="vibe.nineth"]:hover,
+.vela-sidebar-btn[data-panel-id="vibe.nineth"][aria-pressed="true"] {
+  background: hsl(var(--brand) / 0.22);
+}
+.vela-sidebar-btn[data-panel-id="vibe.nineth"]::after {
+  content: "AI";
+  position: absolute;
+  right: 1px;
+  bottom: 0;
+  padding: 2px 3px;
+  border-radius: 999px;
+  background: hsl(var(--brand));
+  color: hsl(var(--brand-foreground));
+  font-size: 7px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0.02em;
+  pointer-events: none;
+}
+
+/* ===== Landing micro-interaction layer =====
+   Hover answers the pointer: linked cards lift 2px, buttons step up and
+   press down, nav underlines draw in. All transform/color only, so the GPU
+   keeps it cheap and prefers-reduced-motion (handled above) can strip it. */
+.landing-btn { cursor: pointer; }
+
+.landing-hover {
+  transition: border-color 220ms ease;
+}
+.landing-hover:hover,
+.landing-hover:focus-within {
+  border-color: rgb(255 255 255 / 0.2);
+}
+
+/* Nav links: the underline draws from the reading side. */
+.landing-navlink { position: relative; }
+.landing-navlink::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  bottom: -7px;
+  height: 1.5px;
+  border-radius: 2px;
+  background: #8deb77;
+  transform: scaleX(0);
+  transform-origin: inline-start;
+  transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+}
+.landing-navlink:hover::after,
+.landing-navlink:focus-visible::after { transform: scaleX(1); }
+
+/* Legal documents: prose links read as links, not as body text. */
+.legal-prose a {
+  color: #eef4ee;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.legal-prose a:hover { color: #ffffff; }
+.legal-prose strong { font-weight: 600; }
+
+
+/* Vela owns the chart toolbar markup but not the app's focus language.
+   Give its controls the same visible ring as the rest of the desk. */
+.vela-workspace :is(button, a[href], [role="button"], input, select, textarea):focus-visible {
+  outline: 2px solid hsl(var(--ring));
+  outline-offset: 2px;
 }

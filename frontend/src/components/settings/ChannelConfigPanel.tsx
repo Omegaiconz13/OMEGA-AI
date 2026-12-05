@@ -691,13 +691,13 @@ export function ChannelConfigPanel({
   return (
     <div className="grid gap-4">
       {!writable ? (
-        <div className="rounded-md border border-warning/40 bg-warning/10 px-3 py-2 text-sm text-warning-foreground">
+        <div className="rounded-md border border-warning/40 bg-warning/10 px-3 py-2 text-sm text-warning">
           {t("settings.channels.config.notWritable", { path: configPath ?? "" })}
         </div>
       ) : null}
 
       {!entry.sdk_available ? (
-        <div className="inline-flex w-fit items-center gap-2 rounded-full bg-warning/10 px-2.5 py-1 text-xs text-warning-foreground">
+        <div className="inline-flex w-fit items-center gap-2 rounded-full bg-warning/10 px-2.5 py-1 text-xs text-warning">
           <ShieldAlert className="h-3.5 w-3.5" />
           {entry.install_hint
             ? t("settings.channels.config.sdkMissing", { hint: entry.install_hint })
@@ -759,7 +759,7 @@ export function ChannelConfigPanel({
         <div
           role="status"
           className={`rounded-md border px-3 py-2 text-sm ${applyResult.reset_reason
-            ? "border-warning/40 bg-warning/10 text-warning-foreground"
+            ? "border-warning/40 bg-warning/10 text-warning"
             : "border-success/30 bg-success/5 text-success"}`}
         >
           <div>{applyMessage(applyResult)}</div>
@@ -789,7 +789,7 @@ export function ChannelConfigPanel({
           <button
             type="submit"
             disabled={formDisabled || !isDirty}
-            className="inline-flex items-center justify-center gap-2 rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-70"
+            className="inline-flex min-h-11 items-center justify-center gap-2 rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-70 md:min-h-0"
           >
             {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
             {saving ? t("settings.saving") : t("settings.channels.config.save")}
@@ -804,7 +804,7 @@ export function ChannelConfigPanel({
           className={`rounded-md border px-3 py-2 text-sm ${
             testResult.ok
               ? "border-success/30 bg-success/5 text-success"
-              : "border-warning/40 bg-warning/10 text-warning-foreground"
+              : "border-warning/40 bg-warning/10 text-warning"
           }`}
         >
           <div className="flex items-center gap-2">
