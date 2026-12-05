@@ -183,6 +183,7 @@ Follow-up on a backtest already run (a `[prev_run: <id>]` marker in the history)
 2. `analyze_trade_journal(file_path=..., analysis_type="full")` — parse + profile + behavior diagnostics
 3. Present results as the markdown report in the skill. Offer follow-ups: time-slice, symbol deep-dive, market split.
 4. If the user asks "now what / can I do better / what if I had discipline", switch to the **Shadow Account** flow below.
+5. If the trades are already saved in the in-app Journal page, skip the file upload and call `trade_journal(scope="summary")` — it reads the stored fills and daily notes directly and returns the same pairing and metrics.
 
 **Shadow Account** — user asks to extract their strategy, "train a shadow", multi-market backtest their own profitable pattern, or ask "how much am I leaving on the table":
 1. **MUST** `load_skill("shadow-account")` as the FIRST tool call before any shadow_* tool — the skill defines rules, methodology, attribution semantics, and is required context

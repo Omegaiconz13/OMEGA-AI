@@ -123,6 +123,7 @@ per-source skill.
 | tiingo | US equities | Yes (`TIINGO_API_KEY`) | Unrestricted | data-routing |
 | fmp | US equities | Yes (`FMP_API_KEY`) | Unrestricted | data-routing |
 | gildata | A-shares (前复权 dailies), HK equities (raw), CN indices | Token + market quotes enabled in Settings; only when the user requests `source="gildata"`, no fallback | Gildata MCP API | data-routing |
+| lse_data | US, UK (pence→GBP), Canada, forex, crypto | Yes (`LSE_API_KEY`, any plan tier) | LSE Data MCP/HTTP API | data-routing |
 
 ## Capability → Tool Routing
 

@@ -194,6 +194,13 @@ krx = [
     # the kr_equity chain falls back to yahoo/yfinance (.KS/.KQ suffixes).
     "pykrx>=1.0.45",
 ]
+lse_data = [
+    # LSE Data (London Strategic Edge) OHLCV loader: any plan tier, covering
+    # US/UK/Canadian equities plus forex and crypto with intraday history.
+    # The loader probes for the SDK at runtime and reports itself unavailable
+    # when it is missing, so the fallback chains degrade without it.
+    "lse-data[frames]>=3.0.1,<4",
+]
 stats = [
     # Econometrics behind src/quantlib/timeseries: stationarity (ADF),
     # cointegration, Granger causality, Ljung-Box, VIF and GARCH. Those

@@ -2,7 +2,7 @@
 
 ## 📡 Data Sources & Smart Fallback
 
-The `get_market_data` tool supports **28 market-data sources**. With `source: "auto"`, it infers the market from the symbol and tries that market’s configured chain. Some sources require credentials, a local terminal or your own files.
+The `get_market_data` tool supports **29 market-data sources**. With `source: "auto"`, it infers the market from the symbol and tries that market’s configured chain. Some sources require credentials, a local terminal or your own files.
 
 | Source | Markets | Auth | Role |
 |--------|---------|------|------|
@@ -17,6 +17,7 @@ The `get_market_data` tool supports **28 market-data sources**. With `source: "a
 | `yfinance` | US / HK / Canada / UK | none | wrapper; TSX `.TO` / TSXV `.V`; LSE `.L` under the same GBP/GBp contract |
 | `longbridge` | US / HK | App Key + App Secret + Access Token | optional historical OHLCV source; install the optional SDK |
 | `finnhub` · `alphavantage` · `tiingo` · `fmp` | US | key | optional providers |
+| `lse_data` | US / UK / Canada / forex / crypto | `LSE_API_KEY` (any plan tier) | split-adjusted OHLCV from `1m`; UK quotes scaled from pence to GBP; needs the optional `lse_data` extra |
 | `nobitex` · `wallex` | crypto (Iranian Toman pairs) | none | public UDF endpoints; **explicit-only** — the only Toman-quoted sources, so they never join the crypto chain where a USD-quoted series could stand in for one |
 | `okx` · `ccxt` · `binance` | crypto | none | OKX + 100+ exchanges + Binance historical / USD-M perps |
 | `futu` | HK / A | OpenD | optional local FutuOpenD |
@@ -33,16 +34,16 @@ configured `date_format`; an explicitly mapped date column takes precedence.
 **Fallback chains (by IP-ban risk):**
 
 - **A-share** → `tencent` · `eastmoney` · `baostock` · `yahoo` · `akshare` · `tushare` · `local`
-- **US** → `yahoo` · `stooq` · `sina` · `eastmoney` · `yfinance` · `tiingo` · `fmp` · `finnhub` · `alphavantage` · `longbridge` · `akshare` · `local`
+- **US** → `yahoo` · `stooq` · `sina` · `eastmoney` · `yfinance` · `tiingo` · `fmp` · `finnhub` · `alphavantage` · `longbridge` · `lse_data` · `akshare` · `local`
 - **HK** → `tencent` · `eastmoney` · `yahoo` · `futu` · `akshare` · `yfinance` · `tushare` · `longbridge` · `local`
 - **India (NSE/BSE)** → `yahoo` · `yfinance` · `india_broker` · `local`
 - **Brazil (B3 `.SA`)** → `yahoo` · `yfinance` · `b3_cotahist` · `local`
 - **Korea (KOSPI/KOSDAQ)** → `pykrx` · `yahoo` · `yfinance` · `local`
 - **Indices** → `yahoo` · `yfinance` · `local`
-- **UK (LSE)** → `yahoo` · `yfinance` · `local` *(declared GBP/GBp quotes only)*
-- **Crypto** → `okx` · `binance` · `ccxt` · `yfinance` · `local`
-- **Forex / metals** → `mt5` · `akshare` · `yfinance` · `local`
-- **Canada / Vietnam / Argentina** → `yahoo` · `yfinance` · `local`
+- **UK (LSE)** → `yahoo` · `yfinance` · `lse_data` · `local` *(declared GBP/GBp quotes only)*
+- **Crypto** → `okx` · `binance` · `ccxt` · `yfinance` · `lse_data` · `local`
+- **Forex / metals** → `mt5` · `akshare` · `yfinance` · `lse_data` · `local`
+- **Canada** → `yahoo` · `yfinance` · `lse_data` · `local` &nbsp;·&nbsp; **Vietnam / Argentina** → `yahoo` · `yfinance` · `local`
 - **China futures** → `akshare` · `local` &nbsp;·&nbsp; **funds** → `tushare` · `akshare` · `local` &nbsp;·&nbsp; **macro** → `akshare` · `tushare` · `local`
 
 ### A-share installation and availability
@@ -72,6 +73,34 @@ throttled, select `source: "auto"` or an available alternative such as
 `tencent` or `baostock`. The startup preflight covers selected services, not
 every optional loader; an SDK reported as installed does not establish that
 its remote data service is reachable.
+
+### Using LSE Data
+
+LSE Data is an optional, key-gated source for US, UK and Canadian equities plus
+forex and crypto, and the only one here with deep intraday history from `1m`.
+Install its client and add a key of any plan tier in **Settings → Data
+sources**, or set it directly:
+
+```bash
+pip install "vibe-trading-ai[lse_data]"
+```
+
+```dotenv
+LSE_API_KEY=...
+```
+
+Every plan tier works. The free plan covers the nine included markets; a paid
+market (CME Group, Nasdaq TotalView) or a date before your plan's history
+answers a plan refusal, which the loader reports as "no rows" for that symbol
+so the automatic chain can serve it. UK cash quotes are pence at the exchange;
+the loader declares `GBp` and lets the gateway scale to GBP.
+
+US and Canadian equity bars follow the vendor's extended session: intraday runs
+04:00-20:00 ET, and a daily bar opens and closes on the first and last extended
+trade rather than the 09:30/16:00 prints. Volume is the vendor's tape, not the
+consolidated total. A backtest on this source therefore differs slightly from
+the same window on yahoo/yfinance; the provenance records `adjustment: "split"`
+either way.
 
 ### Using Longbridge explicitly
 
@@ -456,7 +485,8 @@ Vibe-Trading/
 │   │   │   └── zoo/                #   qlib158 (154) + alpha101 (101) + gtja191 (191) + academic (12) + fundamental (20)
 │   │   │
 │   │   ├── api/                    # FastAPI route modules
-│   │   │   └── alpha_routes.py     #   /alpha/list, /alpha/{id}, /alpha/bench, SSE stream
+│   │   │   ├── alpha_routes.py     #   /alpha/list, /alpha/{id}, /alpha/bench, SSE stream
+│   │   │   └── charts_routes.py    #   /charts/meta, /charts/bars — chart data for the Vela workspace
 │   │   │
 │   │   ├── skills/                 # 89 finance skills in 9 categories (SKILL.md each)
 │   │   ├── swarm/                  # Swarm DAG execution engine
@@ -466,15 +496,15 @@ Vibe-Trading/
 │   │
 │   └── backtest/                   # Backtest engines
 │       ├── engines/                #   12 engines + composite cross-market engine + options_portfolio
-│       ├── loaders/                #   28 sources: tushare, okx, nobitex, wallex, binance, yfinance, akshare, baostock, tencent, mootdx, ccxt, futu, pykrx, local, eastmoney, sina, stooq, yahoo, finnhub, alphavantage, tiingo, fmp, longbridge, mt5, india_broker, tickerall, gildata, b3_cotahist
+│       ├── loaders/                #   29 sources: tushare, okx, nobitex, wallex, binance, yfinance, akshare, baostock, tencent, mootdx, ccxt, futu, pykrx, local, eastmoney, sina, stooq, yahoo, finnhub, alphavantage, tiingo, fmp, longbridge, mt5, india_broker, tickerall, gildata, lse_data, b3_cotahist
 │       │   ├── base.py             #   DataLoader Protocol
 │       │   └── registry.py         #   Registry + auto-fallback chains
 │       └── optimizers/             #   MVO, equal vol, max div, risk parity
 │
 ├── frontend/                       # Web UI (React 19 + Vite + TypeScript)
 │   └── src/
-│       ├── pages/                  #   Home, Agent, AlphaZoo, RunDetail, Compare, Correlation, Settings
-│       ├── components/             #   chat, charts, layout
+│       ├── pages/                  #   Home (/about landing), Agent, AlphaZoo, RunDetail, Compare, Correlation, Charts, Settings
+│       ├── components/             #   chat, charts, layout, landing
 │       └── stores/                 #   Zustand state management
 │
 ├── Dockerfile                      # Multi-stage build
