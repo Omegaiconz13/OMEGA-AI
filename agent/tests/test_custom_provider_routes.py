@@ -53,17 +53,35 @@ def test_custom_provider_base_url_rejects_embedded_credentials() -> None:
 @pytest.mark.parametrize(
     "base_url",
     [
-        "http://127.0.0.1/v1",
-        "http://localhost/v1",
         "http://169.254.169.254/v1",
         "http://100.100.100.200/v1",
-        "http://[::ffff:127.0.0.1]/v1",
+        "http://10.0.0.5/v1",
         "http://[::ffff:100.100.100.200]/v1",
     ],
 )
-def test_custom_provider_base_url_rejects_local_targets(base_url: str) -> None:
+def test_custom_provider_base_url_rejects_private_and_metadata_targets(base_url: str) -> None:
     with pytest.raises(ValueError):
         custom_provider_routes._validate_custom_base_url(base_url)
+
+
+@pytest.mark.parametrize(
+    "base_url",
+    [
+        "http://127.0.0.1:31415/v1",
+        "http://localhost:31415/v1",
+        "http://[::1]:31415/v1",
+    ],
+)
+def test_custom_provider_base_url_accepts_explicit_loopback(base_url: str) -> None:
+    assert custom_provider_routes._validate_custom_base_url(base_url) == base_url
+
+
+def test_loopback_provider_skips_the_public_dns_preflight(monkeypatch: pytest.MonkeyPatch) -> None:
+    def fail_lookup(*_args, **_kwargs):
+        raise AssertionError("loopback must not be resolved as a public host")
+
+    monkeypatch.setattr(custom_profiles.socket, "getaddrinfo", fail_lookup)
+    custom_profiles._reject_private_dns_targets("http://127.0.0.1:31415/v1")
 
 
 def test_custom_provider_base_url_accepts_a_public_address() -> None:
@@ -276,12 +294,45 @@ def test_real_completion_transport_redacts_key_and_sends_expected_request(monkey
         return httpx.Response(200, json={"choices": [{"message": {"content": "OK synthetic-secret"}}]})
     monkeypatch.setattr(custom_profiles, "_reject_private_dns_targets", lambda _: None)
     monkeypatch.setattr(custom_profiles, "proxy_applies", lambda _: False)
-    monkeypatch.setattr(custom_profiles, "public_only_async_client", lambda **kw: actual_client(transport=httpx.MockTransport(handle), **kw))
+
+    def guarded_client(**kwargs):
+        assert kwargs.pop("allow_loopback") is False
+        return actual_client(transport=httpx.MockTransport(handle), **kwargs)
+
+    monkeypatch.setattr(custom_profiles, "public_only_async_client", guarded_client)
     result = asyncio.run(custom_provider_routes._perform_completion_test(base_url="https://example.test/v1", model="demo", api_key="synthetic-secret"))
     assert result["response_preview"] == "OK [redacted]"
     assert str(seen[0].url) == "https://example.test/v1/chat/completions"
     assert seen[0].headers["Authorization"] == "Bearer synthetic-secret"
     assert json.loads(seen[0].content)["model"] == "demo"
+
+
+def test_real_completion_transport_allows_loopback_with_the_guarded_client(monkeypatch):
+    import asyncio
+    import httpx
+
+    actual_client = httpx.AsyncClient
+    seen = []
+
+    def handle(request):
+        seen.append(request)
+        return httpx.Response(200, json={"choices": [{"message": {"content": "LOCAL_OK"}}]})
+
+    monkeypatch.setattr(custom_profiles, "_reject_private_dns_targets", lambda _: None)
+    monkeypatch.setattr(custom_profiles, "proxy_applies", lambda _: False)
+
+    def guarded_client(**kwargs):
+        assert kwargs.pop("allow_loopback") is True
+        return actual_client(transport=httpx.MockTransport(handle), **kwargs)
+
+    monkeypatch.setattr(custom_profiles, "public_only_async_client", guarded_client)
+    result = asyncio.run(
+        custom_provider_routes._perform_completion_test(
+            base_url="http://127.0.0.1:31415/v1", model="auto", api_key="synthetic-secret"
+        )
+    )
+    assert result["response_preview"] == "LOCAL_OK"
+    assert str(seen[0].url) == "http://127.0.0.1:31415/v1/chat/completions"
 
 
 def test_cli_custom_commands_are_registered():

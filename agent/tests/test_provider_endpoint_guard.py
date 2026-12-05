@@ -79,6 +79,33 @@ def test_guarded_client_refuses_a_name_that_resolves_to_a_private_address(
         asyncio.run(run())
 
 
+def test_loopback_client_allows_a_literal_loopback_endpoint(monkeypatch: pytest.MonkeyPatch) -> None:
+    _resolve_to(monkeypatch, "127.0.0.1")
+    inner = _RecordingAsyncBackend()
+
+    with pytest.raises(httpcore.ConnectError, match="recorded"):
+        asyncio.run(
+            endpoint_guard._AsyncPublicOnlyBackend(inner, allow_loopback=True).connect_tcp(
+                "127.0.0.1", 31415
+            )
+        )
+
+    assert inner.hosts == ["127.0.0.1"]
+
+
+def test_loopback_client_still_refuses_a_name_that_resolves_to_loopback(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    _resolve_to(monkeypatch, "127.0.0.1")
+
+    with pytest.raises(httpcore.ConnectError, match="local or private network address"):
+        asyncio.run(
+            endpoint_guard._AsyncPublicOnlyBackend(
+                _RecordingAsyncBackend(), allow_loopback=True
+            ).connect_tcp("provider.example", 31415)
+        )
+
+
 def test_guarded_backends_connect_to_the_address_they_checked(monkeypatch: pytest.MonkeyPatch) -> None:
     _resolve_to(monkeypatch, "93.184.216.34")
     async_inner, sync_inner = _RecordingAsyncBackend(), _RecordingSyncBackend()
@@ -133,6 +160,32 @@ def test_custom_model_uses_guarded_clients_unless_a_proxy_resolves_the_name(monk
     monkeypatch.setenv("HTTPS_PROXY", "http://127.0.0.1:7890")
     proxied = llm.build_llm(policy=ToolPolicy.from_config(get_env_config()))
     assert proxied.http_async_client is None
+
+
+def test_custom_model_allows_explicit_loopback(monkeypatch: pytest.MonkeyPatch) -> None:
+    from src.providers import llm, settings
+
+    monkeypatch.setattr(settings, "_ensure_dotenv", lambda: None)
+    monkeypatch.setattr(
+        settings,
+        "get_llm_credentials",
+        lambda provider, model, **kwargs: {
+            "provider": "custom",
+            "model": "auto",
+            "base_url": "http://127.0.0.1:31415/v1",
+            "api_key": "k",
+        },
+    )
+    monkeypatch.setenv("LANGCHAIN_PROVIDER", "custom")
+    monkeypatch.setenv("LANGCHAIN_MODEL_NAME", "auto")
+    monkeypatch.delenv("VIBE_TRADING_DISABLE_HTTP_PROXY", raising=False)
+    settings.reset_env_config()
+
+    _no_proxy(monkeypatch)
+    local = llm.build_llm(policy=ToolPolicy.from_config(get_env_config()))
+    backend = local.http_async_client._transport._pool._network_backend
+    assert isinstance(backend, endpoint_guard._AsyncPublicOnlyBackend)
+    assert backend._allow_loopback is True
 
 
 def test_a_fake_ip_proxy_answer_is_allowed_but_a_written_fake_ip_is_not(monkeypatch: pytest.MonkeyPatch) -> None:

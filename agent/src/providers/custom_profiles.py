@@ -18,7 +18,12 @@ import httpx
 from src.config.accessor import get_env_config
 from src.config.paths import get_runtime_root
 from src.config.writer import _write_json_atomically
-from src.providers.endpoint_guard import is_non_public_address, proxy_applies, public_only_async_client
+from src.providers.endpoint_guard import (
+    is_loopback_url,
+    is_non_public_address,
+    proxy_applies,
+    public_only_async_client,
+)
 from src.providers.settings import CONFIG_LOCK, SettingsStore
 from src.trading.credentials import CredentialStore
 
@@ -207,13 +212,17 @@ def _validate_custom_base_url(value: str) -> str:
     ):
         raise ValueError("Provider base URL must be an HTTP(S) URL without embedded credentials")
     hostname = parsed.hostname.lower()
-    if hostname in {"localhost", "localhost.localdomain", "metadata.google.internal"}:
+    if hostname == "metadata.google.internal":
         raise ValueError("Provider base URL cannot target local or metadata services")
     try:
         address = ipaddress.ip_address(hostname)
     except ValueError:
         address = None
-    if address is not None and is_non_public_address(address):
+    # Explicit loopback (localhost, 127.0.0.0/8, ::1) is how local model
+    # servers are addressed. Private LAN, link-local and metadata ranges stay
+    # refused, and a public name that resolves to loopback is still rejected
+    # by the DNS preflight below.
+    if address is not None and is_non_public_address(address, allow_loopback=True):
         raise ValueError("Provider base URL cannot target local or private network addresses")
     if normalized.endswith("/chat/completions"):
         normalized = normalized[: -len("/chat/completions")]
@@ -221,6 +230,8 @@ def _validate_custom_base_url(value: str) -> str:
 
 
 def _reject_private_dns_targets(base_url: str) -> None:
+    if is_loopback_url(base_url):
+        return
     hostname = urlsplit(base_url).hostname
     if not hostname:
         raise ValueError("Provider base URL must include a hostname")
@@ -248,9 +259,16 @@ async def _perform_completion_test(*, base_url: str, model: str, api_key: str) -
         "temperature": 0,
     }
     # Re-check direct connections at dial time, even after the DNS preflight.
-    client_type = httpx.AsyncClient if proxy_applies(normalized_base_url) else public_only_async_client
+    if proxy_applies(normalized_base_url):
+        client_type = httpx.AsyncClient
+        client_kwargs: dict[str, Any] = {}
+    else:
+        client_type = public_only_async_client
+        client_kwargs = {"allow_loopback": is_loopback_url(normalized_base_url)}
     try:
-        async with client_type(timeout=_PROVIDER_REQUEST_TIMEOUT_S, follow_redirects=False) as client:
+        async with client_type(
+            timeout=_PROVIDER_REQUEST_TIMEOUT_S, follow_redirects=False, **client_kwargs
+        ) as client:
             response = await client.post(f"{normalized_base_url}/chat/completions", headers=headers, json=body)
             response.raise_for_status()
             payload = response.json()

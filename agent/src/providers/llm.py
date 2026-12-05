@@ -206,12 +206,13 @@ def build_llm(
     disable_proxy = options.vibe_trading_disable_http_proxy
     if provider == "custom":
         # Keep HTTP transport dependencies lazy for non-network callers.
-        from src.providers.endpoint_guard import build_public_only_clients, proxy_applies
+        from src.providers.endpoint_guard import build_public_only_clients, is_loopback_url, proxy_applies
     clients = None
     explicit_proxy = snapshot.environment.get("OPENAI_PROXY", "")
     if provider == "custom" and (disable_proxy or not (explicit_proxy or proxy_applies(snapshot.base_url))):
-        # Recheck each connection to prevent DNS rebinding.
-        clients = build_public_only_clients()
+        # Recheck each connection to prevent DNS rebinding. Explicit loopback
+        # endpoints (local model servers) are allowed; private networks are not.
+        clients = build_public_only_clients(allow_loopback=is_loopback_url(snapshot.base_url or ""))
     elif disable_proxy:
         clients = request_guards._build_http_clients()
     elif explicit_proxy:
