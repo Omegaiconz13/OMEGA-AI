@@ -2,6 +2,7 @@ import i18n from '@/i18n';
 import { useEffect, useRef, useState } from "react";
 import { BarChart3 } from "lucide-react";
 import { CorrelationMatrix } from "@/components/charts/CorrelationMatrix";
+import { PageHeader } from "@/components/layout/PageHeader";
 import { RegimeTimeline } from "@/components/charts/RegimeTimeline";
 import { api, type CorrelationAnalysisResponse } from "@/lib/api";
 import { useAnalysisState } from "@/hooks/useAnalysisState";
@@ -97,12 +98,12 @@ function CorrelationAnalysis() {
   };
 
   return (
-    <div className="flex flex-col gap-6 p-6 max-w-5xl mx-auto">
-      {/* Header */}
-      <div className="flex items-center gap-3">
-        <BarChart3 className="h-6 w-6 text-primary" />
-        <h1 className="text-2xl font-bold">{i18n.t("correlation.title")}</h1>
-      </div>
+    <div className="mx-auto flex w-full max-w-5xl flex-col gap-6 p-4 sm:p-6 lg:p-8">
+      <PageHeader
+        icon={BarChart3}
+        title={i18n.t("correlation.title")}
+        description={i18n.t("navigation.descriptions.correlation")}
+      />
 
       {/* Controls */}
       <div className="flex flex-col gap-4 border rounded-lg p-4">

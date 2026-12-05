@@ -168,7 +168,7 @@ function ToolRow({ entries, eta }: RowProps): JSX.Element {
         {elapsedSeconds != null && (
           <span
             aria-hidden="true"
-            className="ml-auto sm:ml-0 tabular-nums text-[10px] text-muted-foreground/70 shrink-0"
+            className="ml-auto sm:ml-0 tabular-nums text-[10px] text-muted-foreground/80 shrink-0"
           >
             {formatStepElapsed(elapsedSeconds)}
           </span>
@@ -193,7 +193,7 @@ function ToolRow({ entries, eta }: RowProps): JSX.Element {
           {eta != null && (
             <span
               aria-hidden="true"
-              className="text-[10px] text-muted-foreground/70 tabular-nums shrink-0"
+              className="text-[10px] text-muted-foreground/80 tabular-nums shrink-0"
             >
               {t("toolProgress.etaSeconds" as never, { seconds: eta })}
             </span>
@@ -202,7 +202,7 @@ function ToolRow({ entries, eta }: RowProps): JSX.Element {
       )}
       {/* Tertiary row: message */}
       {message && (
-        <div className="text-[10px] text-muted-foreground/60 truncate min-w-0 sm:basis-full">
+        <div className="text-[10px] text-muted-foreground/80 truncate min-w-0 sm:basis-full">
           {message}
         </div>
       )}

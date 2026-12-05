@@ -18,6 +18,7 @@ import {
 } from "lucide-react";
 import { api, type LiveBrokerStatus, type LiveMandateLimits, type LiveStatus } from "@/lib/api";
 import { cn } from "@/lib/utils";
+import { PageHeader } from "@/components/layout/PageHeader";
 
 const RUNTIME_POLL_INTERVAL_MS = 15_000;
 const RUNTIME_CLOCK_INTERVAL_MS = 1_000;
@@ -85,32 +86,24 @@ export function Runtime() {
   const sortedBrokers = useMemo(() => sortBrokersByStatus(status), [status]);
 
   return (
-    <div className="min-h-screen p-6 lg:p-8">
+    <div className="min-h-screen p-4 sm:p-6 lg:p-8">
       <div className="mx-auto flex w-full max-w-6xl flex-col gap-6">
-        <section className="flex flex-col gap-4 border-b border-border/60 pb-6 lg:flex-row lg:items-end lg:justify-between">
-          <div className="space-y-3">
-            <div className="inline-flex items-center gap-2 rounded-md border border-border/60 px-2.5 py-1 text-xs font-medium text-muted-foreground">
-              <Activity className="h-3.5 w-3.5" />
-              {t("runtime.monitorBadge")}
-            </div>
-            <div>
-              <h1 className="text-2xl font-semibold tracking-tight">{t("runtime.title")}</h1>
-              <p className="mt-2 max-w-2xl text-sm text-muted-foreground">
-                {t("runtime.subtitlePre")}
-                {t("runtime.subtitlePost")}
-              </p>
-            </div>
-          </div>
-          <button
-            type="button"
-            onClick={() => loadStatus("refresh")}
-            disabled={refreshing}
-            className="inline-flex items-center gap-2 rounded-md border border-border/60 px-4 py-2 text-sm font-medium transition hover:bg-muted/60 disabled:opacity-50"
-          >
-            {refreshing ? <Loader2 className="h-4 w-4 animate-spin" /> : <RefreshCw className="h-4 w-4" />}
-            {t("runtime.refresh")}
-          </button>
-        </section>
+        <PageHeader
+          badge={<><Activity className="h-3.5 w-3.5" aria-hidden="true" />{t("runtime.monitorBadge")}</>}
+          title={t("runtime.title")}
+          description={<>{t("runtime.subtitlePre")}{t("runtime.subtitlePost")}</>}
+          actions={
+            <button
+              type="button"
+              onClick={() => loadStatus("refresh")}
+              disabled={refreshing}
+              className="inline-flex min-h-11 items-center gap-2 rounded-md border border-border/60 px-4 py-2 text-sm font-medium transition hover:bg-muted/60 disabled:opacity-50 md:min-h-9"
+            >
+              {refreshing ? <Loader2 className="h-4 w-4 animate-spin" /> : <RefreshCw className="h-4 w-4" />}
+              {t("runtime.refresh")}
+            </button>
+          }
+        />
 
         {loading ? (
           <div className="grid gap-3 md:grid-cols-4">
@@ -337,7 +330,7 @@ function SdkBrokerRuntimeCard({ broker, t, onRefresh }: { broker: LiveBrokerStat
             type="button"
             onClick={verify}
             disabled={verifying}
-            className="inline-flex items-center gap-2 rounded-md border border-border/60 px-4 py-2 text-sm font-medium transition hover:bg-muted/60 disabled:opacity-50"
+            className="inline-flex min-h-11 items-center gap-2 rounded-md border border-border/60 px-4 py-2 text-sm font-medium transition hover:bg-muted/60 disabled:opacity-50 md:min-h-0"
           >
             {verifying ? <Loader2 className="h-4 w-4 animate-spin" /> : <RefreshCw className="h-4 w-4" />}
             {t(state.action)}

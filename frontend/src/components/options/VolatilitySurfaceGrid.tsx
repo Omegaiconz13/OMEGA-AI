@@ -137,7 +137,7 @@ export function VolatilitySurfaceGrid() {
               <input aria-label={`${t("options.surface.strike")} ${index + 1}`} className="min-w-0 rounded-md border bg-background px-2 py-1.5 text-xs" inputMode="decimal" value={observation.strike} onChange={(event) => updateObservation(observation.id, "strike", event.target.value)} />
               <input aria-label={`${t("options.surface.expiryDays")} ${index + 1}`} className="min-w-0 rounded-md border bg-background px-2 py-1.5 text-xs" inputMode="decimal" value={observation.expiryDays} onChange={(event) => updateObservation(observation.id, "expiryDays", event.target.value)} />
               <input aria-label={`${t("options.surface.ivPct")} ${index + 1}`} className="min-w-0 rounded-md border bg-background px-2 py-1.5 text-xs" inputMode="decimal" value={observation.ivPct} onChange={(event) => updateObservation(observation.id, "ivPct", event.target.value)} />
-              <button aria-label={`${t("options.surface.remove")} ${index + 1}`} className="rounded-md border px-2 text-muted-foreground hover:text-danger disabled:opacity-40" type="button" disabled={observations.length === 1} onClick={() => setObservations((current) => current.filter((item) => item.id !== observation.id))}>
+              <button aria-label={`${t("options.surface.remove")} ${index + 1}`} className="min-h-11 min-w-11 rounded-md border px-2 text-muted-foreground hover:text-danger disabled:opacity-40 md:min-h-0 md:min-w-0" type="button" disabled={observations.length === 1} onClick={() => setObservations((current) => current.filter((item) => item.id !== observation.id))}>
                 <Trash2 className="h-3.5 w-3.5" />
               </button>
             </div>

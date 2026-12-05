@@ -92,7 +92,7 @@ export function ModelPicker({
         <button
           type="button"
           onClick={() => open ? setOpen(false) : openList()}
-          className="absolute inset-y-0 right-0 inline-flex w-10 items-center justify-center rounded-r-md text-muted-foreground transition hover:bg-muted/70 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary/40"
+          className="absolute inset-y-0 right-0 inline-flex w-11 items-center justify-center md:w-10 rounded-r-md text-muted-foreground transition hover:bg-muted/70 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary/40"
           aria-label={optionsAriaLabel}
           aria-expanded={open}
           aria-controls={listId}

@@ -28,7 +28,7 @@ export function PayoffComparisons({ label, alternatives, legs, comparisons, onCh
         <input className="rounded border bg-background px-2 py-1" value={label}
           onChange={(event) => onChange(event.target.value, alternatives)} />
       </label>
-      <button className="my-2 rounded border px-3 py-1 text-sm disabled:opacity-50" disabled={alternatives.length >= 5 || !legs.length} onClick={save}>
+      <button className="my-2 min-h-11 rounded border px-3 py-1 text-sm disabled:opacity-50 md:min-h-0" disabled={alternatives.length >= 5 || !legs.length} onClick={save}>
         {t("options.comparison.save")}
       </button>
       <ul className="space-y-1">
@@ -36,7 +36,7 @@ export function PayoffComparisons({ label, alternatives, legs, comparisons, onCh
           <input className="rounded border bg-background px-2 py-1 text-sm"
             aria-label={t("options.comparison.saved", { index: index + 1 })} value={item.label}
             onChange={(event) => onChange(label, alternatives.map((entry, i) => i === index ? { ...entry, label: event.target.value } : entry))} />
-          <button className="text-sm text-muted-foreground" onClick={() => onChange(label, alternatives.filter((_, i) => i !== index))}>{t("options.comparison.remove")}</button>
+          <button className="inline-flex min-h-11 items-center text-sm text-muted-foreground md:min-h-0" onClick={() => onChange(label, alternatives.filter((_, i) => i !== index))}>{t("options.comparison.remove")}</button>
         </li>)}
       </ul>
       {!!comparisons?.length && <div className="mt-3 overflow-x-auto"><table className="w-full text-sm tabular-nums">

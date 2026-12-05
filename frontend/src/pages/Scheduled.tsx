@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState, type ReactNode } from "react"
 import { useTranslation } from "react-i18next";
 import { CalendarClock, Loader2, Pencil, Plus, Save, Trash2, X } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { PageHeader } from "@/components/layout/PageHeader";
 import { api, ApiError, type ChannelAdapterStatus, type ScheduledRun } from "@/lib/api";
 import {
   describeCadence,
@@ -408,14 +409,12 @@ export function Scheduled() {
   const targetSuggestions = selectedChannel?.delivery_target_suggestions ?? [];
 
   return (
-    <div className="mx-auto max-w-4xl space-y-6 p-6">
-      <header className="flex items-center gap-3">
-        <CalendarClock className="h-6 w-6 text-primary" aria-hidden />
-        <div>
-          <h1 className="text-xl font-semibold">{t("scheduled.title")}</h1>
-          <p className={hintClass}>{t("scheduled.subtitle")}</p>
-        </div>
-      </header>
+    <div className="mx-auto flex w-full max-w-4xl flex-col gap-6 p-4 sm:p-6 lg:p-8">
+      <PageHeader
+          icon={CalendarClock}
+          title={t("scheduled.title")}
+          description={t("scheduled.subtitle")}
+        />
 
       <form onSubmit={handleSubmit} className="space-y-4 rounded-lg border bg-card p-4">
         {editingId && (
@@ -676,7 +675,7 @@ export function Scheduled() {
           <button
             type="submit"
             disabled={saving}
-            className="inline-flex items-center gap-2 rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60"
+            className="inline-flex min-h-11 items-center gap-2 rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60 md:min-h-0"
           >
             {saving ? (
               <Loader2 className="h-4 w-4 animate-spin" aria-hidden />

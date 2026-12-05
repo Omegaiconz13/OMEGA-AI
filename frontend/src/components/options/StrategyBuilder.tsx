@@ -71,7 +71,7 @@ export function StrategyBuilder({
             type="button"
             onClick={() => onApplyPreset(preset.id)}
             className={cn(
-              "rounded border px-2.5 py-1 text-xs transition-colors",
+              "inline-flex min-h-11 items-center rounded border px-2.5 py-1 text-xs transition-colors md:min-h-0",
               activePresetId === preset.id
                 ? "border-primary bg-primary text-primary-foreground"
                 : "border-muted-foreground/30 text-muted-foreground hover:border-primary hover:text-foreground",
@@ -85,7 +85,7 @@ export function StrategyBuilder({
       {/* Legs table */}
       <div className="mb-1 flex items-center justify-between">
         <span className="text-xs font-medium text-muted-foreground">{t("options.builder.legs")}</span>
-        <span className="text-[10px] text-muted-foreground/70">{t("options.builder.qtyHint")}</span>
+        <span className="text-[10px] text-muted-foreground/80">{t("options.builder.qtyHint")}</span>
       </div>
       <div className="overflow-x-auto">
         <table className="w-full text-sm">
@@ -155,7 +155,7 @@ export function StrategyBuilder({
                     type="button"
                     onClick={() => removeLeg(i)}
                     disabled={legs.length <= 1}
-                    className="rounded p-1.5 text-muted-foreground transition-colors hover:bg-danger/10 hover:text-danger disabled:opacity-30"
+                    className="flex size-11 items-center justify-center rounded text-muted-foreground transition-colors hover:bg-danger/10 hover:text-danger disabled:opacity-30 md:size-7"
                     aria-label={`${t("options.builder.removeLeg")} ${i + 1}`}
                   >
                     <Trash2 className="h-3.5 w-3.5" />
@@ -172,12 +172,12 @@ export function StrategyBuilder({
           onClick={addLeg}
           disabled={legs.length >= MAX_OPTION_LEGS}
           title={t("options.builder.legLimit", { count: MAX_OPTION_LEGS })}
-          className="flex items-center gap-1 rounded-md border border-dashed border-muted-foreground/40 px-2.5 py-1 text-xs text-muted-foreground transition-colors hover:border-primary hover:text-foreground disabled:opacity-40 disabled:cursor-not-allowed"
+          className="flex min-h-11 items-center gap-1 rounded-md border border-dashed border-muted-foreground/40 px-2.5 py-1 text-xs text-muted-foreground transition-colors hover:border-primary hover:text-foreground disabled:cursor-not-allowed disabled:opacity-40 md:min-h-0"
         >
           <Plus className="h-3 w-3" />
           {t("options.builder.addLeg")}
         </button>
-        <span className="text-[10px] text-muted-foreground/70">{t("options.builder.premiumHint")}</span>
+        <span className="text-[10px] text-muted-foreground/80">{t("options.builder.premiumHint")}</span>
       </div>
 
       {/* Parameters */}
@@ -221,7 +221,7 @@ export function StrategyBuilder({
         </div>
       </div>
       <details className="mt-3">
-        <summary className="cursor-pointer text-xs text-muted-foreground">{t("analysis.advancedParameters")}</summary>
+        <summary className="flex min-h-11 cursor-pointer items-center text-xs text-muted-foreground md:min-h-0">{t("analysis.advancedParameters")}</summary>
         <div className="mt-3 grid grid-cols-2 gap-3">
         <div className="flex flex-col gap-1">
           <label htmlFor="option-risk_free_rate_pct" className="text-[11px] text-muted-foreground">{t("options.builder.riskFreeRate")}</label>
@@ -245,7 +245,7 @@ export function StrategyBuilder({
             onChange={(e) => setParam({ multiplier: parseFloat(e.target.value) })}
             className={cn(INPUT_CLS, "tabular-nums")}
           />
-          <span className="text-[10px] text-muted-foreground/70">{t("options.builder.multiplierHint")}</span>
+          <span className="text-[10px] text-muted-foreground/80">{t("options.builder.multiplierHint")}</span>
         </div>
         <div className="flex flex-col gap-1">
           <label htmlFor="option-underlying_qty" className="text-[11px] text-muted-foreground">{t("options.builder.underlyingQty")}</label>
@@ -253,7 +253,7 @@ export function StrategyBuilder({
             value={Number.isFinite(params.underlying_qty ?? 0) ? params.underlying_qty ?? 0 : ""}
             onChange={(e) => setParam({ underlying_qty: parseFloat(e.target.value) })}
             className={cn(INPUT_CLS, "tabular-nums")} />
-          <span className="text-[10px] text-muted-foreground/70">{t("options.builder.underlyingQtyHint")}</span>
+          <span className="text-[10px] text-muted-foreground/80">{t("options.builder.underlyingQtyHint")}</span>
         </div>
         <div className="flex flex-col gap-1">
           <label htmlFor="option-commission_rate_pct" className="text-[11px] text-muted-foreground">{t("options.builder.commissionRate")}</label>

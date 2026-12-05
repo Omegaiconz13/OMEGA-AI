@@ -12,17 +12,18 @@ import {
 import { useSessionsStore } from "@/stores/sessions";
 import { useSSE } from "@/hooks/useSSE";
 import { useLlmUsageCounter } from "@/hooks/useLlmUsageCounter";
-import { ApiError, AUTH_REQUIRED_MESSAGE, api, isAuthRequiredError, type GoalSnapshot, type MandateProposal, type MandateCommitted, type ScheduledResearchProposal, type LiveAction, type LiveHalted, type LLMSettings, type RunPreview } from "@/lib/api";
+import { ApiError, AUTH_REQUIRED_MESSAGE, api, isAuthRequiredError, type GoalSnapshot, type MandateProposal, type MandateCommitted, type ScheduledResearchProposal, type LiveAction, type LiveHalted, type RunPreview } from "@/lib/api";
 import {
   extractUploadedAttachments,
 } from "@/lib/attachments";
 import { hasStoredMetrics, runCardFields } from "@/lib/runCards";
 import { buildChatPrompt, MAX_GOAL_CHARS, MAX_MESSAGE_CHARS, promptExceedsLimit, SWARM_PROMPT_PREFIX } from "@/lib/chatPrompt";
+import { initialSessionTitle } from "@/components/layout/sessionTitle";
 import type { AgentMessage, SwarmRunStatus, ToolCallEntry } from "@/types/agent";
 import { AgentAvatar } from "@/components/chat/AgentAvatar";
 import { WelcomeScreen } from "@/components/chat/WelcomeScreen";
 import { MarkdownContent, MessageBubble } from "@/components/chat/MessageBubble";
-import { ModelRuntimeBar } from "@/components/chat/ModelRuntimeBar";
+import { ModelEffortControls } from "@/components/chat/ModelEffortControls";
 import { ThinkingTimeline } from "@/components/chat/ThinkingTimeline";
 import { ConversationTimeline } from "@/components/chat/ConversationTimeline";
 import { ActivityLine } from "@/components/chat/ActivityLine";
@@ -265,7 +266,6 @@ export function Agent() {
   const [liveItems, setLiveItems] = useState<LiveItem[]>([]);
   const [visibleRowCount, setVisibleRowCount] = useState(TIMELINE_WINDOW_SIZE);
   const visibleRowsSessionRef = useRef<string | null>(null);
-  const [llmSettings, setLlmSettings] = useState<LLMSettings | null>(null);
   const [historyError, setHistoryError] = useState<string | null>(null);
   const [runtimeIdentity, setRuntimeIdentity] = useState<RuntimeIdentity>({});
 
@@ -1359,7 +1359,6 @@ export function Agent() {
   useEffect(() => {
     api.getLLMSettings().then((s) => {
       sseTimeoutMsRef.current = s.sse_timeout_seconds * 1000;
-      setLlmSettings(s);
     }).catch(() => {});
   }, []);
 
@@ -1476,9 +1475,8 @@ export function Agent() {
     try {
       let sid = act().sessionId;
       if (!sid) {
-        const sessionTitle = prompt.trim()
-          || attachments.map(({ filename }) => filename).join(", ");
-        const session = await api.createSession(sessionTitle.slice(0, 50));
+        const sessionTitle = initialSessionTitle(prompt, attachments.map(({ filename }) => filename), t("layout.newConversation"));
+        const session = await api.createSession(sessionTitle);
         useSessionsStore.getState().upsert(session);
         sid = session.session_id;
         act().setSessionId(sid);
@@ -1771,12 +1769,6 @@ export function Agent() {
 
   return (
     <div className="flex flex-col flex-1 min-w-0 overflow-hidden h-full">
-      <ModelRuntimeBar
-        settings={llmSettings}
-        runtimeProvider={visibleRuntimeIdentity.provider}
-        runtimeModel={visibleRuntimeIdentity.model}
-        runtimeReasoningEffort={visibleRuntimeIdentity.reasoningEffort}
-      />
       {historyError && (
         <div role="alert" className="flex flex-wrap items-center gap-2 border-b border-warning/30 bg-warning/10 px-4 py-2 text-xs">
           <span>{t("layout.sessionsLoadFailed")} {historyError}</span>
@@ -1964,6 +1956,13 @@ export function Agent() {
                     onContinue={handleContinueGoal}
                   />
                 ) : undefined
+              }
+              footerControls={
+                <ModelEffortControls
+                  runtimeProvider={visibleRuntimeIdentity.provider}
+                  runtimeModel={visibleRuntimeIdentity.model}
+                  runtimeReasoningEffort={visibleRuntimeIdentity.reasoningEffort}
+                />
               }
               onSubmit={runPrompt}
               onCancel={handleCancel}

@@ -107,7 +107,7 @@ export function PixelOffice() {
                 <label className="block text-xs">{t("pixelOffice.taskTitle")}<input className={input} required maxLength={200} value={title} onChange={(event) => setTitle(event.target.value)} /></label>
                 <label className="block text-xs">{t("pixelOffice.instructions")}<textarea className={input} rows={3} maxLength={2000} value={description} onChange={(event) => setDescription(event.target.value)} /></label>
                 <label className="block text-xs">{t("pixelOffice.priority")}<select className={input} value={priority} onChange={(event) => setPriority(event.target.value)}>{(["low", "normal", "high"] as const).map((value) => <option key={value} value={value}>{t(`pixelOffice.priorities.${value}`)}</option>)}</select></label>
-                <button type="submit" disabled={!title.trim()} className="w-full rounded-md bg-primary px-3 py-2 text-sm text-primary-foreground disabled:opacity-50">{t("pixelOffice.create")}</button>
+                <button type="submit" disabled={!title.trim()} className="min-h-11 w-full rounded-md bg-primary px-3 py-2 text-sm text-primary-foreground disabled:opacity-50 md:min-h-0">{t("pixelOffice.create")}</button>
               </fieldset></form>
             </section>
           </div>

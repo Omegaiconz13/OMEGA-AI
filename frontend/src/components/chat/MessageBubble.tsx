@@ -250,7 +250,7 @@ export const MessageBubble = memo(function MessageBubble({ msg, onRetry }: Props
           <CopyButton text={msg.content} />
           <MarkdownContent content={msg.content} />
           {msg.elapsed_ms != null && (
-            <div className="mt-1 flex items-center gap-2 text-[10px] text-muted-foreground/55">
+            <div className="mt-1 flex items-center gap-2 text-[10px] text-muted-foreground/80">
               <span className="inline-flex items-center gap-1 tabular-nums" title={i18n.t("messageBubble.elapsedTime")}>
                 <Clock3 className="h-3 w-3" aria-hidden="true" />
                 {formatElapsed(msg.elapsed_ms)}
