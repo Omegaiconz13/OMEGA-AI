@@ -43,11 +43,11 @@ function LayerStepper({
           aria-label={t("swarm.preparingLayers")}
         />
         <div className="h-1.5 min-w-0 flex-1 overflow-hidden rounded-full bg-muted">
-          <div className="h-full w-1/3 rounded-full bg-primary animate-[pulse-slide_2s_ease-in-out_infinite]" />
+          <div className="h-full w-1/3 rounded-full bg-brand animate-[pulse-slide_2s_ease-in-out_infinite]" />
         </div>
         <span className="inline-flex shrink-0 items-center gap-1.5 text-[10px] text-muted-foreground">
           <span
-            className="h-1.5 w-1.5 rounded-full bg-primary animate-pulse"
+            className="h-1.5 w-1.5 rounded-full bg-brand animate-pulse"
             aria-hidden="true"
           />
           {t("swarm.preparingLayers")}
@@ -94,15 +94,15 @@ function LayerStepper({
             className={[
               "relative h-1.5 min-w-0 overflow-hidden rounded-full transition-colors duration-300",
               isDone
-                ? "bg-primary"
+                ? "bg-brand"
                 : isCurrent
-                  ? "bg-primary/30"
+                  ? "bg-brand/30"
                   : "bg-muted",
             ].join(" ")}
             key={index}
           >
             {isActive && isCurrent && (
-              <span className="absolute inset-0 rounded-full bg-primary animate-pulse motion-reduce:animate-none" />
+              <span className="absolute inset-0 rounded-full bg-brand animate-pulse motion-reduce:animate-none" />
             )}
           </span>
         );
@@ -171,7 +171,7 @@ function runTone(status: SwarmRunStatus["status"]): string {
     case "cancelled":
       return "text-muted-foreground";
     case "running":
-      return "text-primary";
+      return "text-brand";
     case "pending":
     case "unknown":
     default:
@@ -233,7 +233,7 @@ export const SwarmStatusCard = memo(function SwarmStatusCard({ status: originalS
 
   return (
     <div className="flex gap-3">
-      <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
+      <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-brand/10 text-brand">
         <Users className="h-4 w-4" />
       </div>
       <div className="min-w-0 flex-1 rounded-lg border bg-background p-3 shadow-sm">
@@ -259,7 +259,7 @@ export const SwarmStatusCard = memo(function SwarmStatusCard({ status: originalS
               ) : (
                 <span className="inline-flex items-center gap-1.5" role="status">
                   <span
-                    className="h-1.5 w-1.5 rounded-full bg-primary animate-pulse"
+                    className="h-1.5 w-1.5 rounded-full bg-brand animate-pulse"
                     aria-hidden="true"
                   />
                   <span>{t("swarm.assemblingTeam")}</span>

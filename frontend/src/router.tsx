@@ -38,6 +38,9 @@ const Correlation = lazy(() =>
 const AlphaZoo = lazy(() =>
   import("@/pages/AlphaZoo").then((m) => ({ default: m.AlphaZoo })),
 );
+const PixelOffice = lazy(() =>
+  import("@/pages/PixelOffice").then((m) => ({ default: m.PixelOffice })),
+);
 const Charts = lazy(() =>
   import("@/pages/Charts").then((m) => ({ default: m.Charts })),
 );
@@ -92,6 +95,7 @@ export const router = createBrowserRouter([
       { path: "/research-lab", element: wrap(ResearchLab) },
       { path: "/paper-trading", element: wrap(PaperTrading) },
       { path: "/journal", element: wrap(Journal) },
+      { path: "/pixel-office", element: wrap(PixelOffice) },
       { path: "/portfolio", element: wrap(Portfolio) },
       { path: "/settings", element: wrap(Settings) },
       { path: "/history-storage", element: wrap(HistoryStorage) },

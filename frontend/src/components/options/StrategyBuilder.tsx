@@ -73,8 +73,8 @@ export function StrategyBuilder({
             className={cn(
               "inline-flex min-h-11 items-center rounded border px-2.5 py-1 text-xs transition-colors md:min-h-0",
               activePresetId === preset.id
-                ? "border-primary bg-primary text-primary-foreground"
-                : "border-muted-foreground/30 text-muted-foreground hover:border-primary hover:text-foreground",
+                ? "border-brand/40 bg-brand/10 text-brand"
+                : "border-muted-foreground/30 text-muted-foreground hover:border-brand/40 hover:text-foreground",
             )}
           >
             {t(preset.nameKey as never)}

@@ -382,10 +382,11 @@ function EquityCurve({ points }: { points: { t: string; cumNetPnl: number }[] })
     return `${x.toFixed(1)},${y.toFixed(1)}`;
   });
   const zeroY = H - pad - ((0 - min) / span) * (H - 2 * pad);
+  const positive = values[values.length - 1] >= 0;
   return (
     <svg viewBox={`0 0 ${W} ${H}`} className="mt-3 h-auto w-full" role="img" aria-label="Equity curve">
       <line x1={pad} y1={zeroY} x2={W - pad} y2={zeroY} stroke="currentColor" strokeDasharray="3 4" className="text-border" />
-      <polyline points={coords.join(" ")} fill="none" strokeWidth="2" strokeLinejoin="round" className="stroke-primary" />
+      <polyline points={coords.join(" ")} fill="none" strokeWidth="2" strokeLinejoin="round" className={positive ? "stroke-success" : "stroke-danger"} />
     </svg>
   );
 }

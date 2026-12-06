@@ -70,12 +70,12 @@ def custom_provider_option(active: Mapping[str, str]) -> LLMProviderOption:
     """
     return LLMProviderOption(
         name="custom",
-        label="Custom (credential vault)",
+        label="Custom provider",
         api_key_env=None,
         base_url_env="OPENAI_BASE_URL",
         default_model=active["model"],
         default_base_url=active["base_url"],
-        auth_type="credential_vault",
+        auth_type="profile",
         reasoning_efforts=[],
     )
 

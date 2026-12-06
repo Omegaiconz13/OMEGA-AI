@@ -35,7 +35,7 @@ Runs locally in the browser or the desktop shell. A session is the unit of work:
 ## Brand Commitments
 
 - Name: Omega AI. The project also uses Vibe-Trading.
-- Pitch-black app shell, neutral gray surfaces, green signal accent sampled from the landing page (#7ee068).
+- Pitch-black app shell, deep green-charcoal surfaces, green signal accent sampled from the landing page (#7ee068), and scarce Netflix-red primary actions (60-30-10: black / green shades / red).
 - Landing page keeps its own dark-green editorial world; it is not the app shell.
 - Existing typefaces: Inter for UI, JetBrains Mono for code and numeric data, Georgia for landing display type only.
 - Icons come from Lucide; no emoji or unicode glyphs stand in for interface icons.

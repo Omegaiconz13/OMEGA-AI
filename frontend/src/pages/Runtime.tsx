@@ -87,7 +87,7 @@ export function Runtime() {
 
   return (
     <div className="min-h-screen p-4 sm:p-6 lg:p-8">
-      <div className="mx-auto flex w-full max-w-6xl flex-col gap-6">
+      <div className="mx-auto flex w-full min-w-0 max-w-6xl flex-col gap-6">
         <PageHeader
           badge={<><Activity className="h-3.5 w-3.5" aria-hidden="true" />{t("runtime.monitorBadge")}</>}
           title={t("runtime.title")}
@@ -242,9 +242,9 @@ function BrokerRuntimeCard({
   }
 
   return (
-    <article className="rounded-xl border border-border/60 bg-card p-4 shadow-sm">
+    <article className="min-w-0 rounded-xl border border-border/60 bg-card p-4 shadow-sm">
       <div className="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
-        <div>
+        <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2">
             <h2 className="text-sm font-semibold capitalize">{brokerKey}</h2>
             <StatusPill
@@ -314,9 +314,9 @@ function SdkBrokerRuntimeCard({ broker, t, onRefresh }: { broker: LiveBrokerStat
   }, [onRefresh, profileId, t, verifying]);
 
   return (
-    <article className="rounded-xl border border-border/60 bg-card p-4 shadow-sm">
+    <article className="min-w-0 rounded-xl border border-border/60 bg-card p-4 shadow-sm">
       <div className="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
-        <div>
+        <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2">
             <h2 className="text-sm font-semibold capitalize">{auth.broker}</h2>
             <StatusPill label={state.label} tone={state.tone} />
@@ -487,7 +487,7 @@ function formatCapabilities(auth: LiveBrokerStatus["auth"], t: TFunction): strin
 
 function RuntimePanel({ title, icon: Icon, children }: { title: string; icon: typeof Activity; children: ReactNode }) {
   return (
-    <section className="rounded-xl border border-border/60 bg-muted/40 p-4 shadow-sm">
+    <section className="min-w-0 rounded-xl border border-border/60 bg-muted/40 p-4 shadow-sm">
       <div className="mb-3 flex items-center gap-2 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
         <Icon className="h-3.5 w-3.5" />
         {title}
@@ -501,7 +501,7 @@ function KeyValue({ label, value }: { label: string; value: string }) {
   return (
     <div>
       <div className="text-[11px] uppercase text-muted-foreground">{label}</div>
-      <div className="font-mono text-sm">{value || "-"}</div>
+      <div className="break-words font-mono text-sm [overflow-wrap:anywhere]">{value || "-"}</div>
     </div>
   );
 }

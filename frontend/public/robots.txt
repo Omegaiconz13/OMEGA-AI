@@ -1,7 +1,6 @@
 # Public marketing and legal pages are indexable; the workspace is not.
 User-agent: *
 Allow: /$
-Allow: /about
 Allow: /privacy
 Allow: /terms
 Allow: /cookies
@@ -13,15 +12,15 @@ Disallow: /research-artifacts
 Disallow: /research-lab
 Disallow: /paper-trading
 Disallow: /portfolio
+Disallow: /journal
 Disallow: /settings
 Disallow: /history-storage
 Disallow: /correlation
 Disallow: /options
 Disallow: /alpha-zoo
-Disallow: /pixel-office
 Disallow: /compare
 Disallow: /runs/
 Disallow: /runtime
 Disallow: /scheduled
 
-Sitemap: http://127.0.0.1:5899/sitemap.xml
+Sitemap: https://omega-ai-5cpoyz.freebuff.site/sitemap.xml

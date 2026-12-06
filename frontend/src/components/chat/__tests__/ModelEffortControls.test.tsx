@@ -73,6 +73,77 @@ describe("ModelEffortControls", () => {
     ));
   });
 
+  it("applies model changes to the session when a session override is active", async () => {
+    const onSelectionChange = vi.fn().mockResolvedValue(undefined);
+    render(
+      <ModelEffortControls
+        sessionModel={{
+          session_id: "s1",
+          source: "session",
+          provider: "openai",
+          model: "gpt-x",
+          reasoning_effort: "medium",
+          error: null,
+          turn_running: false,
+          applies_from: "next_turn",
+        }}
+        onSelectionChange={onSelectionChange}
+      />,
+    );
+    fireEvent.click(await screen.findByRole("button", { name: "Model" }));
+    fireEvent.click(screen.getByRole("option", { name: /gpt-mini/ }));
+    await waitFor(() => expect(onSelectionChange).toHaveBeenCalledWith({
+      provider: "openai",
+      model: "gpt-mini",
+      reasoning_effort: "medium",
+    }));
+    expect(mocks.updateLLMSettings).not.toHaveBeenCalled();
+  });
+
+  it("changes the session provider and starts from its default model", async () => {
+    mocks.getLLMSettings.mockResolvedValue({
+      ...SETTINGS,
+      providers: [
+        ...SETTINGS.providers,
+        {
+          name: "anthropic",
+          label: "Anthropic",
+          base_url_env: "ANTHROPIC_BASE_URL",
+          default_model: "claude-sonnet-4-6",
+          default_base_url: "https://api.anthropic.com",
+          api_key_required: true,
+          model_options: ["claude-sonnet-4-6", "claude-opus-4-6"],
+          reasoning_efforts: ["low", "medium", "high"],
+        },
+      ],
+    });
+    const onSelectionChange = vi.fn().mockResolvedValue(undefined);
+    render(
+      <ModelEffortControls
+        showProvider
+        sessionModel={{
+          session_id: "s1",
+          source: "session",
+          provider: "openai",
+          model: "gpt-x",
+          reasoning_effort: "medium",
+          error: null,
+          turn_running: false,
+          applies_from: "next_turn",
+        }}
+        onSelectionChange={onSelectionChange}
+      />,
+    );
+    fireEvent.click(await screen.findByRole("button", { name: "Provider" }));
+    fireEvent.click(screen.getByRole("option", { name: "Anthropic" }));
+    await waitFor(() => expect(onSelectionChange).toHaveBeenCalledWith({
+      provider: "anthropic",
+      model: "claude-sonnet-4-6",
+      reasoning_effort: "",
+    }));
+    expect(mocks.updateLLMSettings).not.toHaveBeenCalled();
+  });
+
   it("shows the runtime override instead of the saved defaults", async () => {
     render(
       <ModelEffortControls

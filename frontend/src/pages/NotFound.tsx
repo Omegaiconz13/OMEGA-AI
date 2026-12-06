@@ -12,7 +12,7 @@ import { usePageMeta } from "@/hooks/usePageMeta";
  */
 export function NotFound() {
   const { t } = useTranslation();
-  usePageMeta("Page not found", "This address does not exist in Omega AI.");
+  usePageMeta("Page not found", "This address does not exist in Omega AI.", { noindex: true });
 
   const routes = [
     { to: "/", icon: Compass, label: "Home", hint: "What the desk is and who it is for" },

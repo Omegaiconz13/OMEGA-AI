@@ -1,7 +1,7 @@
 import { useTranslation } from "react-i18next";
 import { useCallback, useEffect, useId, useRef, useState, type FocusEvent, type KeyboardEvent as ReactKeyboardEvent } from "react";
 import { Link, Outlet, useLocation, useSearchParams } from "react-router";
-import { Check, ChevronDown, Languages, Plus, Trash2, Pencil, MessageSquare, PanelLeftClose, Loader2, X, Info, Settings } from "lucide-react";
+import { Check, ChevronDown, ChevronUp, Languages, Moon, Plus, Sun, Trash2, Pencil, MessageSquare, PanelLeftClose, Loader2, X, Info, Settings } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useDarkMode } from "@/hooks/useDarkMode";
 import { safeGet, safeSet } from "@/lib/storage";
@@ -12,10 +12,9 @@ import { ConnectionBanner } from "@/components/layout/ConnectionBanner";
 import { SUPPORTED_LANGUAGES } from "@/i18n";
 import { toast } from "sonner";
 import { SidebarNavigation } from "./SidebarNavigation";
-import { isNavigationActive, NAVIGATION_GROUPS, type NavigationItem } from "./navigation";
-import { SITE } from "@/lib/site";
 import { PageHelp } from "./PageHelp";
 import { CommandPalette } from "./CommandPalette";
+import { WorkspaceMeta } from "./WorkspaceMeta";
 
 // APP_VERSION is sourced from i18n locale files (app.version key) to keep a
 // single source of truth across the footer and every localised README.
@@ -26,29 +25,9 @@ export function Layout() {
   const { pathname } = useLocation();
   const [searchParams] = useSearchParams();
 
-  // Every workspace page shares one document title, named for the feature the
-  // visitor is actually on. Without this a tab or a bookmark always reads the
-  // same, whatever page it points at.
-  useEffect(() => {
-    const item = NAVIGATION_GROUPS.flatMap<NavigationItem>((group) => [...group.items]).find(
-      (entry) => isNavigationActive(entry.to, pathname),
-    );
-    // A few routes sit outside the primary navigation and still deserve their
-    // own title rather than the generic one.
-    const extra: Record<string, string> = {
-      "/settings": t("layout.settings"),
-      "/compare": t("layout.compare"),
-      "/history-storage": t("layout.historyStorage"),
-    };
-    const extraTitle = pathname.startsWith("/runs/")
-      ? t("layout.runDetail")
-      : extra[pathname];
-    const label = extraTitle ?? (item ? t(`layout.${item.id}`) : null);
-    document.title = label ? `${label} — ${SITE.name}` : `${SITE.name} — ${SITE.product}`;
-  }, [pathname, t]);
-  // Theme is fixed: the hook pins the root to dark and is kept so theme
-  // subscribers (charts, highlighters) stay in sync on mount.
-  useDarkMode();
+  // Apply the saved light/dark/system preference and keep theme subscribers
+  // (charts, highlighters) in sync when it changes.
+  const { dark, toggle: toggleTheme } = useDarkMode();
   const sessions = useSessionsStore(s => s.sessions);
   const sessionsPhase = useSessionsStore(s => s.phase);
   const sessionsError = useSessionsStore(s => s.error);
@@ -249,7 +228,8 @@ export function Layout() {
 
   return (
     <div className="app-shell flex h-screen bg-background rtl:flex-row-reverse">
- <CommandPalette open={commandOpen} onClose={() => setCommandOpen(false)} />
+      <WorkspaceMeta />
+      <CommandPalette open={commandOpen} onClose={() => setCommandOpen(false)} />
       <a
         href="#main"
         className="sr-only focus:not-sr-only focus:fixed focus:start-4 focus:top-4 focus:z-[70] focus:rounded-md focus:bg-background focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-foreground focus:shadow-lg focus:outline-none focus:ring-2 focus:ring-ring"
@@ -266,7 +246,7 @@ export function Layout() {
         onFocus={() => setPeek(true)}
         onBlur={onRailBlur}
         className={cn(
-          "relative z-40 flex shrink-0 flex-col overflow-visible border-e border-border/60 bg-card transition-[width] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] max-md:w-[52px]",
+          "relative z-40 flex shrink-0 flex-col overflow-visible border-e border-border/70 bg-card transition-[width] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] max-md:w-[52px]",
           pinned ? "md:w-[212px]" : "md:w-[76px]"
         )}
       >
@@ -274,7 +254,7 @@ export function Layout() {
           data-rail-panel
           className={cn(
             "flex h-full min-h-0 flex-col",
-            peek && !pinned && "max-md:static md:absolute md:inset-y-0 md:start-0 md:z-50 md:w-[212px] md:border-e md:border-border/60 md:bg-card md:shadow-2xl",
+            peek && !pinned && "max-md:static md:absolute md:inset-y-0 md:start-0 md:z-50 md:w-[212px] md:border-e md:border-border/70 md:bg-card md:shadow-2xl",
           )}
         >
         {/* Brand + pin. The toggle holds still while the panel grows, so a
@@ -399,13 +379,13 @@ export function Layout() {
                       >
                         <span className="flex min-w-0 items-center gap-1.5">
                           {streamingSessionId === s.session_id ? (
-                            <Loader2 className="h-3 w-3 shrink-0 animate-spin text-primary" />
+                            <Loader2 className="h-3 w-3 shrink-0 animate-spin text-brand" />
                           ) : (
                             // Transparent placeholder keeps titles aligned with
                             // spinner rows without a meaningless gray dot.
                             <span className={cn(
                               "h-1.5 w-1.5 rounded-full shrink-0",
-                              isActive ? "bg-primary/70" : "bg-transparent"
+                              isActive ? "bg-brand" : "bg-transparent"
                             )} />
                           )}
                           <span className="min-w-0 truncate">{s.title?.trim() && s.title.trim().length >= 4 ? s.title : t("layout.newConversation")}</span>
@@ -439,7 +419,12 @@ export function Layout() {
                 );
               })}
               {sessions.length > 5 && (
-                <button type="button" onClick={() => setShowAllSessions((show) => !show)} className="w-full rounded-md px-3 py-1.5 text-start text-xs text-muted-foreground hover:bg-muted hover:text-foreground">
+                <button type="button" onClick={() => setShowAllSessions((show) => !show)} aria-expanded={showAllSessions}
+                  aria-label={`${showAllSessions ? t("layout.showLess") : t("layout.showAll")} ${t("layout.sessions")}`}
+                  className="flex w-full items-center gap-1.5 rounded-md px-3 py-1.5 text-start text-xs text-muted-foreground hover:bg-muted hover:text-foreground">
+                  {showAllSessions
+                    ? <ChevronUp className="size-3.5 shrink-0" aria-hidden="true" />
+                    : <ChevronDown className="size-3.5 shrink-0" aria-hidden="true" />}
                   {showAllSessions ? t("layout.showLess") : t("layout.showAll")}
                 </button>
               )}
@@ -452,8 +437,6 @@ export function Layout() {
 
         {/* Footer */}
         <div className={cn("mt-auto shrink-0 border-t border-border/60", !expanded ? "p-1 flex flex-col items-center gap-1" : "p-3 space-y-2 max-md:p-1 max-md:flex max-md:flex-col max-md:items-center max-md:gap-1 max-md:space-y-0")}>
-          {/* Theme toggle removed: the app is a fixed pitch-black theme, so
-              there is nothing to switch. */}
           {!expanded ? (
             <>
               <Link to="/settings" aria-label={t("layout.settings")} title={t("layout.settings")} onClick={collapseRail} className="rounded p-1.5 text-muted-foreground hover:bg-muted hover:text-foreground max-md:flex max-md:size-11 max-md:items-center max-md:justify-center max-md:p-0">
@@ -461,6 +444,15 @@ export function Layout() {
               </Link>
               <button type="button" aria-label={t("layout.about")} title={t("layout.about")} onClick={openAbout} className="rounded p-1.5 text-muted-foreground hover:bg-muted hover:text-foreground">
                 <Info className="size-3.5" aria-hidden="true" />
+              </button>
+              <button
+                type="button"
+                onClick={toggleTheme}
+                aria-label={dark ? "Switch to light theme" : "Switch to dark theme"}
+                title={dark ? "Switch to light theme" : "Switch to dark theme"}
+                className="rounded p-1.5 text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring max-md:flex max-md:size-11 max-md:items-center max-md:justify-center max-md:p-0"
+              >
+                {dark ? <Sun className="size-3.5" aria-hidden="true" /> : <Moon className="size-3.5" aria-hidden="true" />}
               </button>
               <LanguageSwitcher compact />
               <span className="sr-only">{t("app.version")}</span>
@@ -472,6 +464,16 @@ export function Layout() {
                   className="flex min-h-11 items-center gap-2 rounded-md p-1.5 text-xs text-muted-foreground transition-colors hover:bg-muted hover:text-foreground max-md:size-11 max-md:justify-center max-md:p-0">
                   <Settings className="size-3.5 shrink-0" aria-hidden="true" /><span className="max-md:hidden">{t("layout.settings")}</span>
                 </Link>
+                <button
+                  type="button"
+                  onClick={toggleTheme}
+                  aria-label={dark ? "Switch to light theme" : "Switch to dark theme"}
+                  title={dark ? "Switch to light theme" : "Switch to dark theme"}
+                  className="flex min-h-11 items-center gap-2 rounded-md p-1.5 text-xs text-muted-foreground transition-colors hover:bg-muted hover:text-foreground max-md:size-11 max-md:justify-center max-md:p-0"
+                >
+                  {dark ? <Sun className="size-3.5 shrink-0" aria-hidden="true" /> : <Moon className="size-3.5 shrink-0" aria-hidden="true" />}
+                  <span className="max-md:hidden">{dark ? "Light mode" : "Dark mode"}</span>
+                </button>
                 <LanguageSwitcher />
                 <div className="flex items-center gap-1.5 text-[10px] text-muted-foreground/80 max-md:hidden">
                   <span>{t('app.version')}</span><span aria-hidden="true">·</span>
@@ -487,13 +489,16 @@ export function Layout() {
       {/* Main */}
       <div className="relative flex-1 flex flex-col overflow-hidden">
         {sessionsError ? (
-          <div role="alert" className="flex flex-wrap items-center gap-2 border-b border-warning/30 bg-warning/10 px-4 py-2 text-xs">
-            <span className="font-medium">{t("layout.sessionsLoadFailed")}</span>
-            <span className="text-muted-foreground">{sessionsError}</span>
-            <button type="button" onClick={loadSessions} disabled={sessionsLoading} className="ms-auto rounded-md border px-2 py-1 disabled:opacity-50">
+          <div role="alert" className="flex items-center gap-2 border-b border-warning/30 bg-warning/10 px-3 py-2 text-xs sm:px-4">
+            <span className="min-w-0 flex-1 truncate text-muted-foreground" title={sessionsError}>
+              <span className="font-medium text-warning max-sm:hidden">{t("layout.sessionsLoadFailed")}</span>{" "}
+              <span className="hidden text-warning max-sm:inline">{t("connection.disconnected")}</span>
+              <span className="max-sm:hidden">{sessionsError}</span>
+            </span>
+            <button type="button" onClick={loadSessions} disabled={sessionsLoading} className="shrink-0 rounded-md border px-2 py-1 disabled:opacity-50">
               {sessionsLoading ? t("settings.loading") : t("connection.retry")}
             </button>
-            <Link to="/settings" className="text-brand underline">{t("layout.settings")}</Link>
+            <Link to="/settings" className="shrink-0 text-brand underline">{t("layout.settings")}</Link>
           </div>
         ) : <ConnectionBanner status={sseStatus} retryAttempt={sseRetryAttempt} />}
         <main id="main" className="flex-1 min-h-0 flex flex-col overflow-auto">

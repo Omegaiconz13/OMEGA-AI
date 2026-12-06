@@ -91,7 +91,7 @@ function ProgressRing({ current, total }: RingProps): JSX.Element {
   return (
     <svg
       viewBox="0 0 24 24"
-      className="h-3 w-3 text-primary shrink-0"
+      className="h-3 w-3 text-brand shrink-0"
       aria-hidden="true"
     >
       <circle
@@ -145,7 +145,7 @@ function ToolRow({ entries, eta }: RowProps): JSX.Element {
       ? <CheckCircle2 className="h-3 w-3 text-success shrink-0" />
       : hasDeterminate
         ? <ProgressRing current={progress!.current!} total={progress!.total!} />
-        : <Loader2 className="h-3 w-3 animate-spin text-primary shrink-0" />;
+        : <Loader2 className="h-3 w-3 animate-spin text-brand shrink-0" />;
 
   const localized = localizeToolName(entry.tool);
   const details = [...new Set(entries.map(detailFor).filter(Boolean))];

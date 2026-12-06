@@ -12,6 +12,13 @@ const prefetchMiniEquityChart = () => {
   void import("@/components/charts/MiniEquityChart");
 };
 
+// The marketing and legal pages have no equity chart. Prefetching the chart
+// bundle there costs ~247 KB of JavaScript for no benefit; keep the idle
+// prefetch for the workspace, where run cards actually use it.
+const publicRoutes = new Set(["/", "/about", "/privacy", "/terms", "/cookies", "/refunds"]);
+const pathname = window.location.pathname.replace(/\/+$/, "") || "/";
+const isPublicRoute = publicRoutes.has(pathname);
+
 const idleWindow = window as Window & {
   requestIdleCallback?: (
     callback: IdleRequestCallback,
@@ -19,10 +26,12 @@ const idleWindow = window as Window & {
   ) => number;
 };
 
-if (typeof idleWindow.requestIdleCallback === "function") {
-  idleWindow.requestIdleCallback(prefetchMiniEquityChart, { timeout: 2000 });
-} else {
-  window.setTimeout(prefetchMiniEquityChart, 0);
+if (!isPublicRoute) {
+  if (typeof idleWindow.requestIdleCallback === "function") {
+    idleWindow.requestIdleCallback(prefetchMiniEquityChart, { timeout: 2000 });
+  } else {
+    window.setTimeout(prefetchMiniEquityChart, 0);
+  }
 }
 
 createRoot(document.getElementById("root")!).render(

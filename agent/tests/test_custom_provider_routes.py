@@ -19,23 +19,9 @@ from src.api import custom_provider_routes
 from src.providers.custom_profiles import CustomProviderStore
 
 
-class _MemoryCredentials:
-    def __init__(self) -> None:
-        self.values: dict[tuple[str, str], str] = {}
-
-    def get_password(self, service_name: str, username: str) -> str | None:
-        return self.values.get((service_name, username))
-
-    def set_password(self, service_name: str, username: str, password: str) -> None:
-        self.values[(service_name, username)] = password
-
-    def delete_password(self, service_name: str, username: str) -> None:
-        self.values.pop((service_name, username), None)
-
-
 @pytest.fixture()
 def custom_store(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> CustomProviderStore:
-    store = CustomProviderStore(tmp_path / "custom-providers.json", _MemoryCredentials())
+    store = CustomProviderStore(tmp_path / "custom-providers.json")
     monkeypatch.setattr(custom_provider_routes, "CustomProviderStore", lambda: store)
     return store
 
@@ -101,9 +87,9 @@ def test_custom_provider_dns_target_rejects_non_public_resolution(
         custom_profiles._reject_private_dns_targets("https://provider.example/v1")
 
 
-def test_store_never_serializes_api_key(tmp_path: Path) -> None:
-    backend = _MemoryCredentials()
-    store = CustomProviderStore(tmp_path / "custom-providers.json", backend)
+def test_store_persists_api_key_in_owner_only_profile(tmp_path: Path) -> None:
+    path = tmp_path / "custom-providers.json"
+    store = CustomProviderStore(path)
 
     store.save(
         profile_id="hilinkup",
@@ -113,9 +99,10 @@ def test_store_never_serializes_api_key(tmp_path: Path) -> None:
         api_key="secret-key",
     )
 
-    payload = json.loads((tmp_path / "custom-providers.json").read_text(encoding="utf-8"))
-    assert "secret-key" not in json.dumps(payload)
-    assert backend.values
+    payload = json.loads(path.read_text(encoding="utf-8"))
+    assert payload["profiles"]["hilinkup"]["api_key"] == "secret-key"
+    assert (path.stat().st_mode & 0o777) == 0o600
+    assert "secret-key" not in json.dumps(store.list_public())
     assert store.list_public()[0]["api_key_configured"] is True
 
 
@@ -200,7 +187,7 @@ def test_activation_requires_explicit_confirmation(
     assert response.json()["detail"] == "Explicit confirmation is required to activate a provider"
 
 
-def test_activate_constructs_a_model_with_one_vault_profile(
+def test_activate_constructs_a_model_with_one_saved_profile(
     client, custom_store, tmp_path, monkeypatch
 ):
     from src.providers import llm, settings as provider_settings
@@ -236,7 +223,7 @@ def test_activate_constructs_a_model_with_one_vault_profile(
     assert get_llm_credentials("custom", None)["api_key"] == "alpha-secret"
 
 
-def test_missing_vault_profile_never_falls_back_to_an_ambient_key(custom_store, monkeypatch):
+def test_missing_custom_profile_never_falls_back_to_an_ambient_key(custom_store, monkeypatch):
     from src.providers import custom_profiles
     from src.providers.settings import get_llm_credentials
 
@@ -244,13 +231,6 @@ def test_missing_vault_profile_never_falls_back_to_an_ambient_key(custom_store, 
     monkeypatch.setenv("OPENAI_API_KEY", "other-provider-secret")
     with pytest.raises(RuntimeError, match="No custom provider"):
         get_llm_credentials("custom", None)
-
-
-def test_vault_namespace_does_not_overwrite_a_broker_connection(custom_store):
-    custom_store.credentials.save("alpha", {"api_key": "broker-secret"})
-    custom_store.save(profile_id="alpha", label="Alpha", base_url="https://alpha.example/v1", model="alpha", api_key="llm-secret")
-    assert custom_store.credentials.load("alpha", ["api_key"]) == {"api_key": "broker-secret"}
-    assert custom_store.get("alpha")["api_key"] == "llm-secret"
 
 
 def test_parallel_saves_retain_every_profile(custom_store):

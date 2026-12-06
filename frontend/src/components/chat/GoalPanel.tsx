@@ -120,7 +120,7 @@ export const GoalPanel = memo(function GoalPanel({
       <button
         type="button"
         onClick={() => setDetailsOpen((open) => !open)}
-        className="inline-flex max-w-full items-center gap-1.5 justify-self-start rounded-lg bg-primary/10 px-2.5 py-1 text-left text-xs font-medium text-primary transition-colors hover:bg-primary/15"
+        className="inline-flex max-w-full items-center gap-1.5 justify-self-start rounded-lg bg-brand/10 px-2.5 py-1 text-left text-xs font-medium text-brand transition-colors hover:bg-brand/15"
         title={snapshot.goal.objective}
         aria-label={t("agent.activeResearchGoal")}
         aria-expanded={detailsOpen}
@@ -137,7 +137,7 @@ export const GoalPanel = memo(function GoalPanel({
         )}
         {goalProgress.evidenceTotal > 0 && (
           <span
-            className="shrink-0 rounded bg-background px-1 font-mono text-[10px] text-primary"
+            className="shrink-0 rounded bg-background px-1 font-mono text-[10px] text-brand"
             title={t("agent.evidenceCollectedTitle")}
           >
             {t("agent.evidenceCount", { count: goalProgress.evidenceTotal })}
@@ -152,7 +152,7 @@ export const GoalPanel = memo(function GoalPanel({
         />
       </button>
       {detailsOpen && (
-        <div className="grid gap-3 rounded-xl border border-primary/20 bg-background/95 p-3 text-xs shadow-sm">
+        <div className="grid gap-3 rounded-xl border border-brand/20 bg-background/95 p-3 text-xs shadow-sm">
           {editActive ? (
             <div className="grid gap-2">
               <textarea
@@ -160,7 +160,7 @@ export const GoalPanel = memo(function GoalPanel({
                 onChange={(event) => setEditValue(event.target.value)}
                 rows={3}
                 aria-label={t("agent.editGoalObjectiveLabel")}
-                className="w-full rounded-lg border bg-background px-3 py-2 text-xs leading-relaxed text-foreground outline-none focus:ring-2 focus:ring-primary/30"
+                className="w-full rounded-lg border bg-background px-3 py-2 text-xs leading-relaxed text-foreground outline-none focus:ring-2 focus:ring-brand/30"
               />
               <div className="flex justify-end gap-2">
                 <button

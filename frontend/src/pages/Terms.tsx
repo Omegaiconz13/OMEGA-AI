@@ -28,9 +28,10 @@ export function Terms() {
           rules that apply to your own trading.
         </p>
         <p>
-          The application does not place orders. It can record paper trades, and it can prepare an
-          order for review, but nothing reaches a broker until a person connects a broker and
-          approves the order themselves.
+          The application can place paper orders. On supported brokers it can also place live
+          orders inside a mandate you set and can halt. It is not a broker: your funds stay with
+          the broker, and nothing reaches one until you connect it and authorize that mandate.
+          You remain responsible for every order and for supervising the account.
         </p>
       </LegalSection>
 

@@ -12,6 +12,7 @@ export default {
         muted: { DEFAULT: "hsl(var(--muted))", foreground: "hsl(var(--muted-foreground))" },
         primary: { DEFAULT: "hsl(var(--primary))", foreground: "hsl(var(--primary-foreground))" },
         brand: { DEFAULT: "hsl(var(--brand))", foreground: "hsl(var(--brand-foreground))", hover: "hsl(var(--brand-hover))" },
+        signal: { DEFAULT: "hsl(var(--signal))", foreground: "hsl(var(--signal-foreground))", hover: "hsl(var(--signal-hover))" },
         ring: "hsl(var(--ring))",
         destructive: { DEFAULT: "hsl(var(--destructive))", foreground: "hsl(var(--destructive-foreground))" },
         card: { DEFAULT: "hsl(var(--card))", foreground: "hsl(var(--card-foreground))" },
@@ -38,10 +39,10 @@ export default {
           "leaf-hover": "#93ec7e",
           "leaf-text": "#8deb77",
           "leaf-soft": "rgb(126 224 104 / 0.13)",
-          // Netflix red: the third accent. Attention color for the primary
-          // actions; the green stays brand/market, black stays the canvas.
-          signal: "#e50914",
-          "signal-hover": "#b20710",
+          // Netflix red: primary actions and active navigation across the app.
+          // Green stays brand/market, black stays the canvas.
+          signal: "hsl(var(--signal))",
+          "signal-hover": "hsl(var(--signal-hover))",
           paper: "#f5f7f3",
           ink: "#08100a",
         },

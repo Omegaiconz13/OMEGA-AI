@@ -23,11 +23,14 @@ const configuredRepository =
 const configuredSupport =
   import.meta.env.VITE_SUPPORT_URL?.trim().replace(/\/+$/, "") ||
   `${configuredRepository}/issues`;
+const configuredUrl = import.meta.env.VITE_SITE_URL?.trim().replace(/\/+$/, "") || "";
 
 export const SITE = {
   name: "Omega AI",
   /** Used in the `Omega AI — …` document-title fallback. */
   product: "financial agent team",
+  /** Public origin, when one is configured. Empty means use the current origin. */
+  url: configuredUrl,
   version: "0.1.20",
   upstream: UPSTREAM,
   repository: configuredRepository,
@@ -37,7 +40,9 @@ export const SITE = {
   license: "MIT",
   licenseYear: 2026,
   /** Legal text was authored on this date; bump when the substance changes. */
-  legalEffectiveDate: "4 December 2026",
+  legalEffectiveDate: "5 December 2026",
+  /** Last editorial review of the legal documents. */
+  legalUpdatedDate: "6 December 2026",
 } as const;
 
 /** The current year, so a copyright line never goes stale. */

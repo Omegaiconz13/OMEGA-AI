@@ -182,7 +182,7 @@ describe("Layout accessibility", () => {
     await screen.findByText("Chat 0");
     expect(screen.getByText("Chat 4")).toBeInTheDocument();
     expect(screen.queryByText("Chat 5")).not.toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: "Show all" }));
+    fireEvent.click(screen.getByRole("button", { name: "Show all Sessions" }));
     expect(await screen.findByText("Chat 6")).toBeInTheDocument();
   });
 

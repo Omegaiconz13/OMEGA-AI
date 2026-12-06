@@ -1,9 +1,11 @@
-import type { ReactNode } from "react";
-import { Link } from "react-router";
+import { useEffect, type ReactNode } from "react";
+import { Link, useLocation } from "react-router";
 import { ArrowLeft, Scale } from "lucide-react";
 import { useTranslation } from "react-i18next";
+import { CookieConsent } from "@/components/landing/CookieConsent";
 import { LandingFooter } from "@/components/landing/LandingFooter";
 import { LandingNav } from "@/components/landing/LandingNav";
+import { SiteTools } from "@/components/site/SiteTools";
 import { SITE } from "@/lib/site";
 import { usePageMeta } from "@/hooks/usePageMeta";
 
@@ -23,7 +25,20 @@ export function LegalLayout({
   children: ReactNode;
 }) {
   const { t } = useTranslation();
+  const { hash } = useLocation();
   usePageMeta(title, intro);
+
+  // Footer links target sections such as #cookie-settings. React mounts this
+  // page after the browser has already handled the initial hash, so scroll once
+  // the section exists rather than leaving the visitor at the top.
+  useEffect(() => {
+    if (!hash) return;
+    const id = decodeURIComponent(hash.replace(/^#/, ""));
+    const timer = window.setTimeout(() => {
+      document.getElementById(id)?.scrollIntoView({ block: "start" });
+    }, 0);
+    return () => window.clearTimeout(timer);
+  }, [hash]);
 
   return (
     <div className="landing min-h-screen">
@@ -57,6 +72,10 @@ export function LegalLayout({
               <dd>{SITE.legalEffectiveDate}</dd>
             </div>
             <div className="flex gap-2">
+              <dt className="text-landing-faint">Last updated</dt>
+              <dd>{SITE.legalUpdatedDate}</dd>
+            </div>
+            <div className="flex gap-2">
               <dt className="text-landing-faint">Applies to</dt>
               <dd>
                 {SITE.name} {SITE.version}
@@ -88,6 +107,8 @@ export function LegalLayout({
       </main>
 
       <LandingFooter />
+      <CookieConsent />
+      <SiteTools />
     </div>
   );
 }

@@ -15,7 +15,7 @@ export function BrandMark({
       className={className}
       aria-hidden="true"
     >
-      <rect width="32" height="32" rx="7.5" fill="#0d0d0d" />
+      <rect width="32" height="32" rx="7.5" className="fill-card" />
       <text
         x="16"
         y="23.5"
@@ -23,7 +23,7 @@ export function BrandMark({
         fontFamily="Georgia, 'Times New Roman', serif"
         fontSize="17"
         fontWeight="700"
-        fill="#ffffff"
+        className="fill-foreground"
       >
         Ω
       </text>

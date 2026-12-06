@@ -1,9 +1,12 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
-import { Database, KeyRound, Loader2, RefreshCw, RotateCcw, Save, Server, SlidersHorizontal } from "lucide-react";
+import { Blocks, Cpu, Database, KeyRound, Loader2, MessageSquareMore, RefreshCw, RotateCcw, Save, Server, SlidersHorizontal, Sparkles } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 import { PageHeader } from "@/components/layout/PageHeader";
+import { PasswordInput } from "@/components/common/PasswordInput";
 import { SoftwareUpdateSettings } from "@/components/settings/SoftwareUpdateSettings";
+import { AppearanceSettings } from "@/components/settings/AppearanceSettings";
+import { ExtensionsSettings } from "@/components/settings/ExtensionsSettings";
 import { ChannelSettings } from "@/components/settings/ChannelSettings";
 import { CustomProviderManager } from "@/components/settings/CustomProviderManager";
 import { ModelPicker } from "@/components/settings/ModelPicker";
@@ -337,8 +340,7 @@ export function Settings() {
       <div className="grid gap-3 md:grid-cols-[minmax(0,1fr)_auto]">
         <label className="grid gap-2">
           <span className={labelClass}>{t("settings.serverApiKey")}</span>
-          <input
-            type="password"
+          <PasswordInput
             value={localApiKey}
             onChange={(event) => setLocalApiKeyState(event.target.value)}
             className={fieldClass}
@@ -375,6 +377,7 @@ export function Settings() {
  title={t("settings.title")}
  description={t("settings.subtitle")}
  />
+        <AppearanceSettings />
         <SoftwareUpdateSettings />
         {!isDesktop && localApiAccessSection}
         {partnerSection}
@@ -417,10 +420,11 @@ export function Settings() {
     : t("settings.keepCurrentToken");
 
   const settingsGroups = [
-    { id: "general", label: t("settings.groupGeneral") },
-    { id: "models", label: t("settings.groupModels") },
-    { id: "data", label: t("settings.groupData") },
-    { id: "channels", label: t("settings.groupChannels") },
+    { id: "general", label: t("settings.groupGeneral"), icon: Sparkles },
+    { id: "models", label: t("settings.groupModels"), icon: Cpu },
+    { id: "data", label: t("settings.groupData"), icon: Database },
+    { id: "extensions", label: t("settings.groupExtensions", { defaultValue: "Extensions" }), icon: Blocks },
+    { id: "channels", label: t("settings.groupChannels"), icon: MessageSquareMore },
   ];
   const groupHeadingClass = "text-xs font-semibold uppercase tracking-[0.12em] text-muted-foreground/80";
 
@@ -432,18 +436,19 @@ export function Settings() {
  />
 
       <div className="mt-6 grid gap-8 lg:grid-cols-[190px_minmax(0,1fr)]">
-        {/* Jump rail: four categories, sticky on desktop, a row of chips on
+        {/* Jump rail: five categories, sticky on desktop, a row of chips on
             phones. Anchors only — every section stays mounted, so each card
             keeps its state while you move between them. */}
         <nav aria-label={t("settings.title")} className="min-w-0">
-          <div className="flex gap-2 overflow-x-auto lg:sticky lg:top-6 lg:flex-col lg:overflow-visible">
+          <div className="flex flex-wrap gap-2 lg:sticky lg:top-6 lg:flex-col">
             {settingsGroups.map((group) => (
               <a
                 key={group.id}
                 href={`#settings-${group.id}`}
-                className="inline-flex min-h-11 shrink-0 items-center rounded-lg px-3 py-1.5 text-sm text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 md:min-h-0 lg:border-b lg:border-border/40"
+                className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-lg px-3 py-1.5 text-sm text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 md:min-h-0 lg:border-b lg:border-border/40"
               >
-                {group.label}
+                <group.icon className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                <span className="truncate">{group.label}</span>
               </a>
             ))}
           </div>
@@ -452,6 +457,7 @@ export function Settings() {
         <div className="min-w-0 space-y-10">
           <section id="settings-general" className="scroll-mt-6 space-y-4">
             <h2 className={groupHeadingClass}>{t("settings.groupGeneral")}</h2>
+            <AppearanceSettings />
             <div className="grid items-start gap-4 xl:grid-cols-2">
               <SoftwareUpdateSettings />
               {!isDesktop && localApiAccessSection}
@@ -556,8 +562,7 @@ export function Settings() {
               </span>
               <div className="relative">
                 <KeyRound className="pointer-events-none absolute start-3 top-2.5 h-4 w-4 text-muted-foreground" />
-                <input
-                  type="password"
+                <PasswordInput
                   value={apiKey}
                   onChange={(event) => setApiKey(event.target.value)}
                   className={`${fieldClass} ps-9`}
@@ -566,7 +571,7 @@ export function Settings() {
                   disabled={apiKeyDisabled}
                 />
               </div>
-              <div className="flex items-start justify-between gap-3">
+              <div className="flex flex-wrap items-start justify-between gap-3">
                 <span className={hintClass}>{keyStatus}</span>
                 {selectedProvider?.api_key_required ? (
                   <label className="flex shrink-0 items-center gap-2 text-xs text-muted-foreground">
@@ -693,7 +698,6 @@ export function Settings() {
 
           <section id="settings-data" className="scroll-mt-6 space-y-4">
             <h2 className={groupHeadingClass}>{t("settings.groupData")}</h2>
-            {partnerSection}
 
       <form onSubmit={submitDataSources} className="rounded-lg border bg-card p-5 shadow-sm">
         <div className="mb-5 space-y-1">
@@ -710,8 +714,7 @@ export function Settings() {
               <span className={labelClass}>{t("settings.tushareToken")}</span>
               <div className="relative">
                 <KeyRound className="pointer-events-none absolute start-3 top-2.5 h-4 w-4 text-muted-foreground" />
-                <input
-                  type="password"
+                <PasswordInput
                   value={tushareToken}
                   onChange={(event) => setTushareToken(event.target.value)}
                   className={`${fieldClass} ps-9`}
@@ -720,7 +723,7 @@ export function Settings() {
                   disabled={clearTushareToken}
                 />
               </div>
-              <div className="flex items-start justify-between gap-3">
+              <div className="flex flex-wrap items-start justify-between gap-3">
                 <span className={hintClass}>
                   {t("settings.tushareTokenDesc", {
                     defaultValue: "Used for China A-share, futures, fund, and macro data. If unset, the project falls back to AKShare where available.",
@@ -745,8 +748,7 @@ export function Settings() {
               <span className={labelClass}>{t("settings.gildataToken")}</span>
               <div className="relative">
                 <KeyRound className="pointer-events-none absolute start-3 top-2.5 h-4 w-4 text-muted-foreground" />
-                <input
-                  type="password"
+                <PasswordInput
                   value={gildataToken}
                   onChange={(event) => setGildataToken(event.target.value)}
                   className={`${fieldClass} ps-9`}
@@ -755,7 +757,7 @@ export function Settings() {
                   disabled={clearGildataToken}
                 />
               </div>
-              <div className="flex items-start justify-between gap-3">
+              <div className="flex flex-wrap items-start justify-between gap-3">
                 <span className={hintClass}>
                   {t("settings.gildataTokenDesc", {
                     defaultValue: "Optional Gildata data credentials.",
@@ -780,8 +782,7 @@ export function Settings() {
               <span className={labelClass}>{t("settings.lseApiKey")}</span>
               <div className="relative">
                 <KeyRound className="pointer-events-none absolute start-3 top-2.5 h-4 w-4 text-muted-foreground" />
-                <input
-                  type="password"
+                <PasswordInput
                   value={lseApiKey}
                   onChange={(event) => setLseApiKey(event.target.value)}
                   className={`${fieldClass} ps-9`}
@@ -790,7 +791,7 @@ export function Settings() {
                   disabled={clearLseApiKey}
                 />
               </div>
-              <div className="flex items-start justify-between gap-3">
+              <div className="flex flex-wrap items-start justify-between gap-3">
                 <span className={hintClass}>
                   {t("settings.lseApiKeyDesc")}
                   {dataSettings.lse_sdk_installed === false && (
@@ -868,6 +869,12 @@ export function Settings() {
         <SourcePrioritySettings />
         <HistoryStorageSettings />
       </div>
+      {partnerSection}
+          </section>
+
+          <section id="settings-extensions" className="scroll-mt-6 space-y-4">
+            <h2 className={groupHeadingClass}>{t("settings.groupExtensions", { defaultValue: "Extensions" })}</h2>
+            <ExtensionsSettings />
           </section>
 
           <section id="settings-channels" className="scroll-mt-6 space-y-4">

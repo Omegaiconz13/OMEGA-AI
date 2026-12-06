@@ -78,7 +78,7 @@ def current_settings() -> dict[str, str]:
 
 
 def resolve_config(*, model_name: str | None = None, environment: Mapping[str, str] | None = None) -> ProviderConfig:
-    """Resolve once from supplied settings and, for custom providers, the vault.
+    """Resolve once from supplied settings and, for custom providers, the saved profile.
 
     Args:
         model_name: Optional model override.
@@ -181,8 +181,8 @@ def get_llm_credentials(
         environment: Captured settings, or None for the current environment and login.
 
     Returns:
-        Provider, API key, endpoint, and model. Custom profiles use the active vault record. Other
-        providers use their applicable environment settings and defaults.
+        Provider, API key, endpoint, and model. Custom profiles use the active saved profile.
+        Other providers use their applicable environment settings and defaults.
 
     Raises:
         ValueError: If the provider name was removed from the catalog.

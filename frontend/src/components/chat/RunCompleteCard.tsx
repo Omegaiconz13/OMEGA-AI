@@ -103,7 +103,7 @@ export const RunCompleteCard = memo(function RunCompleteCard({ msg }: Props) {
           {msg.runId && (
             <Link
               to={`/runs/${encodeURIComponent(msg.runId)}?view=dashboard`}
-              className="text-sm text-primary hover:underline inline-flex items-center gap-1.5 font-medium"
+              className="text-sm text-brand hover:underline inline-flex items-center gap-1.5 font-medium"
             >
               <LayoutDashboard className="h-3.5 w-3.5" />
               {t("runComplete.fullReport")}

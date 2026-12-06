@@ -23,11 +23,12 @@ MiniMax onboarding defaults to `MiniMax-M3.1-Flash`, with `MiniMax-M3` as the al
 ### Custom model endpoints
 
 Settings → Custom OpenAI-compatible providers tests a chat-completions endpoint,
-saves its API key in the OS credential vault (`pip install "vibe-trading-ai[keyring]"`),
-and activates it for new runs. Testing sends a short model request and may incur
-the provider's normal API charge. Active profiles are immutable; save a changed
-endpoint under a new ID and activate it after testing. Switch back through the
-normal model provider selector. Keys are never stored in the profile JSON.
+saves the provider and its API key in the owner-only local profile
+(`~/.vibe-trading/custom-llm-providers.json`), and activates it for new runs. No
+OS keychain or extra package is required. Testing sends a short model request and
+may incur the provider's normal API charge. Active profiles are immutable; save a
+changed endpoint under a new ID and activate it after testing. Switch back through
+the normal model provider selector. The API never returns the saved key.
 
 The same flow is available from `vibe-trading provider custom list`,
 `vibe-trading provider custom add --id example --label Example --base-url https://api.example.com/v1 --model example-model`

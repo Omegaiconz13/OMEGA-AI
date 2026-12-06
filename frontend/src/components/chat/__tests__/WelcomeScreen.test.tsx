@@ -100,7 +100,7 @@ describe("WelcomeScreen", () => {
     const buttons = within(quickActions).getAllByRole("button");
     for (const button of buttons) {
       expect(button).toHaveAttribute("aria-pressed", "false");
-      expect(button).not.toHaveClass("text-primary");
+      expect(button).not.toHaveClass("text-brand");
     }
 
     const portfolio = within(quickActions).getByRole("button", {
@@ -108,7 +108,7 @@ describe("WelcomeScreen", () => {
     });
     await user.click(portfolio);
     expect(portfolio).toHaveAttribute("aria-pressed", "true");
-    expect(portfolio).toHaveClass("text-primary");
+    expect(portfolio).toHaveClass("text-brand");
     expect(onExample).toHaveBeenCalledTimes(1);
 
     const research = within(quickActions).getByRole("button", {
@@ -116,9 +116,9 @@ describe("WelcomeScreen", () => {
     });
     await user.click(research);
     expect(portfolio).toHaveAttribute("aria-pressed", "false");
-    expect(portfolio).not.toHaveClass("text-primary");
+    expect(portfolio).not.toHaveClass("text-brand");
     expect(research).toHaveAttribute("aria-pressed", "true");
-    expect(research).toHaveClass("text-primary");
+    expect(research).toHaveClass("text-brand");
     expect(onExample).toHaveBeenCalledTimes(2);
   });
 
@@ -143,7 +143,7 @@ describe("WelcomeScreen", () => {
     expect(within(library!).getAllByRole("button")).toHaveLength(4);
     expect(within(library!).getAllByRole("button")[0]).toHaveClass(
       "focus-visible:ring-2",
-      "focus-visible:ring-primary/40",
+      "focus-visible:ring-brand/40",
     );
     for (const category of [
       "A-Share Backtest",

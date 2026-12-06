@@ -35,30 +35,29 @@ export function LandingAccess() {
     <section id="access" className="scroll-mt-20 border-b border-landing-line py-24 md:py-32">
       <div className="mx-auto w-full max-w-7xl px-5 sm:px-8">
         <Reveal>
-          <p className="text-[13px] text-landing-muted">{t("landing.accessEyebrow")}</p>
-          <h2 className="mt-5 max-w-2xl text-[clamp(30px,3.6vw,48px)] font-normal leading-[1.03] tracking-[-0.05em]">
+          <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-landing-faint">06 / {t("landing.accessEyebrow")}</p>
+          <h2 className="mt-4 max-w-2xl font-serif text-[clamp(34px,4.2vw,58px)] font-normal leading-[1.01] tracking-[-0.04em]">
             {t("landing.sectionAccess")}
           </h2>
           <p className="mt-4 max-w-xl text-[15px] leading-relaxed text-landing-muted">{t("landing.accessNote")}</p>
         </Reveal>
 
-        {/* Lamp-desk band: the quiet room the desk runs in, lit by one lamp. */}
         <Reveal className="mt-12">
-          <div className="relative isolate overflow-hidden rounded-[20px] border border-landing-line">
-            <img
-              src="/images/template-desk.webp"
-              alt=""
-              loading="lazy"
-              className="aspect-[21/9] w-full object-cover"
-            />
-            <div aria-hidden className="absolute inset-x-0 bottom-0 h-2/3 bg-gradient-to-t from-landing-night to-transparent" />
+          <div className="grid gap-6 border-y border-landing-line py-10 md:grid-cols-[0.9fr_1.1fr] md:items-end">
+            <p className="max-w-lg font-serif text-[clamp(30px,4vw,52px)] leading-[1.02] tracking-[-0.035em] text-landing-fg">
+              Your keys. Your machine. Your call.
+            </p>
+            <p className="max-w-md text-[14.5px] leading-relaxed text-landing-muted md:justify-self-end">
+              No seat licence, no account, and no broker order without your explicit approval. The
+              desk is software you run, not a service that runs you.
+            </p>
           </div>
         </Reveal>
 
-        <div className="mt-5 grid gap-5 md:grid-cols-3">
+        <div className="mt-5 grid gap-px overflow-hidden rounded-xl border border-landing-line bg-landing-line md:grid-cols-3">
           {modes.map(({ icon: Icon, title, body }, index) => (
             <Reveal key={title} delay={index * 80}>
-              <article className="landing-panel landing-hover flex h-full flex-col rounded-2xl p-7">
+              <article className="landing-panel landing-hover flex h-full flex-col rounded-none !border-0 p-7">
                 <Icon className="h-5 w-5 text-landing-muted" aria-hidden="true" />
                 <h3 className="mt-5 text-[17.5px] font-medium">{title}</h3>
                 <p className="mt-2.5 text-[15px] leading-relaxed text-landing-muted">{body}</p>

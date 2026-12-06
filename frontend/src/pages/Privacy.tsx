@@ -2,32 +2,35 @@ import { LegalLayout, LegalSection } from "@/components/legal/LegalLayout";
 
 /**
  * Privacy policy. Every statement here is verifiable against the source:
- * the app sets no cookies of its own, runs no analytics or telemetry, and has
- * no account system. The external embeds on the landing page are TradingView
- * widgets loaded with the page.
+ * the app sets no cookies of its own, runs no analytics or telemetry, has no
+ * account system, and only contacts a third party when the user configures a
+ * provider or when market widgets are enabled on the landing page.
  */
 export function Privacy() {
   return (
     <LegalLayout
       title="Privacy policy"
-      intro="Omega AI is a local-first application. It runs on your computer, keeps its data on your computer, and has no server of ours to send anything to."
+      intro="Omega AI is a local-first application. It runs on your computer, keeps its own data on your computer, and has no server of ours to send it to. The only exceptions are the providers you configure, the brokers you connect, and the landing-page market widgets you can turn off at any time."
     >
       <LegalSection id="summary" title="The short version">
         <ul className="list-disc space-y-2 ps-5">
           <li>There is no account. We never ask for your name, email or a password.</li>
           <li>
-            The app sets no cookies of its own, and there is no analytics, no advertising pixel and
-            no telemetry.
+            The app sets no cookies of its own, and there is no analytics, advertising pixel or
+            telemetry.
           </li>
           <li>
-            The landing page embeds TradingView’s free market widgets; those requests go to
-            TradingView under its own policies.
+            Your sessions, reports and files stay on your machine. A prompt or attachment leaves it
+            only when you send it to the model provider you configured.
           </li>
-          <li>Your prompts, sessions, reports and files stay on your machine.</li>
           <li>
-            Otherwise, the only data that leaves your machine is what you send to the model and
-            market-data providers you configure yourself, under their own terms and privacy
-            policies.
+            The landing page loads TradingView market widgets by default. Choosing essential-only
+            removes those iframes and stops requests to TradingView; the controls stay available
+            on the cookie policy page.
+          </li>
+          <li>
+            Market-data requests go only to the sources you selected, and broker requests only to a
+            broker you connected. Which third parties receive data is otherwise your choice.
           </li>
         </ul>
       </LegalSection>
@@ -43,32 +46,36 @@ export function Privacy() {
 
       <LegalSection id="device" title="What is stored on your device">
         <p>
-          The application stores data locally, in two places. None of it is transmitted to the
+          The application stores data locally in two places. None of it is transmitted to the
           project:
         </p>
         <ul className="list-disc space-y-2 ps-5">
           <li>
-            <strong className="text-landing-fg">Browser storage.</strong> Interface preferences such
-            as the sidebar state, the navigation groups you have expanded, the theme value and the
-            Pixel Office task board. These are held in your browser&apos;s local storage for this
-            site only.
+            <strong className="text-landing-fg">Browser storage.</strong> Interface preferences
+            such as the sidebar state, expanded navigation groups, theme, language and the
+            essential-only / market-widgets choice are held in local storage for this site. If you
+            use the app from another machine and enter an API access key, that key is kept in this
+            browser&apos;s local storage so it can authenticate your requests. Session analysis
+            state is held in session storage and clears when the tab closes.
           </li>
           <li>
             <strong className="text-landing-fg">Local files.</strong> A directory on your machine
-            holds sessions, backtest reports, run artifacts and market data caches, in ordinary
-            files and a local database.
+            holds sessions, backtest reports, run artifacts, market-data caches and provider
+            configuration, in ordinary files and a local database. API keys you enter in Settings
+            are written to that local configuration by the backend; they are not sent to this
+            project.
           </li>
         </ul>
         <p>
           You can delete this data at any time by clearing this site&apos;s data in your browser and
-          removing the application&apos;s data directory. Nothing else holds a copy.
+          removing the application&apos;s data directory. The project holds no copy; any backups
+          you make are yours to manage.
         </p>
       </LegalSection>
 
       <LegalSection id="third-parties" title="What leaves your device, and when">
         <p>
-          Three categories of outbound request exist, and all are triggered by your own use of the
-          app rather than by background reporting:
+          Outbound requests exist only when you trigger them; there is no background reporting:
         </p>
         <ul className="list-disc space-y-2 ps-5">
           <li>
@@ -84,19 +91,24 @@ export function Privacy() {
             sources configured in Settings. Many work without a key; some require one you supply.
           </li>
           <li>
+            <strong className="text-landing-fg">Brokers.</strong> If you connect a broker, account,
+            position, quote and order data goes to that broker so it can answer and execute what
+            you authorized. Your credentials and funds stay with the broker; this project does not
+            receive them.
+          </li>
+          <li>
             <strong className="text-landing-fg">The landing-page market widgets.</strong> The
-            marketing page’s market widgets — a ticker tape, an S&amp;P 500 ETF chart and a
-            market overview — are embedded from TradingView as iframes and requested when you open
-            the page. TradingView receives your IP address and browser details and may set its
-            cookies. The widgets are not connected to your prompts, sessions or files.
+            landing page offers a ticker tape, an S&amp;P 500 ETF chart and a market overview from
+            TradingView. They are iframes, and they load by default. While they are enabled,
+            TradingView receives your IP address and browser details and may set its own cookies.
+            The widgets are not connected to your prompts, sessions or files. If you choose
+            “Essential only”, the iframes are removed and no TradingView request is made.
           </li>
         </ul>
         <p>
-          Which providers you use, and therefore which third parties receive data, is otherwise
-          entirely your choice. The app does not contact any provider you have not selected, and it
-          does not phone home to the project. The TradingView widgets are the one embed that is not
-          configured in Settings; they load with the landing page, and the workspace itself
-          contacts nothing third-party beyond the providers you configure.
+          The app does not contact any provider or broker you have not selected, and it does not
+          phone home to the project. The TradingView widgets are the one embed that is not
+          configured in Settings; they are on by default and controlled by your cookie choice.
         </p>
       </LegalSection>
 
@@ -125,10 +137,17 @@ export function Privacy() {
 
       <LegalSection id="security" title="Security">
         <p>
-          Data at rest is protected by your own operating system account and disk encryption. Data
-          in transit to a provider is protected by that provider&apos;s transport security. Keep
-          API keys in the app&apos;s settings rather than in shared files, and treat any exported
-          report as you would any other document on your machine.
+          Data at rest relies on your own operating system account; enable full-disk encryption on
+          the machine that holds the workspace. Data in transit to a provider is protected by that
+          provider&apos;s transport security. Keep API keys in the app&apos;s settings rather than in
+          shared files, and treat any exported report as you would any other document on your
+          machine.
+        </p>
+        <p>
+          If you enable remote access, serve the app over HTTPS and use a strong{" "}
+          <code>API_AUTH_KEY</code>. The browser keeps that key in local storage so it can
+          authenticate requests; anyone with access to this browser profile could read it. Clear it
+          in Settings when you no longer need remote access.
         </p>
       </LegalSection>
 

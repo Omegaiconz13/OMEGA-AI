@@ -1,4 +1,4 @@
-"""Custom provider profiles: connection testing, OS-vault storage and activation."""
+"""Custom provider profiles: connection testing, local profile storage and activation."""
 
 from __future__ import annotations
 
@@ -25,7 +25,6 @@ from src.providers.endpoint_guard import (
     public_only_async_client,
 )
 from src.providers.settings import CONFIG_LOCK, SettingsStore
-from src.trading.credentials import CredentialStore
 
 CONFIG_FILENAME = "custom-llm-providers.json"
 STORE_LOCK = RLock()
@@ -34,17 +33,15 @@ _ID_RE = re.compile(r"^[a-z0-9][a-z0-9._-]{0,63}$")
 
 
 class CustomProviderStore:
-    """Store custom-provider metadata on disk and API keys in the OS vault.
+    """Store custom-provider metadata and API keys in one owner-only profile file.
 
     Args:
-        path: Optional metadata file path. Defaults to the runtime root's provider configuration
+        path: Optional profile file path. Defaults to the runtime root's provider configuration
             file.
-        backend: Optional backing implementation for the credential store.
     """
 
-    def __init__(self, path: Path | None = None, backend: Any = None) -> None:
+    def __init__(self, path: Path | None = None) -> None:
         self.path = path or (get_runtime_root() / CONFIG_FILENAME)
-        self.credentials = CredentialStore(backend)
 
     def list_public(self) -> list[dict[str, Any]]:
         """List the client-facing custom provider profiles.
@@ -60,9 +57,7 @@ class CustomProviderStore:
                 "label": str(item.get("label") or profile_id),
                 "base_url": str(item.get("base_url") or ""),
                 "model": str(item.get("model") or ""),
-                "api_key_configured": self.credentials.status(
-                    f"custom-provider:{profile_id}", ["api_key"]
-                ).get("api_key", False),
+                "api_key_configured": bool(str(item.get("api_key") or "").strip()),
                 "active": (get_env_config().llm.langchain_provider == "custom" and payload.get("active_id") == profile_id),
                 "last_tested_at": item.get("last_tested_at"),
             }
@@ -80,7 +75,7 @@ class CustomProviderStore:
         api_key: str,
         last_tested_at: str | None = None,
     ) -> dict[str, Any]:
-        """Save tested metadata and vault credentials without changing an active profile.
+        """Save tested metadata and its API key without changing an active profile.
 
         Args:
             profile_id: Profile ID, trimmed and lowercased. It must match the profile ID pattern and
@@ -88,7 +83,7 @@ class CustomProviderStore:
             label: Display label containing 1 to 100 characters after trimming.
             base_url: Nonempty endpoint URL, stored without trailing slashes.
             model: Nonempty provider model name.
-            api_key: Nonempty API key, trimmed and stored in the vault.
+            api_key: Nonempty API key, trimmed and stored in the owner-only profile file.
             last_tested_at: Timestamp to store, defaulting to the current time.
 
         Returns:
@@ -113,9 +108,9 @@ class CustomProviderStore:
                 "label": label.strip(),
                 "base_url": base_url.strip().rstrip("/"),
                 "model": model.strip(),
+                "api_key": api_key.strip(),
                 "last_tested_at": last_tested_at or _now(),
             }
-            self.credentials.save(f"custom-provider:{profile_id}", {"api_key": api_key.strip()})
             self._write(payload)
             return next(item for item in self.list_public() if item["id"] == profile_id)
 
@@ -135,7 +130,7 @@ class CustomProviderStore:
         item = self._read().get("profiles", {}).get(profile_id)
         if not isinstance(item, dict):
             raise ValueError(f"Unknown custom provider profile: {profile_id}")
-        api_key = self.credentials.load(f"custom-provider:{profile_id}", ["api_key"]).get("api_key", "")
+        api_key = str(item.get("api_key") or "").strip()
         if not api_key:
             raise ValueError(f"Custom provider profile has no API key: {profile_id}")
         return {"id": profile_id, **item, "api_key": api_key}
@@ -293,7 +288,7 @@ async def _perform_completion_test(*, base_url: str, model: str, api_key: str) -
 def activate_custom_provider(
     profile_id: str, *, store: CustomProviderStore, settings: SettingsStore | None = None
 ) -> dict[str, Any]:
-    """Activate one vault profile and roll back metadata if settings cannot persist.
+    """Activate one saved profile and roll back metadata if settings cannot persist.
 
     Args:
         profile_id: ID of the saved profile to make active.

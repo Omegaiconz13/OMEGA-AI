@@ -114,7 +114,7 @@ export const MarkdownContent = memo(function MarkdownContent({
         )}
       </MarkdownErrorBoundary>
       {showCursor && (
-        <span className="inline-block w-0.5 h-4 bg-primary ml-0.5 animate-pulse align-middle" />
+        <span className="inline-block w-0.5 h-4 bg-brand ml-0.5 animate-pulse align-middle" />
       )}
     </div>
   );
@@ -211,7 +211,7 @@ export const MessageBubble = memo(function MessageBubble({ msg, onRetry }: Props
     return (
       <div className="flex justify-end group">
         <div className="relative max-w-[72%]">
-          <div dir="auto" className="max-h-[40vh] overflow-y-auto break-words rounded-[18px] bg-muted px-4 py-3 pe-10 text-[15px] text-foreground leading-relaxed whitespace-pre-wrap">
+          <div dir="auto" className="max-h-[40vh] overflow-y-auto break-words rounded-[18px] border border-brand/20 bg-brand/[0.11] px-4 py-3 pe-10 text-[15px] text-foreground leading-relaxed whitespace-pre-wrap">
             {meta && (attachments.length > 0 || meta.swarmMode || meta.goalMode) && (
               <div className="mb-1.5 flex flex-wrap justify-end gap-1.5 text-[10px] leading-none text-muted-foreground">
                 {attachments.map((attachment, index) => (
@@ -275,7 +275,7 @@ export const MessageBubble = memo(function MessageBubble({ msg, onRetry }: Props
     return (
       <div className="flex gap-3" data-commentary={msg.meta?.partial ? "partial" : "step"}>
         <div className="w-8 shrink-0" aria-hidden="true" />
-        <div className="flex-1 min-w-0 border-s-2 border-border/40 ps-3 text-muted-foreground [&_.prose]:text-muted-foreground [&_.prose_p]:text-[14.5px]">
+        <div className="flex-1 min-w-0 border-s-2 border-brand/25 ps-3 text-muted-foreground [&_.prose]:text-muted-foreground [&_.prose_p]:text-[14.5px]">
           <MarkdownContent content={msg.content} />
           {msg.meta?.partial && (
             <p className="mt-1 text-[11px] text-muted-foreground/70">

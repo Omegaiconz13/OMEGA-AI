@@ -10,15 +10,30 @@
  */
 import { writeFileSync } from "node:fs";
 import { resolve } from "node:path";
+import { loadEnv } from "vite";
 
-const origin = (process.env.SITE_URL || "http://127.0.0.1:5899").replace(/\/+$/, "");
+const env = loadEnv("production", process.cwd(), "");
+const configuredOrigin =
+  process.env.SITE_URL || process.env.VITE_SITE_URL || env.SITE_URL || env.VITE_SITE_URL;
+const origin = (configuredOrigin || "http://127.0.0.1:5899").replace(/\/+$/, "");
+const isLoopback = /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin);
+
+if (configuredOrigin && !origin.startsWith("https://") && !isLoopback) {
+  throw new Error(`SITE_URL must use HTTPS for a public build; received ${origin}`);
+}
+if (!configuredOrigin) {
+  console.warn(
+    "SITE_URL is not set; writing the local preview origin. Set SITE_URL=https://your-domain.example before a public build.",
+  );
+}
 
 // Only the public marketing and legal pages belong in a sitemap. The workspace
 // routes are private local screens: they need a running backend to mean
 // anything, so they are disallowed rather than indexed.
 const PUBLIC_PAGES = [
   { path: "/", priority: "1.0", changefreq: "monthly" },
-  { path: "/about", priority: "0.6", changefreq: "monthly" },
+  // /about is an alias of /; keeping both in the sitemap would ask search
+  // engines to index the same page at two addresses.
   { path: "/privacy", priority: "0.3", changefreq: "yearly" },
   { path: "/terms", priority: "0.3", changefreq: "yearly" },
   { path: "/cookies", priority: "0.3", changefreq: "yearly" },
@@ -33,12 +48,12 @@ const PRIVATE_PATHS = [
   "/research-lab",
   "/paper-trading",
   "/portfolio",
+  "/journal",
   "/settings",
   "/history-storage",
   "/correlation",
   "/options",
   "/alpha-zoo",
-  "/pixel-office",
   "/compare",
   "/runs/",
   "/runtime",

@@ -1,6 +1,8 @@
+import { useEffect } from "react";
 import { ArrowRight, Bot, History, LineChart, Lock, MessageSquareText, Plus, Search, Sigma, Wallet } from "lucide-react";
-import { Link } from "react-router";
+import { Link, useLocation } from "react-router";
 import { useTranslation } from "react-i18next";
+import { CookieConsent } from "@/components/landing/CookieConsent";
 import { LandingAccess } from "@/components/landing/LandingAccess";
 import { LandingAudience } from "@/components/landing/LandingAudience";
 import { LandingFooter } from "@/components/landing/LandingFooter";
@@ -8,6 +10,7 @@ import { LandingHero } from "@/components/landing/LandingHero";
 import { LandingMarket } from "@/components/landing/LandingMarket";
 import { LandingNav } from "@/components/landing/LandingNav";
 import { Reveal } from "@/components/landing/Reveal";
+import { SiteTools } from "@/components/site/SiteTools";
 import { usePageMeta } from "@/hooks/usePageMeta";
 
 // The four key-feature desks from the project README: market research,
@@ -52,13 +55,13 @@ const FLOWS = [
   { title: "landing.flow5Title", body: "landing.flow5Body" },
 ] as const;
 
-const STATS = [
-  // Counts from the project README: market-data sources, benchmarked alphas,
-  // broker connectors and preset research teams.
-  { value: "29", label: "landing.statSources" },
-  { value: "478", label: "landing.statAlphas" },
-  { value: "19", label: "landing.statBrokers" },
-  { value: "30", label: "landing.statTeams" },
+// No customer counts, performance numbers or rankings here. The old band
+// repeated upstream README figures that drift, and the "#1" claim belonged to
+// another repository. These are the product's operating principles instead.
+const PRINCIPLES = [
+  { number: "01", title: "landing.principle1Title", body: "landing.principle1Body" },
+  { number: "02", title: "landing.principle2Title", body: "landing.principle2Body" },
+  { number: "03", title: "landing.principle3Title", body: "landing.principle3Body" },
 ] as const;
 
 const FAQ = [
@@ -70,10 +73,24 @@ const FAQ = [
 
 export function Home() {
   const { t } = useTranslation();
+  const { hash } = useLocation();
   usePageMeta(
-    "Omega AI — Your Personal Trading Agent",
-    "One command to empower your agent with comprehensive trading capabilities: market research, backtests, paper portfolios and mandate-limited live trading.",
+    "Your personal trading agent",
+    "A local-first trading research desk: ask a market question, run a backtest, inspect the evidence and rehearse a paper trade. Open source under the MIT licence.",
   );
+
+  // Search results deep-link straight into a disclosure; React mounts the page
+  // after the browser has handled the hash, so open the item once it exists.
+  useEffect(() => {
+    const id = decodeURIComponent(hash.replace(/^#/, ""));
+    if (!id) return;
+    const timer = window.setTimeout(() => {
+      const target = document.getElementById(id);
+      if (target instanceof HTMLDetailsElement) target.open = true;
+      target?.scrollIntoView({ block: "start", behavior: "smooth" });
+    }, 0);
+    return () => window.clearTimeout(timer);
+  }, [hash]);
 
   return (
     <div className="landing min-h-screen">
@@ -90,19 +107,19 @@ export function Home() {
         <LandingHero />
 
         {/* Features */}
-        <section id="features" className="scroll-mt-20 border-b border-landing-line py-20 md:py-28">
+        <section id="features" className="scroll-mt-20 border-b border-landing-line py-14 md:py-28">
           <div className="mx-auto w-full max-w-7xl px-5 sm:px-8">
             <Reveal>
-              <p className="text-[13px] text-landing-muted">{t("landing.featuresEyebrow")}</p>
-              <h2 className="mt-5 max-w-2xl text-[clamp(30px,3.6vw,48px)] font-normal leading-[1.03] tracking-[-0.05em]">
+              <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-landing-faint">01 / {t("landing.featuresEyebrow")}</p>
+              <h2 className="mt-4 max-w-2xl font-serif text-[clamp(34px,4.2vw,58px)] font-normal leading-[1.01] tracking-[-0.04em]">
                 {t("landing.sectionFeatures")}
               </h2>
             </Reveal>
 
-            <div className="mt-16 grid gap-5 md:grid-cols-2">
+            <div className="mt-14 grid gap-px overflow-hidden rounded-xl border border-landing-line bg-landing-line md:grid-cols-2">
               {FEATURES.map(({ icon: Icon, title, body }, index) => (
                 <Reveal key={title} delay={index * 70}>
-                  <article className="landing-panel landing-hover h-full rounded-2xl p-7">
+                  <article className="landing-panel landing-hover h-full rounded-none !border-0 p-7">
                     <span className="flex items-center gap-3">
                       <Icon className="h-5 w-5 shrink-0 text-landing-muted" aria-hidden="true" />
                       <h3 className="text-[17.5px] font-medium">{t(title)}</h3>
@@ -123,7 +140,7 @@ export function Home() {
               {FEATURE_EXTRAS.map(({ icon: Icon, title, body }, index) => (
                 <li key={title}>
                   <Reveal delay={index * 60}>
-                    <article className="landing-panel landing-hover h-full rounded-2xl p-5">
+                    <article className="landing-panel landing-hover h-full rounded-xl p-5">
                       <span className="flex items-center gap-2.5">
                         <Icon className="h-[18px] w-[18px] shrink-0 text-landing-muted" aria-hidden="true" />
                         <h3 className="text-[15.5px] font-medium">{t(title)}</h3>
@@ -138,12 +155,12 @@ export function Home() {
         </section>
 
         {/* How it works */}
-        <section id="how-it-works" className="scroll-mt-20 border-b border-landing-line bg-landing-night py-20 md:py-28">
+        <section id="how-it-works" className="scroll-mt-20 border-b border-landing-line bg-landing-night py-14 md:py-28">
           <div className="mx-auto w-full max-w-3xl px-5 sm:px-8">
             <div>
               <Reveal>
-                <p className="text-[13px] text-landing-muted">{t("landing.howEyebrow")}</p>
-                <h2 className="mt-5 text-[clamp(30px,3.6vw,48px)] font-normal leading-[1.03] tracking-[-0.05em]">
+                <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-landing-faint">02 / {t("landing.howEyebrow")}</p>
+                <h2 className="mt-4 font-serif text-[clamp(34px,4.2vw,58px)] font-normal leading-[1.01] tracking-[-0.04em]">
                   {t("home.howItWorksTitle")}
                 </h2>
               </Reveal>
@@ -167,19 +184,24 @@ export function Home() {
           </div>
         </section>
 
-        {/* Stats */}
-        <section aria-label={t("landing.sectionStats")} className="border-b border-landing-line py-16 md:py-20">
+        {/* Principles — replaces the old numeric claims band. */}
+        <section id="principles" className="scroll-mt-20 border-b border-landing-line bg-landing-night py-14 md:py-28">
           <div className="mx-auto w-full max-w-7xl px-5 sm:px-8">
-            <dl className="grid grid-cols-2 gap-x-6 gap-y-10 lg:grid-cols-4">
-              {STATS.map((stat) => (
-                <div key={stat.label} className="flex flex-col-reverse border-s border-landing-line-strong ps-5">
-                  <dt className="mt-2 text-[14px] leading-snug text-landing-muted">{t(stat.label)}</dt>
-                  <dd className="text-[clamp(38px,4.4vw,58px)] font-normal leading-none tracking-[-0.05em] text-landing-fg">
-                    {stat.value}
-                  </dd>
+            <Reveal>
+              <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-landing-faint">03 / Operating principles</p>
+              <blockquote className="mt-6 max-w-4xl font-serif text-[clamp(36px,5vw,70px)] font-normal leading-[0.98] tracking-[-0.04em] text-landing-fg">
+                Every number names its source. Every order waits for a person.
+              </blockquote>
+            </Reveal>
+            <div className="mt-14 grid gap-8 border-t border-landing-line pt-8 md:grid-cols-3">
+              {PRINCIPLES.map((principle) => (
+                <div key={principle.number} className="grid gap-3">
+                  <span className="font-mono text-[11px] text-landing-leaf-text">{principle.number}</span>
+                  <h3 className="text-[17px] font-medium">{t(principle.title)}</h3>
+                  <p className="max-w-sm text-[14.5px] leading-relaxed text-landing-muted">{t(principle.body)}</p>
                 </div>
               ))}
-            </dl>
+            </div>
           </div>
         </section>
 
@@ -193,19 +215,19 @@ export function Home() {
         <LandingAccess />
 
         {/* FAQ */}
-        <section id="faq" className="scroll-mt-20 border-b border-landing-line py-20 md:py-28">
-          <div className="mx-auto grid w-full max-w-7xl gap-12 px-5 sm:px-8 lg:grid-cols-[0.8fr_1.2fr]">
+        <section id="faq" className="scroll-mt-20 border-b border-landing-line py-14 md:py-28">
+          <div className="mx-auto grid w-full max-w-7xl gap-10 px-5 sm:px-8 lg:grid-cols-[0.8fr_1.2fr] lg:gap-12">
             <Reveal>
-              <p className="text-[13px] text-landing-muted">{t("landing.faqEyebrow")}</p>
-              <h2 className="mt-5 text-[clamp(30px,3.6vw,48px)] font-normal leading-[1.03] tracking-[-0.05em]">
+              <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-landing-faint">07 / {t("landing.faqEyebrow")}</p>
+              <h2 className="mt-4 font-serif text-[clamp(34px,4.2vw,58px)] font-normal leading-[1.01] tracking-[-0.04em]">
                 {t("landing.sectionFaq")}
               </h2>
             </Reveal>
 
             <Reveal delay={80}>
               <dl className="divide-y divide-landing-line border-y border-landing-line">
-                {FAQ.map(({ q, a }) => (
-                  <details key={q} className="group py-5">
+                {FAQ.map(({ q, a }, index) => (
+                  <details id={`faq-${index + 1}`} key={q} className="group scroll-mt-24 py-5">
                     <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-6 rounded-lg text-[16px] font-medium text-landing-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-landing-leaf/50 [&::-webkit-details-marker]:hidden">
                       {t(q)}
                       <Plus className="h-4 w-4 shrink-0 text-landing-muted transition-transform duration-200 group-open:rotate-45" aria-hidden="true" />
@@ -231,17 +253,17 @@ export function Home() {
         </section>
 
         {/* Call to action — a quiet panel; the copy carries it. */}
-        <section className="pb-24 pt-8 md:pt-12">
+        <section className="pb-16 pt-8 md:pb-24 md:pt-12">
           <Reveal className="mx-auto w-full max-w-6xl px-5 sm:px-8">
             <div className="rounded-[20px] border border-landing-line bg-landing-panel px-7 py-14 sm:px-12 md:py-20">
-              <h2 className="max-w-xl text-[clamp(32px,4.2vw,54px)] font-normal leading-[1] tracking-[-0.05em]">
+              <h2 className="max-w-xl font-serif text-[clamp(34px,4.4vw,58px)] font-normal leading-[1] tracking-[-0.04em]">
                 {t("landing.ctaTitle")}
               </h2>
               <p className="mt-5 max-w-xl text-[16px] leading-relaxed text-landing-soft">
                 {t("landing.ctaBody")}
               </p>
               <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-                <Link to="/agent/chat" className="landing-btn landing-btn-signal h-12 px-7 text-[15px] font-semibold">
+                <Link to="/agent/chat" className="landing-btn landing-btn-convert h-12 px-7 text-[15px] font-semibold">
                   {t("landing.openWorkspace")}
                   <ArrowRight className="h-4 w-4 rtl:flip-x" aria-hidden="true" />
                 </Link>
@@ -256,6 +278,8 @@ export function Home() {
       </main>
 
       <LandingFooter />
+      <CookieConsent />
+      <SiteTools />
     </div>
   );
 }

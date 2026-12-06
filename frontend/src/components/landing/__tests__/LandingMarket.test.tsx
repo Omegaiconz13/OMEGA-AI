@@ -1,7 +1,13 @@
-import { render } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
-import { describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it } from "vitest";
+import { COOKIE_CHOICE_KEY } from "@/lib/cookieConsent";
 import { LandingMarket } from "../LandingMarket";
+
+beforeEach(() => {
+  window.localStorage.clear();
+  window.localStorage.setItem(COOKIE_CHOICE_KEY, "market");
+});
 
 function renderMarket() {
   return render(
@@ -21,6 +27,24 @@ function widgetConfig(container: HTMLElement, widget: string) {
 }
 
 describe("landing market widgets", () => {
+  it("loads the live widgets by default when no choice is saved", () => {
+    window.localStorage.removeItem(COOKIE_CHOICE_KEY);
+    const { container } = renderMarket();
+    expect(container.querySelectorAll("iframe")).toHaveLength(3);
+    expect(screen.queryByTestId("market-consent-placeholder")).toBeNull();
+  });
+
+  it("keeps every iframe off for essential-only and can turn them back on", () => {
+    window.localStorage.setItem(COOKIE_CHOICE_KEY, "essential");
+    const { container } = renderMarket();
+    expect(container.querySelectorAll("iframe")).toHaveLength(0);
+    expect(screen.getByTestId("market-consent-placeholder")).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "Turn market widgets on" }));
+    expect(container.querySelectorAll("iframe")).toHaveLength(3);
+    expect(window.localStorage.getItem(COOKIE_CHOICE_KEY)).toBe("market");
+  });
+
   it("embeds the three free TradingView widgets directly as iframes", () => {
     const { container } = renderMarket();
     expect(container.querySelectorAll("iframe")).toHaveLength(3);

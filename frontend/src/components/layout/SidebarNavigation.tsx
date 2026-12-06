@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Menu, Search, X } from "lucide-react";
+import { ChevronDown, ChevronUp, Ellipsis, Search, X } from "lucide-react";
 import { Link, useLocation } from "react-router";
 import { useTranslation } from "react-i18next";
 import { cn } from "@/lib/utils";
@@ -20,8 +20,17 @@ export function SidebarNavigation({
   const { t } = useTranslation();
   const { pathname } = useLocation();
   const [menuOpen, setMenuOpen] = useState(false);
+  const [showAllGroups, setShowAllGroups] = useState(false);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const panelRef = useRef<HTMLElement>(null);
+
+  const secondaryActive = NAVIGATION_GROUPS.slice(2).some(({ items }) =>
+    items.some(({ to }) => isNavigationActive(to, pathname)),
+  );
+
+  useEffect(() => {
+    if (secondaryActive) setShowAllGroups(true);
+  }, [secondaryActive]);
 
   useEffect(() => { setMenuOpen(false); }, [pathname, collapsed]);
   useEffect(() => {
@@ -48,32 +57,35 @@ export function SidebarNavigation({
     };
   }, [menuOpen]);
 
-  const groups = (compact: boolean, drawer = false) => NAVIGATION_GROUPS.map(({ id, items }) => (
-    <section key={id} aria-label={t(`navigation.groups.${id}`)} className={cn(id !== "research" && "border-t border-border/60 pt-2")}>
-      {!compact && <p className={cn("mb-1 px-3 text-[10px] font-medium text-muted-foreground/70", !drawer && "max-md:hidden")}>{t(`navigation.groups.${id}`)}</p>}
-      <div className="space-y-0.5">
-        {items.map(({ id: itemId, to, icon: Icon }) => {
-          const label = t(`layout.${itemId}`);
-          const active = isNavigationActive(to, pathname);
-          return (
-            <Link key={to} to={to} aria-label={label} aria-current={active ? "page" : undefined}
-              title={`${label} — ${t(`navigation.descriptions.${itemId}`)}`}
-              onClick={() => { setMenuOpen(false); onNavigate?.(); }}
-              className={cn("flex min-h-11 items-center rounded-md text-[13.5px] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring md:min-h-9",
-                compact ? "justify-center px-0" : "gap-2.5 px-3",
-                !compact && !drawer && "max-md:justify-center max-md:px-0",
-                active
-                  ? "border-s border-s-brand bg-muted/70 font-medium text-foreground"
-                  : "border-s border-s-transparent text-muted-foreground hover:bg-muted/60 hover:text-foreground")}
-            >
-              <Icon className={cn("size-[17px] shrink-0", active && "text-brand")} aria-hidden="true" />
-              {!compact && <span className={cn("truncate", !drawer && "max-md:hidden")}>{label}</span>}
-            </Link>
-          );
-        })}
-      </div>
-    </section>
-  ));
+  const groups = (compact: boolean, drawer = false) => {
+    const visibleGroups = drawer || showAllGroups ? NAVIGATION_GROUPS : NAVIGATION_GROUPS.slice(0, 2);
+    return visibleGroups.map(({ id, items }) => (
+      <section key={id} aria-label={t(`navigation.groups.${id}`)} className={cn(id !== "research" && "border-t border-border/60 pt-2")}>
+        {!compact && <p className={cn("mb-1 px-3 text-[10px] font-medium text-muted-foreground/70", !drawer && "max-md:hidden")}>{t(`navigation.groups.${id}`)}</p>}
+        <div className="space-y-0.5">
+          {items.map(({ id: itemId, to, icon: Icon }) => {
+            const label = t(`layout.${itemId}`);
+            const active = isNavigationActive(to, pathname);
+            return (
+              <Link key={to} to={to} aria-label={label} aria-current={active ? "page" : undefined}
+                title={`${label} — ${t(`navigation.descriptions.${itemId}`)}`}
+                onClick={() => { setMenuOpen(false); onNavigate?.(); }}
+                className={cn("flex min-h-11 items-center rounded-md text-[13.5px] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring md:min-h-9",
+                  compact ? "justify-center px-0" : "gap-2.5 px-3",
+                  !compact && !drawer && "max-md:justify-center max-md:px-0",
+                  active
+                    ? "border-s-2 border-s-brand bg-brand/10 font-medium text-foreground"
+                    : "border-s-2 border-s-transparent text-muted-foreground hover:bg-muted/60 hover:text-foreground")}
+              >
+                <Icon className={cn("size-[17px] shrink-0", active && "text-brand")} aria-hidden="true" />
+                {!compact && <span className={cn("truncate", !drawer && "max-md:hidden")}>{label}</span>}
+              </Link>
+            );
+          })}
+        </div>
+      </section>
+    ));
+  };
 
   return (
     <>
@@ -87,7 +99,7 @@ export function SidebarNavigation({
           aria-keyshortcuts="Meta+K Control+K"
           title={t("command.open")}
           className={cn(
-            "flex min-h-11 w-full items-center rounded-md border border-border/60 bg-card/60 text-muted-foreground transition-colors hover:bg-muted/60 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring md:min-h-9",
+            "flex min-h-11 w-full items-center rounded-md border border-brand/20 bg-brand/[0.04] text-muted-foreground transition-colors hover:bg-brand/10 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring md:min-h-9",
             collapsed ? "justify-center p-2" : "gap-2 px-2.5",
           )}
         >
@@ -95,11 +107,21 @@ export function SidebarNavigation({
           {!collapsed && <span className="truncate text-xs font-medium">{t("command.open")}</span>}
           {!collapsed && <kbd className="ms-auto rounded border border-border/60 bg-background px-1.5 py-0.5 font-mono text-[10px] text-muted-foreground">⌘K</kbd>}
         </button>
+        {groups(collapsed)}
+        {!collapsed && (
+          <button type="button" onClick={() => setShowAllGroups((open) => !open)} aria-expanded={showAllGroups}
+            title={showAllGroups ? t("layout.showLess") : t("navigation.groups.more")}
+            className="mt-1 hidden min-h-9 w-full items-center gap-2 rounded-md px-3 text-xs text-muted-foreground transition-colors hover:bg-muted/60 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring md:flex">
+            {showAllGroups
+              ? <ChevronUp className="size-3.5 shrink-0" aria-hidden="true" />
+              : <ChevronDown className="size-3.5 shrink-0" aria-hidden="true" />}
+            <span>{showAllGroups ? t("layout.showLess") : t("navigation.groups.more")}</span>
+          </button>
+        )}
         <button ref={triggerRef} type="button" aria-label={t("navigation.menu")} title={t("navigation.menu")}
           aria-expanded={menuOpen} aria-controls="sidebar-feature-menu" onClick={() => setMenuOpen((open) => !open)}
-          className={cn("flex min-h-11 w-full justify-center rounded-md border border-border/60 p-2 text-muted-foreground hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring", !collapsed && "md:hidden")}
-        ><Menu className="h-4 w-4" aria-hidden="true" /></button>
-        {groups(collapsed)}
+          className={cn("mt-1 flex min-h-11 w-full justify-center rounded-md border border-border/60 p-2 text-muted-foreground hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring", !collapsed && "md:hidden")}
+        ><Ellipsis className="h-4 w-4" aria-hidden="true" /></button>
       </nav>
       {menuOpen && (
         <nav ref={panelRef} id="sidebar-feature-menu" aria-label={t("navigation.menu")}

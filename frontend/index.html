@@ -2,33 +2,37 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="color-scheme" content="light dark" />
     <meta name="theme-color" content="#000000" />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
     <title>Omega AI — your professional financial agent team</title>
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="apple-touch-icon" href="/logo.svg" />
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
 
     <!-- Share preview. The image is a real screenshot-style still of the
-         product's own artwork, 1200x630, 100 KB. -->
+         product's own artwork, 1200x630, about 60 KB. -->
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Omega AI" />
     <meta property="og:title" content="Omega AI — your professional financial agent team" />
     <meta
       property="og:description"
-      content="Natural-language finance research, backtesting and multi-market analysis that runs on your own machine. No account, no cloud copy of your data."
+      content="A local-first trading research desk: ask a market question, run a backtest, inspect the evidence and rehearse a paper trade. Open source under the MIT licence."
     />
     <meta property="og:image" content="/images/og.jpg" />
+    <meta property="og:image:type" content="image/jpeg" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="Omega AI on a dark background with a green research run panel." />
+    <meta property="og:image:alt" content="Omega AI landing page on a black background with a green market desk and the headline Your personal trading agent." />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="Omega AI — your professional financial agent team" />
     <meta
       name="twitter:description"
-      content="Local-first finance research, backtesting and multi-market analysis."
+      content="A local-first trading research desk: research, backtests, paper trades and charts, with the evidence attached."
     />
     <meta name="twitter:image" content="/images/og.jpg" />
+    <meta name="twitter:image:alt" content="Omega AI landing page on a black background with a green market desk." />
 
     <!-- Force HTTPS off the developer's own machine. Public hosts are upgraded;
          loopback, private LAN ranges and mDNS names are left alone so a local
@@ -53,10 +57,11 @@
     <link rel="preload" href="/fonts/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="/fonts/inter-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin />
     <style>
-      /* Fixed pitch-black app: both lines are black so the very first paint
-         is black regardless of the boot script's timing. */
+      /* Match the saved appearance before the boot script runs. Dark is the
+         default; a saved light preference resolves to the warm paper surface. */
       html { background-color: #000; }
       html.dark { background-color: #000; }
+      html[data-theme="light"] { background-color: #f7f5f2; }
 
       @font-face {
         font-family: "Inter";
@@ -185,7 +190,7 @@
       }
     </style>
     <script src="/theme-boot.js"></script>
-    <meta name="description" content="Omega AI — your professional financial agent team. Natural-language finance research, backtesting, swarm workflows, document reading, and multi-market analysis." />
+    <meta name="description" content="A local-first trading research desk: ask a market question, run a backtest, inspect the evidence and rehearse a paper trade. Open source under the MIT licence." />
   </head>
   <body class="min-h-screen bg-background text-foreground antialiased">
     <div id="root"></div>

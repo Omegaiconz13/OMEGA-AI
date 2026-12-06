@@ -21,7 +21,7 @@ interface ProgressBarProps {
  *
  * Visual pattern mirrors AlphaZoo's progress bar
  * (`frontend/src/pages/AlphaZoo.tsx:854-859`):
- *   `bg-muted rounded-full overflow-hidden` track + `bg-primary
+ *   `bg-muted rounded-full overflow-hidden` track + `bg-brand
  *   transition-all duration-300` fill.
  *
  * Accessibility: a native `<progress>` element carries the semantics
@@ -59,7 +59,7 @@ export function ProgressBar({
         )}
       >
         <div
-          className="h-full bg-primary transition-all duration-300"
+          className="h-full bg-brand transition-all duration-300"
           style={{ width: `${pct}%` }}
         />
       </div>
