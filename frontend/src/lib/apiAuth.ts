@@ -2,6 +2,14 @@ import { safeGet, safeRemove, safeSet } from "@/lib/storage";
 
 const STORAGE_KEY = "vibe_trading_api_auth_key";
 
+// The hosted build serves the Python API through the Worker's /backend proxy.
+// Local Vite builds leave this empty and keep using the dev proxy.
+const API_BASE = (import.meta.env.VITE_API_BASE_URL ?? "").replace(/\/+$/, "");
+
+export function apiUrl(path: string): string {
+  return `${API_BASE}${path}`;
+}
+
 export function getApiAuthKey(): string {
   return safeGet(STORAGE_KEY) || "";
 }
@@ -21,6 +29,26 @@ export function authHeaders(): Record<string, string> {
 }
 
 /**
+ * Consume a one-time phone pairing link without sending the key to any server.
+ *
+ * The fragment is never part of an HTTP request, so `#pair=<key>` is safe to
+ * scan from a QR code. Only a 64-character hex key is accepted, then the
+ * fragment is removed from the address bar and browser history.
+ */
+export function consumePairingHash(): void {
+  if (typeof window === "undefined") return;
+  const match = /^#pair=([a-f0-9]{64})$/i.exec(window.location.hash);
+  if (!match) return;
+  setApiAuthKey(match[1]);
+  try {
+    window.history.replaceState(null, "", `${window.location.pathname}${window.location.search}`);
+  } catch {
+    // Storage and history can be restricted in embedded browsers; the key is
+    // still stored for this page load.
+  }
+}
+
+/**
  * Append a short-lived, single-use SSE ticket to an EventSource URL.
  *
  * A browser `EventSource` cannot set an `Authorization` header, so we exchange
@@ -36,7 +64,7 @@ export function authHeaders(): Record<string, string> {
 export async function withAuthTicket(url: string): Promise<string> {
   const key = getApiAuthKey();
   if (!key) return url;
-  const res = await fetch("/auth/sse-ticket", {
+  const res = await fetch(apiUrl("/auth/sse-ticket"), {
     method: "POST",
     headers: authHeaders(),
   });

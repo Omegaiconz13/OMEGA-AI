@@ -5,6 +5,9 @@ import { useTranslation } from "react-i18next";
 import { cn } from "@/lib/utils";
 import { isNavigationActive, NAVIGATION_GROUPS } from "./navigation";
 
+/** These links live in the phone bottom bar, so the rail must not repeat them. */
+const MOBILE_BOTTOM_NAV_IDS = new Set(["agent", "charts", "portfolio"]);
+
 export function SidebarNavigation({
   collapsed,
   onNavigate,
@@ -73,6 +76,7 @@ export function SidebarNavigation({
                 className={cn("flex min-h-11 items-center rounded-md text-[13.5px] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring md:min-h-9",
                   compact ? "justify-center px-0" : "gap-2.5 px-3",
                   !compact && !drawer && "max-md:justify-center max-md:px-0",
+                  !drawer && MOBILE_BOTTOM_NAV_IDS.has(itemId) && "max-md:hidden",
                   active
                     ? "border-s-2 border-s-brand bg-brand/10 font-medium text-foreground"
                     : "border-s-2 border-s-transparent text-muted-foreground hover:bg-muted/60 hover:text-foreground")}

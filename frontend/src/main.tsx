@@ -4,9 +4,16 @@ import { createRoot } from "react-dom/client";
 import { RouterProvider } from "react-router";
 import { Toaster } from "sonner";
 import { ErrorBoundary } from "./components/common/ErrorBoundary";
+import { consumePairingHash } from "./lib/apiAuth";
+import { registerPwa } from "./lib/pwa";
 import { router } from "./router";
 import "highlight.js/styles/github-dark-dimmed.min.css";
 import "./index.css";
+
+// A phone pairing QR stores its key in the URL fragment before React starts
+// issuing API requests, then removes the fragment from the address bar.
+consumePairingHash();
+registerPwa();
 
 const prefetchMiniEquityChart = () => {
   void import("@/components/charts/MiniEquityChart");

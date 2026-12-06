@@ -525,7 +525,6 @@ export const Composer = memo(forwardRef<ComposerHandle, Props>(function Composer
             )}
           </div>
         </div>
-      <p className="px-1 text-[11px] text-muted-foreground">{t("agent.inputHint")}</p>
     </form>
   );
 }));

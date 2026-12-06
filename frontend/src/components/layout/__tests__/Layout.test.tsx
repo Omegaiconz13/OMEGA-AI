@@ -189,7 +189,7 @@ describe("Layout accessibility", () => {
   it("labels landmarks, brand, main content, and the new-chat affordance", () => {
     renderLayout();
 
-    expect(screen.getByRole("complementary", { name: "Omega AI sidebar" })).toHaveClass("max-md:w-[52px]");
+    expect(screen.getByRole("complementary", { name: "Omega AI sidebar" })).toHaveClass("max-md:hidden");
     expect(screen.getByRole("navigation", { name: "Main navigation" })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Omega AI" })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "New Chat" })).toHaveAttribute("title", "New Chat");

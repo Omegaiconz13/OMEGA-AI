@@ -1,5 +1,5 @@
 import i18n from "@/i18n";
-import { authHeaders, withAuthTicket } from "@/lib/apiAuth";
+import { apiUrl, authHeaders, withAuthTicket } from "@/lib/apiAuth";
 import type {
   OptionsChainResponse,
   OptionsPayoffRequest,
@@ -11,7 +11,6 @@ import type {
 } from "@/lib/options";
 import type { SurfaceDiagnosticsRequest, SurfaceDiagnosticsResponse } from "@/lib/surfaceDiagnostics";
 
-const BASE = "";
 const configuredTimeout = Number(import.meta.env.VITE_API_TIMEOUT_MS);
 const REQUEST_TIMEOUT_MS = Number.isFinite(configuredTimeout) && configuredTimeout > 0
   ? configuredTimeout : 120_000;
@@ -34,7 +33,7 @@ async function performRequest<T>(
   if (options.signal?.aborted) abort();
   else options.signal?.addEventListener("abort", abort, { once: true });
   try {
-    const response = await fetch(`${BASE}${path}`, { ...options, signal: controller.signal });
+    const response = await fetch(apiUrl(path), { ...options, signal: controller.signal });
     if (!response.ok) throw await errorFromResponse(response);
     return await read(response);
   } catch (error) {
@@ -826,7 +825,7 @@ export const api = {
   // is minted per connect/reconnect inside useSSE (tickets are single-use, so
   // baking one into a cached URL would break reconnection).
   sseUrl: (sid: string, options?: { replay?: "active"; cursor?: number }) => {
-    let url = `${BASE}/sessions/${sid}/events`;
+    let url = apiUrl(`/sessions/${sid}/events`);
     if (options?.replay) url = appendQueryParam(url, "replay", options.replay);
     // A thread seq: every recorded item after it is re-read from disk first.
     if (options?.cursor !== undefined) url = appendQueryParam(url, "cursor", String(options.cursor));
@@ -842,7 +841,7 @@ export const api = {
     }),
   listSwarmRuns: () => request<SwarmRunSummary[]>("/swarm/runs"),
   getSwarmRun: (id: string) => request<Record<string, unknown>>(`/swarm/runs/${id}`),
-  swarmSseUrl: (id: string) => withAuthTicket(`${BASE}/swarm/runs/${id}/events`),
+  swarmSseUrl: (id: string) => withAuthTicket(apiUrl(`/swarm/runs/${id}/events`)),
   cancelSwarmRun: (id: string) =>
     request<{ status: string }>(`/swarm/runs/${id}/cancel`, { method: "POST" }),
   retrySwarmRun: (id: string, resume = false) =>
@@ -924,14 +923,14 @@ export const api = {
       body: JSON.stringify(body),
     }),
   alphaBenchStreamUrl: (jobId: string) =>
-    withAuthTicket(`${BASE}/alpha/bench/${encodeURIComponent(jobId)}/stream`),
+    withAuthTicket(apiUrl(`/alpha/bench/${encodeURIComponent(jobId)}/stream`)),
   createAlphaCompare: (body: AlphaCompareRequest) =>
     request<{ status: string; job_id: string }>("/alpha/compare", {
       method: "POST",
       body: JSON.stringify(body),
     }),
   alphaCompareStreamUrl: (jobId: string) =>
-    withAuthTicket(`${BASE}/alpha/compare/${encodeURIComponent(jobId)}/stream`),
+    withAuthTicket(apiUrl(`/alpha/compare/${encodeURIComponent(jobId)}/stream`)),
 
   // Options Lab
   analyzeOptionsPayoff: (body: OptionsPayoffRequest, signal?: AbortSignal) =>

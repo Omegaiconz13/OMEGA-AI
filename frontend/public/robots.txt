@@ -23,4 +23,4 @@ Disallow: /runs/
 Disallow: /runtime
 Disallow: /scheduled
 
-Sitemap: https://omega-ai-5cpoyz.freebuff.site/sitemap.xml
+Sitemap: https://omega-ai.freebuff.site/sitemap.xml

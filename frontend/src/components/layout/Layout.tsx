@@ -12,6 +12,7 @@ import { ConnectionBanner } from "@/components/layout/ConnectionBanner";
 import { SUPPORTED_LANGUAGES } from "@/i18n";
 import { toast } from "sonner";
 import { SidebarNavigation } from "./SidebarNavigation";
+import { MobileBottomNav } from "./MobileBottomNav";
 import { PageHelp } from "./PageHelp";
 import { CommandPalette } from "./CommandPalette";
 import { WorkspaceMeta } from "./WorkspaceMeta";
@@ -246,7 +247,7 @@ export function Layout() {
         onFocus={() => setPeek(true)}
         onBlur={onRailBlur}
         className={cn(
-          "relative z-40 flex shrink-0 flex-col overflow-visible border-e border-border/70 bg-card transition-[width] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] max-md:w-[52px]",
+          "relative z-40 flex shrink-0 flex-col overflow-visible border-e border-border/70 bg-card transition-[width] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] max-md:hidden",
           pinned ? "md:w-[212px]" : "md:w-[76px]"
         )}
       >
@@ -439,7 +440,7 @@ export function Layout() {
         <div className={cn("mt-auto shrink-0 border-t border-border/60", !expanded ? "p-1 flex flex-col items-center gap-1" : "p-3 space-y-2 max-md:p-1 max-md:flex max-md:flex-col max-md:items-center max-md:gap-1 max-md:space-y-0")}>
           {!expanded ? (
             <>
-              <Link to="/settings" aria-label={t("layout.settings")} title={t("layout.settings")} onClick={collapseRail} className="rounded p-1.5 text-muted-foreground hover:bg-muted hover:text-foreground max-md:flex max-md:size-11 max-md:items-center max-md:justify-center max-md:p-0">
+              <Link to="/settings" aria-label={t("layout.settings")} title={t("layout.settings")} onClick={collapseRail} className="rounded p-1.5 text-muted-foreground hover:bg-muted hover:text-foreground max-md:hidden">
                 <Settings className="size-3.5" aria-hidden="true" />
               </Link>
               <button type="button" aria-label={t("layout.about")} title={t("layout.about")} onClick={openAbout} className="rounded p-1.5 text-muted-foreground hover:bg-muted hover:text-foreground">
@@ -461,7 +462,7 @@ export function Layout() {
             <>
               <div className="flex flex-col gap-1 max-md:items-center">
                 <Link to="/settings" aria-label={t("layout.settings")} title={t("layout.settings")} onClick={collapseRail}
-                  className="flex min-h-11 items-center gap-2 rounded-md p-1.5 text-xs text-muted-foreground transition-colors hover:bg-muted hover:text-foreground max-md:size-11 max-md:justify-center max-md:p-0">
+                  className="flex min-h-11 items-center gap-2 rounded-md p-1.5 text-xs text-muted-foreground transition-colors hover:bg-muted hover:text-foreground max-md:hidden">
                   <Settings className="size-3.5 shrink-0" aria-hidden="true" /><span className="max-md:hidden">{t("layout.settings")}</span>
                 </Link>
                 <button
@@ -501,11 +502,12 @@ export function Layout() {
             <Link to="/settings" className="shrink-0 text-brand underline">{t("layout.settings")}</Link>
           </div>
         ) : <ConnectionBanner status={sseStatus} retryAttempt={sseRetryAttempt} />}
-        <main id="main" className="flex-1 min-h-0 flex flex-col overflow-auto">
+        <main id="main" className="flex-1 min-h-0 flex flex-col overflow-auto max-md:pb-[58px]">
           <PageHelp />
           <Outlet />
         </main>
       </div>
+      <MobileBottomNav onOpenCommand={() => { setAboutOpen(false); setCommandOpen(true); }} />
       {aboutOpen && (
         <div className="fixed inset-0 z-[80] flex items-center justify-center bg-black/60 p-4" onMouseDown={(event) => { if (event.target === event.currentTarget) closeAbout(); }}>
           <section ref={aboutDialogRef} role="dialog" aria-modal="true" aria-labelledby="about-title" onKeyDown={trapAboutFocus} className="w-full max-w-sm rounded-xl border border-border bg-card p-5 shadow-2xl">
