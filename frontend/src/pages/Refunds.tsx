@@ -66,7 +66,7 @@ export function Refunds() {
           Nothing on this page removes a right you have under mandatory consumer law in your
           jurisdiction. Since nothing is sold here, those rights are not engaged by this software —
           but if you obtained it through a reseller or a paid distribution, the seller owes you
-          whatever their terms and your local law require.
+          whatever their terms and applicable law require.
         </p>
       </LegalSection>
 

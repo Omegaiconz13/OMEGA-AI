@@ -65,7 +65,7 @@ export function LandingHero() {
                   Omega agent / 01
                 </p>
                 <p className="mt-1.5 max-w-[260px] text-[13px] leading-snug text-landing-soft">
-                  The research agent runs on your machine.
+                  The research agent works in your browser.
                 </p>
               </div>
               <span className="hidden h-2.5 w-2.5 shrink-0 rounded-full bg-landing-leaf shadow-[0_0_0_5px_rgb(126_224_104/0.12)] sm:block" aria-hidden="true" />

@@ -58,7 +58,7 @@ it("resets page help on navigation and states the scheduler prerequisite", () =>
   const summary = screen.getByText("How to use Schedules");
   expect(summary.closest("details")).not.toHaveAttribute("open");
   fireEvent.click(summary);
-  expect(screen.getByText(/local scheduler must be enabled/)).toBeVisible();
+  expect(screen.getByText(/scheduler must be enabled/)).toBeVisible();
 });
 
 it("opens a labeled feature menu in compact mode and returns focus on Escape", () => {

@@ -310,7 +310,7 @@ export function McpServerManager({
                 value={form.transport}
                 onChange={(event) => setForm({ ...form, transport: event.target.value as ServerForm["transport"] })}
               >
-                <option value="stdio">{t("settings.mcpTransportStdio", { defaultValue: "stdio (local command)" })}</option>
+                <option value="stdio">{t("settings.mcpTransportStdio", { defaultValue: "stdio (server command)" })}</option>
                 <option value="sse">{t("settings.mcpTransportSse", { defaultValue: "SSE (legacy HTTP)" })}</option>
                 <option value="streamableHttp">{t("settings.mcpTransportHttp", { defaultValue: "Streamable HTTP" })}</option>
               </select>

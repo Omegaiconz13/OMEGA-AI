@@ -52,10 +52,10 @@ export function buildSiteSearchIndex(t: TFunction): SiteSearchItem[] {
     {
       id: "principles",
       title: "Operating principles",
-      description: "Source first, human in command, runs on your desk.",
+      description: "Source first, human in command, built for your browser.",
       group: "Pages",
       to: "/#principles",
-      keywords: "principles source human approval local privacy",
+      keywords: "principles source human approval browser privacy",
     },
     {
       id: "market",
@@ -112,10 +112,10 @@ export function buildSiteSearchIndex(t: TFunction): SiteSearchItem[] {
     {
       id: "privacy",
       title: "Privacy policy",
-      description: "What Omega AI stores, what stays local, and which third parties are contacted.",
+      description: "What Omega AI stores, what stays in your browser, and which third parties are contacted.",
       group: "Legal",
       to: "/privacy",
-      keywords: "privacy data local cookies tradingview",
+      keywords: "privacy data browser cookies tradingview",
     },
     {
       id: "terms",

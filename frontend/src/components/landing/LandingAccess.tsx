@@ -45,11 +45,11 @@ export function LandingAccess() {
         <Reveal className="mt-12">
           <div className="grid gap-6 border-y border-landing-line py-10 md:grid-cols-[0.9fr_1.1fr] md:items-end">
             <p className="max-w-lg font-serif text-[clamp(30px,4vw,52px)] leading-[1.02] tracking-[-0.035em] text-landing-fg">
-              Your keys. Your machine. Your call.
+              Your keys. Your workspace. Your call.
             </p>
             <p className="max-w-md text-[14.5px] leading-relaxed text-landing-muted md:justify-self-end">
               No seat licence, no account, and no broker order without your explicit approval. The
-              desk is software you run, not a service that runs you.
+              desk is software you control, not a service that controls you.
             </p>
           </div>
         </Reveal>

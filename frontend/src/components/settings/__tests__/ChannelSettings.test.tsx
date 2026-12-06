@@ -877,14 +877,14 @@ describe("ChannelSettings config panel", () => {
   it("toggles the WebSocket setup guide with its steps and external link", async () => {
     await renderWebsocketExpanded();
 
-    expect(screen.queryByText(/keep 127\.0\.0\.1 for local-only use/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/keep 127\.0\.0\.1 for loopback-only use/)).not.toBeInTheDocument();
 
     const guideToggle = screen.getByRole("button", { name: "WebSocket setup guide" });
     expect(guideToggle).toHaveAttribute("aria-expanded", "false");
     fireEvent.click(guideToggle);
 
     expect(guideToggle).toHaveAttribute("aria-expanded", "true");
-    expect(screen.getByText(/keep 127\.0\.0\.1 for local-only use/)).toBeInTheDocument();
+    expect(screen.getByText(/keep 127\.0\.0\.1 for loopback-only use/)).toBeInTheDocument();
     expect(screen.getByText(/token-issue path plus its bearer secret/)).toBeInTheDocument();
     expect(screen.getByText(/ws:\/\/host:port\/path\?client_id=\.\.\.&token=\.\.\./)).toBeInTheDocument();
     expect(screen.getByText(/hot-swaps the server/)).toBeInTheDocument();
@@ -894,7 +894,7 @@ describe("ChannelSettings config panel", () => {
 
     fireEvent.click(guideToggle);
     expect(guideToggle).toHaveAttribute("aria-expanded", "false");
-    expect(screen.queryByText(/keep 127\.0\.0\.1 for local-only use/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/keep 127\.0\.0\.1 for loopback-only use/)).not.toBeInTheDocument();
   });
 
   it("renders every Feishu field from the backend help_keys with localized labels", async () => {

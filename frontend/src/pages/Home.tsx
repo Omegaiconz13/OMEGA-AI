@@ -76,7 +76,7 @@ export function Home() {
   const { hash } = useLocation();
   usePageMeta(
     "Your personal trading agent",
-    "A local-first trading research desk: ask a market question, run a backtest, inspect the evidence and rehearse a paper trade. Open source under the MIT licence.",
+    "A web-based trading research desk: ask a market question, run a backtest, inspect the evidence and rehearse a paper trade. Open source under the MIT licence.",
   );
 
   // Search results deep-link straight into a disclosure; React mounts the page

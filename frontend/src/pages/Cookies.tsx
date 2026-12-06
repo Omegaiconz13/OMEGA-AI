@@ -44,7 +44,7 @@ export function Cookies() {
         </p>
         <p>
           When market widgets are enabled, your browser requests the widgets from TradingView.
-          TradingView may then set cookies or local storage and receives your IP address, browser
+          TradingView may then set cookies or browser storage and receives your IP address, browser
           and device details, and the page URL. It does not receive your prompts, sessions, reports
           or files.
         </p>
@@ -90,15 +90,15 @@ export function Cookies() {
         </p>
       </LegalSection>
 
-      <LegalSection id="local-storage" title="What is stored locally instead">
+      <LegalSection id="local-storage" title="What is stored in your browser instead">
         <p>
-          The application uses your browser&apos;s local storage — not cookies — for interface
-          preferences. Local storage is never transmitted to a server automatically; it is read by
-          this site&apos;s own code on this device, and nothing else.
+          The application uses browser storage — not cookies — for interface preferences. Browser
+          storage is never transmitted to a server automatically; it is read by this site&apos;s
+          own code on this device, and nothing else.
         </p>
         <div className="overflow-x-auto">
           <table className="w-full border-collapse text-[14px]">
-            <caption className="sr-only">Local storage used by the application</caption>
+            <caption className="sr-only">Browser storage used by the application</caption>
             <thead>
               <tr className="border-b border-landing-line text-start">
                 <th scope="col" className="py-2 pe-4 text-start font-medium text-landing-fg">What</th>

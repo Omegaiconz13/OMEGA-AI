@@ -31,7 +31,7 @@ describe("landing page", () => {
     renderPage();
     await waitFor(() => expect(document.title).toBe("Your personal trading agent — Omega AI"));
     expect(document.querySelector('meta[name="description"]')?.getAttribute("content")).toContain(
-      "local-first trading research desk",
+      "web-based trading research desk",
     );
     expect(document.querySelector('link[rel="canonical"]')?.getAttribute("href")).toBe(
       `${window.location.origin}/`,

@@ -146,11 +146,11 @@ function PluginsPanel({ data }: { data: ExtensionsResponse }) {
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="space-y-1">
           <h3 className="text-base font-semibold">
-            {t("settings.pluginsTitle", { defaultValue: "Local connector plugins" })}
+            {t("settings.pluginsTitle", { defaultValue: "Connector plugins" })}
           </h3>
           <p className="max-w-2xl text-sm text-muted-foreground">
             {t("settings.pluginsDesc", {
-              defaultValue: "Read-only broker adapters installed on this computer. They can read accounts and positions, but they cannot place orders.",
+              defaultValue: "Read-only broker adapters installed in this workspace. They can read accounts and positions, but they cannot place orders.",
             })}
           </p>
         </div>
@@ -191,7 +191,7 @@ function PluginsPanel({ data }: { data: ExtensionsResponse }) {
         ))}
         {data.plugins.length === 0 && (
           <div className="rounded-md border border-dashed p-5 text-sm text-muted-foreground">
-            <p>{t("settings.pluginsEmpty", { defaultValue: "No local connector plugins installed." })}</p>
+            <p>{t("settings.pluginsEmpty", { defaultValue: "No connector plugins installed." })}</p>
             <p className="mt-1 text-xs">
               {t("settings.pluginsEmptyHint", {
                 defaultValue: "Drop a connector plugin into the folder above, then reopen its connection in Portfolio.",
@@ -251,7 +251,7 @@ function ClientPanel({ data }: { data: ExtensionsResponse }) {
 
       <div className="mt-4 rounded-md border bg-muted/20 p-3">
         <p className="text-xs font-medium text-muted-foreground">
-          {t("settings.clientStdio", { defaultValue: "Local stdio plugin" })}
+          {t("settings.clientStdio", { defaultValue: "Stdio plugin" })}
         </p>
         <pre className="mt-2 overflow-x-auto rounded bg-background p-3 font-mono text-xs">{snippet}</pre>
         <button
@@ -341,7 +341,7 @@ export function ExtensionsSettings() {
         <SummaryTile
           label={t("settings.extPluginCount", { defaultValue: "Connectors" })}
           value={data.plugins.length}
-          hint={t("settings.extPluginCountHint", { defaultValue: "local read-only plugins" })}
+          hint={t("settings.extPluginCountHint", { defaultValue: "read-only plugins" })}
         />
       </div>
 

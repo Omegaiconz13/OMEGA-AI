@@ -202,7 +202,7 @@ export function SiteSearch({ onClose }: { onClose: () => void }) {
         <div className="flex items-center justify-between gap-3 border-t border-landing-line px-4 py-3 text-[11px] text-landing-faint sm:px-5">
           <span className="hidden sm:inline">↑↓ navigate · Enter open · Esc close</span>
           <span className="sm:hidden">Tap a result</span>
-          <span>{t("site.searchHint", { defaultValue: "Search is local to this site." })}</span>
+          <span>{t("site.searchHint", { defaultValue: "Searches this site." })}</span>
         </div>
       </div>
     </div>,

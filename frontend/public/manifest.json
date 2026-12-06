@@ -2,7 +2,7 @@
   "id": "/",
   "name": "Omega AI — Trading Research Desk",
   "short_name": "Omega AI",
-  "description": "A local-first trading research desk: ask a market question, run a backtest, inspect the evidence and rehearse a paper trade.",
+  "description": "A web-based trading research desk: ask a market question, run a backtest, inspect the evidence and rehearse a paper trade.",
   "lang": "en",
   "dir": "ltr",
   "start_url": "/agent/chat",

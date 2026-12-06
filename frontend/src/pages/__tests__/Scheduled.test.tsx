@@ -143,7 +143,7 @@ describe("Scheduled page", () => {
     fireEvent.change(screen.getByLabelText("Research prompt"), {
       target: { value: "scan the pre-open movers" },
     });
-    fireEvent.change(screen.getByLabelText("Local time"), { target: { value: "23:30" } });
+    fireEvent.change(screen.getByLabelText("Your time"), { target: { value: "23:30" } });
     fireEvent.submit(screen.getByRole("button", { name: /Schedule run/ }));
 
     await waitFor(() =>
@@ -218,14 +218,14 @@ describe("Scheduled page", () => {
 
     fireEvent.click(await screen.findByRole("button", { name: /Edit scheduled run/ }));
     expect(screen.getByLabelText("Research prompt")).toHaveValue("old briefing");
-    expect(screen.getByLabelText("Local time")).toHaveValue("10:20");
+    expect(screen.getByLabelText("Your time")).toHaveValue("10:20");
     expect(screen.getByLabelText("Delivery channel")).toHaveValue("email");
     expect(await screen.findByLabelText("Recipient email address")).toHaveValue("old@example.com");
 
     fireEvent.change(screen.getByLabelText("Research prompt"), {
       target: { value: "updated briefing" },
     });
-    fireEvent.change(screen.getByLabelText("Local time"), { target: { value: "10:35" } });
+    fireEvent.change(screen.getByLabelText("Your time"), { target: { value: "10:35" } });
     fireEvent.change(screen.getByLabelText("Recipient email address"), {
       target: { value: "new@example.com" },
     });

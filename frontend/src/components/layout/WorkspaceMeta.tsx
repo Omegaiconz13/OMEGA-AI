@@ -38,7 +38,7 @@ const PAGES = [
   {
     prefix: "/history-storage",
     labelKey: "layout.historyStorage",
-    description: "Inspect sessions, reports and the local files this workspace keeps.",
+    description: "Inspect sessions, reports and the files this workspace keeps.",
   },
   {
     prefix: "/scheduled",
@@ -111,7 +111,7 @@ export function WorkspaceMeta() {
 
   usePageMeta(
     page ? t(page.labelKey) : t("layout.agent"),
-    page?.description ?? "Omega AI's local-first trading research workspace.",
+    page?.description ?? "Omega AI's web-based trading research workspace.",
     { noindex: true },
   );
 
