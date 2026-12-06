@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 import { GitCompare, ArrowLeftRight } from "lucide-react";
+import { PageHeader } from "@/components/layout/PageHeader";
 import { cn } from "@/lib/utils";
 import { api, type RunListItem, type RunData, type EquityPoint } from "@/lib/api";
 import { echarts, CHART_GROUP, connectCharts } from "@/lib/echarts";
@@ -326,10 +327,8 @@ export function Compare() {
   const hasData = Boolean(leftData || rightData);
 
   return (
-    <div className="mx-auto max-w-5xl p-8 space-y-6">
-      <h1 className="flex items-center gap-2 text-2xl font-semibold">
-        <GitCompare className="h-5 w-5" aria-hidden="true" /> {t("compare.title")}
-      </h1>
+    <div className="mx-auto flex w-full max-w-5xl flex-col gap-6 p-4 sm:p-6 lg:p-8">
+      <PageHeader icon={GitCompare} title={t("compare.title")} />
 
       {/* Selectors */}
       <div className="flex gap-4 items-end rounded-xl border border-border/60 bg-card p-4 shadow-sm">
@@ -344,7 +343,7 @@ export function Compare() {
           type="button"
           onClick={() => { setLeftId(rightId); setRightId(leftId); }}
           title={i18n.t("compare.swapRuns")}
-          className="mb-1 shrink-0 rounded-md border border-border/60 p-2 text-muted-foreground transition-colors hover:bg-muted/60 hover:text-foreground"
+          className="mb-1 flex size-11 shrink-0 items-center justify-center rounded-md border border-border/60 text-muted-foreground transition-colors hover:bg-muted/60 hover:text-foreground md:size-8"
         >
           <ArrowLeftRight className="h-4 w-4" aria-hidden="true" />
           <span className="sr-only">{i18n.t("compare.swapRuns")}</span>
@@ -386,7 +385,7 @@ export function Compare() {
                   type="button"
                   onClick={() => setRebase(mode.id)}
                   className={cn(
-                    "rounded-full border px-2.5 py-1 transition-colors",
+                    "inline-flex min-h-11 items-center rounded-full border px-2.5 py-1 transition-colors md:min-h-0",
                     rebase === mode.id
                       ? "border-primary/30 bg-primary/10 font-medium text-primary"
                       : "border-border/60 text-muted-foreground hover:bg-muted/60",

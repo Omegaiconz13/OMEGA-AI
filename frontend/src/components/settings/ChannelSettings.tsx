@@ -153,12 +153,12 @@ export function ChannelSettings() {
             <MessageSquareMore className="h-4 w-4 text-primary" />
             <h2 className="text-base font-semibold">{t("settings.channels.title")}</h2>
             {channelsConfig && !channelsConfig.writable ? (
-              <span className="rounded-full bg-warning/10 px-2 py-0.5 text-xs text-warning-foreground">
+              <span className="rounded-full bg-warning/10 px-2 py-0.5 text-xs text-warning">
                 {t("settings.channels.config.notWritableChip")}
               </span>
             ) : null}
             {configFailed ? (
-              <span className="rounded-full bg-warning/10 px-2 py-0.5 text-xs text-warning-foreground">
+              <span className="rounded-full bg-warning/10 px-2 py-0.5 text-xs text-warning">
                 {t("settings.channels.config.loadFailed")}
               </span>
             ) : null}
@@ -170,7 +170,7 @@ export function ChannelSettings() {
             type="button"
             onClick={() => void refreshChannelStatus()}
             disabled={channelBusy}
-            className="inline-flex items-center justify-center gap-2 rounded-md border px-3 py-2 text-sm text-muted-foreground transition hover:bg-muted hover:text-foreground disabled:cursor-not-allowed disabled:opacity-60"
+            className="inline-flex min-h-11 items-center justify-center gap-2 rounded-md border px-3 py-2 text-sm text-muted-foreground transition hover:bg-muted hover:text-foreground disabled:cursor-not-allowed disabled:opacity-60 md:min-h-0"
           >
             {channelRefreshing ? <Loader2 className="h-4 w-4 animate-spin" /> : <RefreshCw className="h-4 w-4" />}
             {t("settings.channels.refresh")}
@@ -179,7 +179,7 @@ export function ChannelSettings() {
             type="button"
             onClick={() => void setChannelsRunning("start")}
             disabled={channelBusy || !channelStatus}
-            className="inline-flex items-center justify-center gap-2 rounded-md bg-primary px-3 py-2 text-sm font-medium text-primary-foreground transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60"
+            className="inline-flex min-h-11 items-center justify-center gap-2 rounded-md bg-primary px-3 py-2 text-sm font-medium text-primary-foreground transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60 md:min-h-0"
           >
             {channelAction === "start" ? <Loader2 className="h-4 w-4 animate-spin" /> : <Play className="h-4 w-4" />}
             {t("settings.channels.start")}
@@ -188,7 +188,7 @@ export function ChannelSettings() {
             type="button"
             onClick={() => void setChannelsRunning("stop")}
             disabled={channelBusy || !channelStatus}
-            className="inline-flex items-center justify-center gap-2 rounded-md border px-3 py-2 text-sm text-muted-foreground transition hover:bg-muted hover:text-foreground disabled:cursor-not-allowed disabled:opacity-60"
+            className="inline-flex min-h-11 items-center justify-center gap-2 rounded-md border px-3 py-2 text-sm text-muted-foreground transition hover:bg-muted hover:text-foreground disabled:cursor-not-allowed disabled:opacity-60 md:min-h-0"
           >
             {channelAction === "stop" ? <Loader2 className="h-4 w-4 animate-spin" /> : <Square className="h-4 w-4" />}
             {t("settings.channels.stop")}
@@ -251,7 +251,7 @@ export function ChannelSettings() {
                             onClick={() => toggleExpanded(name)}
                             aria-expanded={isExpanded}
                             aria-label={t("settings.channels.config.toggleConfig", { name: displayName })}
-                            className="flex items-start gap-2 text-start"
+                            className="flex min-h-11 items-start gap-2 text-start md:min-h-0"
                           >
                             <ChevronRight
                               className={`mt-0.5 h-4 w-4 shrink-0 text-muted-foreground transition-transform ${isExpanded ? "rotate-90" : ""}`}

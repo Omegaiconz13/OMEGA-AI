@@ -1,7 +1,6 @@
 import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { ArrowUpRight, ChevronDown, TrendingUp, Globe, Sparkles, Users, UserCircle2, NotebookPen, Landmark, Gem, Search, WalletCards } from "lucide-react";
-import { BrandMark } from "@/components/common/BrandMark";
+import { ArrowUpRight, ChevronDown, TrendingUp, Globe, Users, UserCircle2, NotebookPen, Landmark, Gem, Search, WalletCards } from "lucide-react";
 
 interface Example {
   titleKey: string;
@@ -44,7 +43,7 @@ const CATEGORIES: Category[] = [
   },
   {
     labelKey: "welcome.categories.researchAnalysis",
-    icon: <Sparkles className="h-4 w-4" />,
+    icon: <Search className="h-4 w-4" />,
     examples: [
       {
         titleKey: "welcome.examples.multiFactorAlpha",
@@ -261,9 +260,7 @@ export function WelcomeScreen({ onExample }: Props) {
   const examplesTriggerRef = useRef<HTMLButtonElement>(null);
 
   return (
-    <div className="w-full px-4 pb-14 pt-6 text-start">
-      <BrandMark className="mb-8 h-6 w-6" />
-
+    <div className="w-full px-4 pb-14 pt-10 text-start sm:pt-12">
       <h1 className="font-serif text-[38px] font-normal leading-[1.08] tracking-[-0.025em] sm:text-[52px]">
         {t(greetingKey as any)}
       </h1>
@@ -272,7 +269,7 @@ export function WelcomeScreen({ onExample }: Props) {
       </p>
 
       <div className="mt-10 border-y border-border/70 py-5">
-        <span className="mb-3 block text-xs font-semibold uppercase tracking-[0.16em] text-muted-foreground">
+        <span className="mb-3 block text-xs font-medium text-muted-foreground">
           {t("welcome.quickActions" as any)}
         </span>
         <div
@@ -293,17 +290,15 @@ export function WelcomeScreen({ onExample }: Props) {
                 }}
                 className={
                   isActive
-                    ? "group flex min-h-24 items-center justify-between rounded-xl border border-primary/35 bg-primary/[0.08] px-4 py-3 text-start text-primary shadow-sm transition-all hover:border-primary/50 hover:bg-primary/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
-                    : "group flex min-h-24 items-center justify-between rounded-xl border border-border/70 bg-card/70 px-4 py-3 text-start transition-all hover:-translate-y-0.5 hover:border-primary/40 hover:bg-card hover:shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
+                    ? "group flex min-h-20 items-center justify-between gap-3 rounded-lg border border-brand/40 bg-brand/10 px-3.5 py-3 text-start text-brand transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40"
+                    : "group flex min-h-20 items-center justify-between gap-3 rounded-lg border border-border/70 bg-card px-3.5 py-3 text-start transition-colors hover:border-brand/30 hover:bg-muted/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40"
                 }
               >
-                <span className="flex items-center gap-2 text-sm font-medium">
-                  <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-muted/70 text-muted-foreground transition-colors group-hover:text-primary">
-                    {action.icon}
-                  </span>
-                  {t(action.titleKey as any)}
+                <span className="flex min-w-0 items-center gap-2.5 text-sm font-medium">
+                  <span className="shrink-0 text-brand">{action.icon}</span>
+                  <span className="truncate">{t(action.titleKey as any)}</span>
                 </span>
-                <ArrowUpRight className="h-4 w-4 shrink-0 text-muted-foreground/60 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 rtl:-scale-x-100 rtl:group-hover:-translate-x-0.5" aria-hidden="true" />
+                <ArrowUpRight className="h-4 w-4 shrink-0 text-muted-foreground/50 transition-colors group-hover:text-foreground rtl:-scale-x-100" aria-hidden="true" />
               </button>
             );
           })}
@@ -313,45 +308,54 @@ export function WelcomeScreen({ onExample }: Props) {
         </p>
       </div>
 
-      <section aria-labelledby="welcome-featured-heading" className="mt-8">
-        <h2
-          id="welcome-featured-heading"
-          className="mb-3 text-xs font-semibold uppercase tracking-[0.16em] text-muted-foreground"
-        >
-          {t("welcome.featured" as any)}
-        </h2>
-        <ul className="grid grid-cols-[repeat(auto-fit,minmax(12rem,1fr))] gap-2">
-          {FEATURED_EXAMPLES.map(({ category, example }) => (
-            <li key={example.titleKey} className="flex">
-              <button
-                type="button"
-                onClick={() => onExample(t(example.promptKey as any))}
-                className="group flex w-full flex-col rounded-xl border border-border/70 bg-card/50 p-4 text-start transition-all hover:-translate-y-0.5 hover:border-primary/40 hover:bg-card hover:shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
-              >
-                <span className="text-[11px] uppercase tracking-[0.14em] text-muted-foreground/70">{t(category.labelKey as any)}</span>
-                <span className="mt-1.5 text-sm font-medium leading-6 transition-colors group-hover:text-primary">{t(example.titleKey as any)}</span>
-                <span className="mt-1 text-xs leading-5 text-muted-foreground">{t(example.descKey as any)}</span>
-              </button>
-            </li>
-          ))}
-        </ul>
-      </section>
+      <div className="mt-10">
+        <div className="mb-2 flex items-center justify-between gap-4">
+          <h2
+            id="welcome-featured-heading"
+            className="text-xs font-medium text-muted-foreground"
+          >
+            {t("welcome.featured" as any)}
+          </h2>
+          <button
+            ref={examplesTriggerRef}
+            type="button"
+            aria-expanded={isExamplesOpen}
+            aria-controls="welcome-example-library"
+            onClick={() => setIsExamplesOpen((open) => !open)}
+            className="inline-flex min-h-11 items-center gap-1.5 text-xs text-muted-foreground transition-colors hover:text-foreground md:min-h-0"
+          >
+            <span>{t("welcome.browseAllExamples" as any)}</span>
+            <ChevronDown
+              className={`h-4 w-4 transition-transform duration-300 ${isExamplesOpen ? "rotate-180" : ""}`}
+              aria-hidden="true"
+            />
+          </button>
+        </div>
 
-      <div className="mt-8">
-        <button
-          ref={examplesTriggerRef}
-          type="button"
-          aria-expanded={isExamplesOpen}
-          aria-controls="welcome-example-library"
-          onClick={() => setIsExamplesOpen((open) => !open)}
-          className="inline-flex items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground"
-        >
-          <span>{t("welcome.browseAllExamples" as any)}</span>
-          <ChevronDown
-            className={`h-4 w-4 transition-transform duration-300 ${isExamplesOpen ? "rotate-180" : ""}`}
-            aria-hidden="true"
-          />
-        </button>
+        <section aria-labelledby="welcome-featured-heading">
+          <ul className="divide-y divide-border/60 border-y border-border/70">
+            {FEATURED_EXAMPLES.map(({ category, example }) => (
+              <li key={example.titleKey}>
+                <button
+                  type="button"
+                  onClick={() => onExample(t(example.promptKey as any))}
+                  className="group grid w-full gap-1.5 py-4 text-start transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40 sm:grid-cols-[10rem_1fr_auto] sm:items-start sm:gap-4"
+                >
+                  <span className="text-xs font-medium leading-5 text-muted-foreground">{t(category.labelKey as any)}</span>
+                  <span className="min-w-0">
+                    <span className="block text-sm font-medium leading-5 transition-colors group-hover:text-brand">
+                      {t(example.titleKey as any)}
+                    </span>
+                    <span className="mt-1 block text-xs leading-5 text-muted-foreground">
+                      {t(example.descKey as any)}
+                    </span>
+                  </span>
+                  <ArrowUpRight className="mt-0.5 hidden h-4 w-4 text-muted-foreground/40 transition-colors group-hover:text-foreground rtl:-scale-x-100 sm:block" aria-hidden="true" />
+                </button>
+              </li>
+            ))}
+          </ul>
+        </section>
 
         <div
           id="welcome-example-library"
@@ -386,8 +390,8 @@ export function WelcomeScreen({ onExample }: Props) {
                     onClick={() => setActiveCategory(index)}
                     className={
                       index === activeCategory
-                        ? "inline-flex items-center gap-1.5 rounded-full border border-primary/30 bg-primary/10 px-3 py-1.5 text-xs font-medium text-primary"
-                        : "inline-flex items-center gap-1.5 rounded-full border border-transparent px-3 py-1.5 text-xs text-muted-foreground transition-colors hover:border-border/60 hover:text-foreground"
+                        ? "inline-flex min-h-11 items-center gap-1.5 rounded-md border border-border/70 bg-muted/60 px-2.5 py-1.5 text-xs font-medium text-foreground md:min-h-0"
+                        : "inline-flex min-h-11 items-center gap-1.5 rounded-md border border-transparent px-2.5 py-1.5 text-xs text-muted-foreground transition-colors hover:border-border/60 hover:text-foreground md:min-h-0"
                     }
                   >
                     {cat.icon}
@@ -402,7 +406,7 @@ export function WelcomeScreen({ onExample }: Props) {
                     type="button"
                     tabIndex={isExamplesOpen ? 0 : -1}
                     onClick={() => onExample(t(ex.promptKey as any))}
-                    className="block w-full rounded-xl border border-border/60 px-3 py-2.5 text-start transition-colors hover:border-primary/40 hover:bg-muted/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
+                    className="block w-full rounded-lg border border-border/70 px-3 py-2.5 text-start transition-colors hover:border-brand/30 hover:bg-muted/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40"
                   >
                     <span className="text-sm font-medium leading-snug text-foreground">{t(ex.titleKey as any)}</span>
                     <span className="mt-0.5 block text-xs leading-snug text-muted-foreground">{t(ex.descKey as any)}</span>

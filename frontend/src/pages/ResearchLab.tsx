@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Link } from "react-router";
 import { useTranslation } from "react-i18next";
 import { Download, FlaskConical, Loader2 } from "lucide-react";
+import { PageHeader } from "@/components/layout/PageHeader";
 import { api, type LabCatalog, type LabJob, type LabResult, type LabAction } from "@/lib/api";
 
 const field = "w-full rounded-lg border bg-background px-3 py-2 text-sm";
@@ -164,7 +165,7 @@ export function ResearchLab() {
   }
 
   return <div className="mx-auto max-w-7xl space-y-6 p-6 lg:p-8">
-    <header className="border-b pb-6"><h1 className="flex items-center gap-3 text-2xl font-semibold"><FlaskConical className="h-6 w-6 text-primary" />{t("researchLab.title")}</h1><p className="mt-2 max-w-3xl text-sm text-muted-foreground">{t("researchLab.subtitle")}</p></header>
+    <PageHeader icon={FlaskConical} title={t("researchLab.title")} description={t("researchLab.subtitle")} />
     <div role="tablist" aria-label={t("researchLab.title")} className="flex flex-wrap gap-2">{(["cost_sensitivity", "walk_forward", "factor_audit", "replay"] as const).map((name) =>
       <button key={name} role="tab" aria-selected={action === name} disabled={busy} onClick={() => { generation.current += 1; setAction(name); history.replaceState(null, "", location.pathname); if ((name === "replay" && !sourceRun?.has_trace) || (name !== "replay" && !sourceRun?.has_prices)) setSource(catalog.runs.find((run) => name === "replay" ? run.has_trace : run.has_prices)?.id ?? ""); setJob(null); setError(null); }} className={`rounded-full border px-4 py-2 text-sm ${action === name ? "border-primary/40 bg-primary/10 text-primary" : "text-muted-foreground"}`}>{t(`researchLab.${name}`)}</button>)}</div>
     <form onSubmit={(event) => void submit(event)} className="space-y-4 rounded-xl border bg-card p-5">

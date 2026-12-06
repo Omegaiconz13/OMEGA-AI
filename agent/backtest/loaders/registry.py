@@ -53,6 +53,7 @@ VALID_SOURCES: set[str] = {
     "alphavantage",
     "tiingo",
     "fmp",
+    "lse_data",
     "gildata",
     "india_broker",
     "pykrx",
@@ -116,6 +117,7 @@ def _ensure_registered() -> None:
             "backtest.loaders.finnhub_loader",
             "backtest.loaders.alphavantage_loader",
             "backtest.loaders.tiingo_loader",
+            "backtest.loaders.lse_data_loader",
             "backtest.loaders.fmp_loader",
             "backtest.loaders.gildata_loader",
             "backtest.loaders.india_broker_loader",
@@ -198,6 +200,10 @@ FALLBACK_CHAINS: dict[str, list[str]] = {
         "finnhub",
         "alphavantage",
         "longbridge",
+        # LSE Data keys on a per-plan API key and serves deep US intraday
+        # history, so it sits after the keyed daily providers and before the
+        # token-free A-share family.
+        "lse_data",
         "akshare",
         "local",
     ],
@@ -218,16 +224,18 @@ FALLBACK_CHAINS: dict[str, list[str]] = {
     "india_equity": ["yahoo", "yfinance", "india_broker", "local"],
     "jp_equity": ["yahoo", "yfinance", "local"],
     "kr_equity": ["pykrx", "yahoo", "yfinance", "local"],
-    # TSX (.TO) / TSX Venture (.V): direct Yahoo first, SDK fallback second.
-    "ca_equity": ["yahoo", "yfinance", "local"],
+    # TSX (.TO) / TSX Venture (.V): direct Yahoo first, SDK fallback second,
+    # then LSE Data on a configured key.
+    "ca_equity": ["yahoo", "yfinance", "lse_data", "local"],
     # Argentina (BYMA .BA): Yahoo public chart first, yfinance fallback.
     "ar_equity": ["yahoo", "yfinance", "local"],
     # Brazil (B3 .SA): Yahoo public chart (adjusted) first, yfinance second,
     # then the official B3 COTAHIST files (unadjusted, daily, every listed
     # instrument) synced by ``vibe-trading br-data sync``.
     "br_equity": ["yahoo", "yfinance", "b3_cotahist", "local"],
-    # UK (LSE .L): direct Yahoo first, SDK fallback second.
-    "uk_equity": ["yahoo", "yfinance", "local"],
+    # UK (LSE .L): direct Yahoo first, SDK fallback second, then LSE Data on a
+    # configured key (the exchange's own vendor feed, priced in pence).
+    "uk_equity": ["yahoo", "yfinance", "lse_data", "local"],
     # Vietnam (.VN): Yahoo lists HOSE only — HNX and UPCOM are unsupported,
     # so those two are reachable only through the user's local files.
     "vietnam_equity": ["yahoo", "yfinance", "local"],
@@ -238,7 +246,7 @@ FALLBACK_CHAINS: dict[str, list[str]] = {
     # (.MI), SIX (.SW) and Warsaw (.WA). Yahoo carries each suffix verbatim.
     "europe_equity": ["yahoo", "yfinance", "local"],
     # OKX first (native), then dedicated Binance, then generic CCXT / Yahoo.
-    "crypto": ["okx", "binance", "ccxt", "yfinance", "local"],
+    "crypto": ["okx", "binance", "ccxt", "yfinance", "lse_data", "local"],
     # tushare led this chain while implementing no futures endpoint at all
     # (#1395): ``resolve_loader`` walks FALLBACK_CHAINS and never consults a
     # loader's ``markets`` set, so trimming that set alone would have left
@@ -250,7 +258,7 @@ FALLBACK_CHAINS: dict[str, list[str]] = {
     "macro": ["akshare", "tushare", "local"],
     # mt5 leads when a local MetaTrader 5 terminal is attached (Windows-only,
     # broker feed); otherwise it reports unavailable and the chain proceeds.
-    "forex": ["mt5", "akshare", "yfinance", "local"],
+    "forex": ["mt5", "akshare", "yfinance", "lse_data", "local"],
     # Yahoo index symbols (^SPX, ^NDX, ^FTSE, ^VIX, ...): served verbatim by
     # the public chart endpoint, same as the =F/=X conventions.
     "index": ["yahoo", "yfinance", "local"],
@@ -286,6 +294,8 @@ PRICE_CALIBER_BY_SOURCE: dict[str, str] = {
     "gildata": "split_dividend",  # StockDailyQuote restorationStatus=1 (前复权), measured vs live payload
     # Split-adjusted only.
     "pykrx": "split",  # get_market_ohlcv_by_date(adjusted=True), Naver-backed
+    # LSE Data: adjusted=1 scales prices and split volumes, never dividends.
+    "lse_data": "split",
     # Unadjusted.
     "sina": "raw",
     "alphavantage": "raw",  # TIME_SERIES_DAILY, not the _ADJUSTED endpoint

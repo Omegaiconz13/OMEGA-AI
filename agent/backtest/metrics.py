@@ -37,6 +37,10 @@ _TRADING_DAYS = {
     # US / international equity
     "yahoo": 252, "finnhub": 252, "alphavantage": 252, "tiingo": 252,
     "fmp": 252, "stooq": 252, "longbridge": 252,
+    # LSE Data: US/UK/CA equity sessions (252) plus 24/5 forex and 24/7 crypto
+    # under the same key; annualised on the equity calendar like yahoo, which
+    # also serves every one of those markets from a single source name.
+    "lse_data": 252,
     # resampling sources (local files / paid data — interval depends on source
     # data granularity; model as US equity session as a conservative default)
     "local": 252,
@@ -61,6 +65,9 @@ _BARS_PER_DAY = {
     "1m":  {"yfinance": 390, "yahoo": 390, "finnhub": 390, "alphavantage": 390,
             "tiingo": 390, "fmp": 390, "stooq": 390, "longbridge": 390,
             "local": 390,
+            # LSE Data serves every market below from one source name; the US
+            # 6.5h session (390 1m bars) is the table's convention for that.
+            "lse_data": 390,
             # A-share equity (4.0h session)
             "tushare": 240, "gildata": 240, "akshare": 240, "baostock": 240, "tencent": 240,
             "eastmoney": 240, "sina": 240, "futu": 240,
@@ -79,6 +86,7 @@ _BARS_PER_DAY = {
     "5m":  {"yfinance": 78,  "yahoo": 78,  "finnhub": 78,  "alphavantage": 78,
             "tiingo": 78,  "fmp": 78,  "stooq": 78,  "longbridge": 78,
             "local": 78,
+            "lse_data": 78,
             "tushare": 48, "gildata": 48,  "akshare": 48,  "baostock": 48,  "tencent": 48,
             "eastmoney": 48,  "sina": 48,  "futu": 48,
             "okx": 288,  "ccxt": 288,  "binance": 288,
@@ -92,6 +100,7 @@ _BARS_PER_DAY = {
     "15m": {"yfinance": 26,  "yahoo": 26,  "finnhub": 26,  "alphavantage": 26,
             "tiingo": 26,  "fmp": 26,  "stooq": 26,  "longbridge": 26,
             "local": 26,
+            "lse_data": 26,
             "tushare": 16, "gildata": 16,  "akshare": 16,  "baostock": 16,  "tencent": 16,
             "eastmoney": 16,  "sina": 16,  "futu": 16,
             "okx": 96,   "ccxt": 96,   "binance": 96,
@@ -105,6 +114,7 @@ _BARS_PER_DAY = {
     "30m": {"yfinance": 13,  "yahoo": 13,  "finnhub": 13,  "alphavantage": 13,
             "tiingo": 13,  "fmp": 13,  "stooq": 13,  "longbridge": 13,
             "local": 13,
+            "lse_data": 13,
             "tushare": 8, "gildata": 8,   "akshare": 8,   "baostock": 8,   "tencent": 8,
             "eastmoney": 8,   "sina": 8,   "futu": 8,
             "okx": 48,   "ccxt": 48,   "binance": 48,
@@ -118,6 +128,7 @@ _BARS_PER_DAY = {
     "1H":  {"yfinance": 7,   "yahoo": 7,   "finnhub": 7,   "alphavantage": 7,
             "tiingo": 7,   "fmp": 7,   "stooq": 7,   "longbridge": 7,
             "local": 7,
+            "lse_data": 7,
             "tushare": 4, "gildata": 4,   "akshare": 4,   "baostock": 4,   "tencent": 4,
             "eastmoney": 4,   "sina": 4,   "futu": 4,
             "okx": 24,   "ccxt": 24,   "binance": 24,
@@ -131,6 +142,7 @@ _BARS_PER_DAY = {
     "4H":  {"yfinance": 2,   "yahoo": 2,   "finnhub": 2,   "alphavantage": 2,
             "tiingo": 2,   "fmp": 2,   "stooq": 2,   "longbridge": 2,
             "local": 2,
+            "lse_data": 2,
             "tushare": 1,   "gildata": 1,  "akshare": 1,   "baostock": 1,   "tencent": 1,
             "eastmoney": 1,   "sina": 1,   "futu": 1,
             "okx": 6,    "ccxt": 6,    "binance": 6,
@@ -144,6 +156,7 @@ _BARS_PER_DAY = {
     "1D":  {"yfinance": 1,   "yahoo": 1,   "finnhub": 1,   "alphavantage": 1,
             "tiingo": 1,   "fmp": 1,   "stooq": 1,   "longbridge": 1,
             "local": 1,
+            "lse_data": 1,
             "tushare": 1,   "gildata": 1,  "akshare": 1,   "baostock": 1,   "tencent": 1,
             "eastmoney": 1,   "sina": 1,   "futu": 1,
             "okx": 1,    "ccxt": 1,    "binance": 1,

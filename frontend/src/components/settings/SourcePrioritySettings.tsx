@@ -201,7 +201,7 @@ export function SourcePrioritySettings() {
             </label>
 
             {activeEntry?.override_invalid ? (
-              <div className="rounded-md border border-warning/40 bg-warning/10 px-3 py-2 text-sm text-warning-foreground">
+              <div className="rounded-md border border-warning/40 bg-warning/10 px-3 py-2 text-sm text-warning">
                 {t("settings.sourcePriority.invalidOverrideWarning", {
                   envVar: activeEntry.env_var,
                 })}
@@ -222,7 +222,7 @@ export function SourcePrioritySettings() {
                       onClick={() => move(activeMarket, index, -1)}
                       disabled={index === 0 || saving}
                       aria-label={`${t("settings.sourcePriority.moveUp")}: ${source}`}
-                      className="rounded p-1.5 hover:bg-muted disabled:opacity-30"
+                      className="flex size-11 items-center justify-center rounded hover:bg-muted disabled:opacity-30 md:size-7"
                     >
                       <ArrowUp className="h-4 w-4" />
                     </button>
@@ -231,7 +231,7 @@ export function SourcePrioritySettings() {
                       onClick={() => move(activeMarket, index, 1)}
                       disabled={index === activeDraft.length - 1 || saving}
                       aria-label={`${t("settings.sourcePriority.moveDown")}: ${source}`}
-                      className="rounded p-1.5 hover:bg-muted disabled:opacity-30"
+                      className="flex size-11 items-center justify-center rounded hover:bg-muted disabled:opacity-30 md:size-7"
                     >
                       <ArrowDown className="h-4 w-4" />
                     </button>
@@ -245,7 +245,7 @@ export function SourcePrioritySettings() {
                 type="button"
                 onClick={resetActive}
                 disabled={isDefaultOrder || saving}
-                className="inline-flex items-center gap-2 rounded-md border px-3 py-2 text-sm transition hover:bg-muted disabled:cursor-not-allowed disabled:opacity-60"
+                className="inline-flex min-h-11 items-center gap-2 rounded-md border px-3 py-2 text-sm transition hover:bg-muted disabled:cursor-not-allowed disabled:opacity-60 md:min-h-0"
               >
                 <RotateCcw className="h-4 w-4" />
                 {t("settings.sourcePriority.resetToDefault")}
@@ -254,7 +254,7 @@ export function SourcePrioritySettings() {
                 type="button"
                 onClick={submit}
                 disabled={loading || saving}
-                className="inline-flex items-center justify-center gap-2 rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-70"
+                className="inline-flex min-h-11 items-center justify-center gap-2 rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-70 md:min-h-0"
               >
                 {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
                 {saving ? t("settings.saving") : t("settings.save")}
@@ -276,7 +276,7 @@ export function SourcePrioritySettings() {
               {t("settings.sourcePriority.howItWorksTitle")}
             </div>
             <p>{t("settings.sourcePriority.howItWorks")}</p>
-            <p className="mt-3 rounded-md border border-warning/40 bg-warning/10 px-2 py-1.5 text-xs text-warning-foreground">
+            <p className="mt-3 rounded-md border border-warning/40 bg-warning/10 px-2 py-1.5 text-xs text-warning">
               {t("settings.sourcePriority.caliberCaveat")}
             </p>
             {activeEntry ? (

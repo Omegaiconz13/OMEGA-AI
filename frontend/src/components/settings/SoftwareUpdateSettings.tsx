@@ -50,7 +50,7 @@ export function SoftwareUpdateSettings() {
     <section className="space-y-3 rounded-lg border bg-card p-5" aria-label={t("updates.title")}>
       <h2 className="text-lg font-semibold">{t("updates.title")}</h2>
       <p className="text-sm text-muted-foreground">{t("updates.preserve")}</p>
-      <button type="button" disabled={busy} onClick={() => void check()} className="rounded-md border px-3 py-2 text-sm disabled:opacity-50">
+      <button type="button" disabled={busy} onClick={() => void check()} className="min-h-11 rounded-md border px-3 py-2 text-sm disabled:opacity-50 md:min-h-0">
         {t(busy ? "updates.working" : "updates.check")}
       </button>
       <div aria-live="polite" className="space-y-2 text-sm">

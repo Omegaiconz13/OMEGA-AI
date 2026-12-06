@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { RebalanceProposal } from "@/components/portfolio/RebalanceProposal";
 import { useTranslation } from "react-i18next";
+import { PageHeader } from "@/components/layout/PageHeader";
 import {
   AlertTriangle,
   CheckCircle2,
@@ -346,36 +347,34 @@ export function Portfolio() {
   return (
     <div className="min-h-screen p-4 sm:p-6 lg:p-8">
       <div className="mx-auto flex w-full max-w-[1500px] flex-col gap-6">
-        <header className="flex flex-col gap-4 border-b pb-6 xl:flex-row xl:items-end xl:justify-between">
-          <div>
-            <div className="mb-3 inline-flex items-center gap-2 rounded-full border bg-card px-3 py-1 text-xs text-muted-foreground">
-              <ShieldCheck className="h-3.5 w-3.5 text-positive" />
-              {t("portfolio.page.badge")}
-            </div>
-            <h1 className="text-3xl font-semibold tracking-tight">{t("portfolio.page.title")}</h1>
-            <p className="mt-2 text-sm text-muted-foreground">{t("portfolio.page.subtitle")}</p>
-            {snapshot?.fx && Number.isFinite(snapshot.fx.usd_cny) ? (
-              <p className="mt-2 text-xs text-muted-foreground">
-                {t(snapshot.fx.stale ? "portfolio.page.fxCached" : "portfolio.page.fxFresh", { rate: snapshot.fx.usd_cny.toFixed(4) })}{snapshot.fx.as_of ? ` · ${snapshot.fx.as_of}` : ""}
-              </p>
-            ) : null}
-          </div>
-          <div className="flex flex-wrap gap-2">
-            <button onClick={() => setEditorOpen(true)} className="inline-flex items-center gap-2 rounded-md border bg-card px-4 py-2 text-sm">
-              <Settings2 className="h-4 w-4" />{t("portfolio.page.manageAccounts")}
-            </button>
-            <button onClick={() => void download()} disabled={!snapshot} className="inline-flex items-center gap-2 rounded-md border bg-card px-4 py-2 text-sm disabled:opacity-50">
-              <Download className="h-4 w-4" />{t("portfolio.page.exportCsv")}
-            </button>
-            <button onClick={() => void downloadResearchSnapshot()} disabled={!snapshot} className="inline-flex items-center gap-2 rounded-md border bg-card px-4 py-2 text-sm disabled:opacity-50" title={t("portfolio.page.researchSnapshotHint")}>
-              <Download className="h-4 w-4" />{t("portfolio.page.exportResearch")}
-            </button>
-            <button onClick={() => void refresh()} disabled={refreshing || reconnectingSource !== null} className="inline-flex items-center gap-2 rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground disabled:opacity-50">
-              {refreshing ? <Loader2 className="h-4 w-4 animate-spin" /> : <RefreshCw className="h-4 w-4" />}
-              {refreshing ? t("portfolio.page.refreshing") : t("portfolio.page.refreshAll")}
-            </button>
-          </div>
-        </header>
+        <PageHeader
+          badge={<><ShieldCheck className="h-3.5 w-3.5 text-muted-foreground" aria-hidden="true" />{t("portfolio.page.badge")}</>}
+          title={t("portfolio.page.title")}
+          description={t("portfolio.page.subtitle")}
+          actions={
+            <>
+              <button onClick={() => setEditorOpen(true)} className="inline-flex min-h-11 items-center gap-2 rounded-md border bg-card px-4 py-2 text-sm transition hover:bg-muted md:min-h-9">
+                <Settings2 className="h-4 w-4" />{t("portfolio.page.manageAccounts")}
+              </button>
+              <button onClick={() => void download()} disabled={!snapshot} className="inline-flex min-h-11 items-center gap-2 rounded-md border bg-card px-4 py-2 text-sm transition hover:bg-muted disabled:opacity-50 md:min-h-9">
+                <Download className="h-4 w-4" />{t("portfolio.page.exportCsv")}
+              </button>
+              <button onClick={() => void downloadResearchSnapshot()} disabled={!snapshot} className="inline-flex min-h-11 items-center gap-2 rounded-md border bg-card px-4 py-2 text-sm transition hover:bg-muted disabled:opacity-50 md:min-h-9" title={t("portfolio.page.researchSnapshotHint")}>
+                <Download className="h-4 w-4" />{t("portfolio.page.exportResearch")}
+              </button>
+              <button onClick={() => void refresh()} disabled={refreshing || reconnectingSource !== null} className="inline-flex min-h-11 items-center gap-2 rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition hover:opacity-90 disabled:opacity-50 md:min-h-9">
+                {refreshing ? <Loader2 className="h-4 w-4 animate-spin" /> : <RefreshCw className="h-4 w-4" />}
+                {refreshing ? t("portfolio.page.refreshing") : t("portfolio.page.refreshAll")}
+              </button>
+            </>
+          }
+        >
+          {snapshot?.fx && Number.isFinite(snapshot.fx.usd_cny) ? (
+            <p className="text-xs text-muted-foreground">
+              {t(snapshot.fx.stale ? "portfolio.page.fxCached" : "portfolio.page.fxFresh", { rate: snapshot.fx.usd_cny.toFixed(4) })}{snapshot.fx.as_of ? ` · ${snapshot.fx.as_of}` : ""}
+            </p>
+          ) : null}
+        </PageHeader>
 
         {error ? <div className="flex items-start gap-2 rounded-lg border border-danger/30 bg-danger/5 p-4 text-sm text-danger"><AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />{error}</div> : null}
         {refreshing && refreshState ? <RefreshProgress state={refreshState} settings={portfolioSettings} /> : null}
@@ -386,7 +385,7 @@ export function Portfolio() {
             <WalletCards className="mx-auto h-8 w-8 text-muted-foreground" />
             <h2 className="mt-4 font-medium">{t("portfolio.page.emptyTitle")}</h2>
             <p className="mt-2 text-sm text-muted-foreground">{t("portfolio.page.emptyBody")}</p>
-            <button onClick={() => setEditorOpen(true)} className="mt-5 inline-flex items-center gap-2 rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground"><Settings2 className="h-4 w-4" />{t("portfolio.page.emptyAction")}</button>
+            <button onClick={() => setEditorOpen(true)} className="mt-5 inline-flex min-h-11 items-center gap-2 rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground md:min-h-0"><Settings2 className="h-4 w-4" />{t("portfolio.page.emptyAction")}</button>
           </section>
         ) : null}
 

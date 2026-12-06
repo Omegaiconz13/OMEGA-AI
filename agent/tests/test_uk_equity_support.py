@@ -77,7 +77,7 @@ class TestUKSettlementContract:
 
 class TestUKFallbackChain:
     def test_uk_chain_prefers_yahoo(self) -> None:
-        assert FALLBACK_CHAINS["uk_equity"] == ["yahoo", "yfinance", "local"]
+        assert FALLBACK_CHAINS["uk_equity"] == ["yahoo", "yfinance", "lse_data", "local"]
 
     def test_uk_chain_is_a_member_of_global_routing(self) -> None:
         # get_market_data's _chain_for resolves any source in any chain;

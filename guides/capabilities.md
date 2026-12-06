@@ -2,7 +2,7 @@
 
 ## 📡 Data Sources & Smart Fallback
 
-The `get_market_data` tool supports **26 market-data sources**. With `source: "auto"`, it infers the market from the symbol and tries that market’s configured chain. Some sources require credentials, a local terminal or your own files.
+The `get_market_data` tool supports **27 market-data sources**. With `source: "auto"`, it infers the market from the symbol and tries that market’s configured chain. Some sources require credentials, a local terminal or your own files.
 
 | Source | Markets | Auth | Role |
 |--------|---------|------|------|
@@ -461,7 +461,7 @@ Vibe-Trading/
 │   │
 │   └── backtest/                   # Backtest engines
 │       ├── engines/                #   12 engines + composite cross-market engine + options_portfolio
-│       ├── loaders/                #   26 sources: tushare, okx, nobitex, wallex, binance, yfinance, akshare, baostock, tencent, ccxt, futu, pykrx, local, eastmoney, sina, stooq, yahoo, finnhub, alphavantage, tiingo, fmp, longbridge, mt5, india_broker, gildata, b3_cotahist
+│       ├── loaders/                #   27 sources: tushare, okx, nobitex, wallex, binance, yfinance, akshare, baostock, tencent, ccxt, futu, pykrx, local, eastmoney, sina, stooq, yahoo, finnhub, alphavantage, tiingo, fmp, longbridge, mt5, india_broker, gildata, lse_data, b3_cotahist
 │       │   ├── base.py             #   DataLoader Protocol
 │       │   └── registry.py         #   Registry + auto-fallback chains
 │       └── optimizers/             #   MVO, equal vol, max div, risk parity

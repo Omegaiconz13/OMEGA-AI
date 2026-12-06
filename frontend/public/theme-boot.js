@@ -1,23 +1,21 @@
+// Apply the saved appearance before first paint. Dark remains the default for
+// existing installations; light and system are explicit choices from Settings.
 (() => {
   const root = document.documentElement;
-  let savedTheme = null;
-
+  let preference = "dark";
   try {
-    savedTheme = window.localStorage.getItem("qa-theme");
+    const saved = localStorage.getItem("qa-theme");
+    if (saved === "light" || saved === "dark" || saved === "system") preference = saved;
   } catch {
-    // Storage can be unavailable in restricted iframes and WebViews.
+    // Storage can be unavailable in a private frame; keep the dark default.
   }
-
-  let prefersDark = false;
-  if (savedTheme !== "dark" && savedTheme !== "light" && typeof window.matchMedia === "function") {
-    try {
-      prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
-    } catch {
-      // Fall back to light when the media-query API is present but unusable.
-    }
-  }
-
-  const dark = savedTheme === "dark" || (savedTheme !== "light" && prefersDark);
+  const systemDark =
+    typeof window.matchMedia === "function" &&
+    window.matchMedia("(prefers-color-scheme: dark)").matches;
+  const dark = preference === "light" ? false : preference === "system" ? systemDark : true;
   root.classList.toggle("dark", dark);
+  root.dataset.theme = dark ? "dark" : "light";
   root.style.colorScheme = dark ? "dark" : "light";
+  const themeColor = document.querySelector('meta[name="theme-color"]');
+  if (themeColor) themeColor.setAttribute("content", dark ? "#000000" : "#f7f5f2");
 })();

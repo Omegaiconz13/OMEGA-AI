@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { api, type CustomProviderProfile } from "@/lib/api";
+import { PasswordInput } from "@/components/common/PasswordInput";
 
 interface Draft {
   id: string;
@@ -176,7 +177,7 @@ export function CustomProviderManager({ onActivated }: { onActivated?: () => voi
         </div>
         <div className="grid gap-2">
           <label htmlFor="custom-provider-api-key" className={labelClass}><KeyRound className="me-1 inline h-3.5 w-3.5" aria-hidden="true" />{t("customProviders.key")}</label>
-          <input id="custom-provider-api-key" disabled={testing || saving} value={draft.api_key} onChange={(event) => update("api_key", event.target.value)} className={`${fieldClass} font-mono`} placeholder={t("customProviders.keyPlaceholder")} type="password" autoComplete="new-password" />
+          <PasswordInput id="custom-provider-api-key" disabled={testing || saving} value={draft.api_key} onChange={(event) => update("api_key", event.target.value)} className={`${fieldClass} font-mono`} placeholder={t("customProviders.keyPlaceholder")} autoComplete="new-password" />
         </div>
       </div>
 

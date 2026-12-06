@@ -228,6 +228,12 @@ from src.api.settings_routes import (  # noqa: F401, E402
 from src.api.custom_provider_routes import register_custom_provider_routes  # noqa: E402
 register_custom_provider_routes(app, require_local_or_auth, require_settings_write_auth)
 
+from src.api.pixel_office_routes import register_pixel_office_routes  # noqa: E402
+register_pixel_office_routes(app, require_local_or_auth, require_settings_write_auth)
+
+from src.api.extensions_routes import register_extensions_routes  # noqa: E402
+register_extensions_routes(app, require_auth, require_settings_write_auth)
+
 from src.api.strategy_adaptation_routes import register_strategy_adaptation_routes  # noqa: E402
 register_strategy_adaptation_routes(app, require_settings_write_auth)
 
@@ -269,6 +275,10 @@ register_portfolio_routes(app)
 from src.api.paper_trade_routes import register_paper_trade_routes  # noqa: E402
 register_paper_trade_routes(app)
 
+# --- Trade journal (shared with the trade_journal agent tool) ---
+from src.api.journal_routes import register_journal_routes  # noqa: E402
+register_journal_routes(app)
+
 from src.api.connection_routes import register_connection_routes  # noqa: E402
 register_connection_routes(app)
 
@@ -309,6 +319,9 @@ register_alpha_routes(app)
 # --- Options analysis ---
 from src.api.options_routes import register_options_routes  # noqa: E402
 register_options_routes(app)
+
+from src.api.charts_routes import register_charts_routes  # noqa: E402
+register_charts_routes(app, require_local_or_auth)
 
 from src.api.shannon_routes import register_shannon_routes  # noqa: E402
 register_shannon_routes(app, require_auth)

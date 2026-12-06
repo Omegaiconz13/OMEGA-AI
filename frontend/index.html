@@ -2,15 +2,72 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="color-scheme" content="light dark" />
-    <title>Vibe-Trading — vibe trading with your professional financial agent team</title>
+    <meta name="theme-color" content="#000000" />
+    <meta name="application-name" content="Omega AI" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black" />
+    <meta name="apple-mobile-web-app-title" content="Omega AI" />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
+    <link rel="manifest" href="/manifest.json" />
+    <title>Omega AI — your professional financial agent team</title>
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+
+    <!-- Share preview. The image is a real screenshot-style still of the
+         product's own artwork, 1200x630, about 60 KB. -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Omega AI" />
+    <meta property="og:title" content="Omega AI — your professional financial agent team" />
+    <meta
+      property="og:description"
+      content="A web-based trading research desk: ask a market question, run a backtest, inspect the evidence and rehearse a paper trade. Open source under the MIT licence."
+    />
+    <meta property="og:image" content="/images/og.jpg" />
+    <meta property="og:image:type" content="image/jpeg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Omega AI landing page on a black background with a green market desk and the headline Your personal trading agent." />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Omega AI — your professional financial agent team" />
+    <meta
+      name="twitter:description"
+      content="A web-based trading research desk: research, backtests, paper trades and charts, with the evidence attached."
+    />
+    <meta name="twitter:image" content="/images/og.jpg" />
+    <meta name="twitter:image:alt" content="Omega AI landing page on a black background with a green market desk." />
+
+    <!-- Force HTTPS off the developer's own machine. Public hosts are upgraded;
+         loopback, private LAN ranges and mDNS names are left alone so a local
+         install that has no certificate keeps working. -->
+    <script>
+      (function () {
+        if (location.protocol !== "http:") return;
+        var host = location.hostname;
+        var isLocal =
+          host === "localhost" ||
+          host === "127.0.0.1" ||
+          host === "::1" ||
+          host === "[::1]" ||
+          /\.local$/.test(host) ||
+          /^10\./.test(host) ||
+          /^192\.168\./.test(host) ||
+          /^172\.(1[6-9]|2\d|3[01])\./.test(host) ||
+          /^169\.254\./.test(host);
+        if (!isLocal) location.replace("https://" + location.host + location.pathname + location.search + location.hash);
+      })();
+    </script>
     <link rel="preload" href="/fonts/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="/fonts/inter-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin />
     <style>
-      html { background-color: hsl(220 20% 98%); }
-      html.dark { background-color: hsl(220 20% 5%); }
+      /* Match the saved appearance before the boot script runs. Dark is the
+         default; a saved light preference resolves to the warm paper surface. */
+      html { background-color: #000; }
+      html.dark { background-color: #000; }
+      html[data-theme="light"] { background-color: #f7f5f2; }
 
       @font-face {
         font-family: "Inter";
@@ -139,7 +196,7 @@
       }
     </style>
     <script src="/theme-boot.js"></script>
-    <meta name="description" content="Vibe-Trading — vibe trading with your professional financial agent team. Natural-language finance research, backtesting, swarm workflows, document reading, and multi-market analysis." />
+    <meta name="description" content="A web-based trading research desk: ask a market question, run a backtest, inspect the evidence and rehearse a paper trade. Open source under the MIT licence." />
   </head>
   <body class="min-h-screen bg-background text-foreground antialiased">
     <div id="root"></div>

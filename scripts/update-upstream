@@ -1,0 +1,126 @@
+#!/usr/bin/env bash
+# Merge the latest Vibe-Trading release into the Omega AI branch.
+#
+# The fork keeps its product work on a long-lived branch (omega-ai by default)
+# and treats upstream/main as read-only. This script refuses to run on a dirty
+# tree, merges upstream into the product branch, and optionally runs the checks
+# that catch the usual integration breakage.
+set -euo pipefail
+
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+cd "$ROOT"
+
+UPSTREAM_REMOTE="${VIBE_UPSTREAM_REMOTE:-upstream}"
+BRANCH="${VIBE_UPDATE_BRANCH:-$(git branch --show-current)}"
+RUN_CHECKS=0
+
+usage() {
+  cat <<USAGE
+Usage: scripts/update-upstream [--check]
+
+Merges $UPSTREAM_REMOTE/main into the current branch (or \$VIBE_UPDATE_BRANCH).
+The working tree must be clean. On conflicts the merge is left in place so the
+conflicts can be resolved and committed; nothing is discarded.
+
+Options:
+  --check   After a clean merge, run the frontend typecheck and the focused
+            backend suites. The full frontend suite is documented in
+            guides/updating-from-upstream.md because it takes several minutes.
+  -h, --help
+
+Environment:
+  VIBE_UPSTREAM_REMOTE  Remote name for HKUDS/Vibe-Trading (default: upstream)
+  VIBE_UPDATE_BRANCH    Branch to merge into (default: current branch)
+USAGE
+}
+
+case "${1:-}" in
+  -h|--help) usage; exit 0 ;;
+  --check) RUN_CHECKS=1 ;;
+  "") ;;
+  *) usage >&2; exit 2 ;;
+esac
+
+if ! git rev-parse --is-inside-work-tree >/dev/null 2>&1; then
+  echo "not a git repository: $ROOT" >&2
+  exit 1
+fi
+
+if ! git remote get-url "$UPSTREAM_REMOTE" >/dev/null 2>&1; then
+  echo "remote '$UPSTREAM_REMOTE' is not configured." >&2
+  echo "Add it with: git remote add $UPSTREAM_REMOTE https://github.com/HKUDS/Vibe-Trading.git" >&2
+  exit 1
+fi
+
+if [[ -z "$BRANCH" ]]; then
+  echo "detached HEAD; set VIBE_UPDATE_BRANCH to the product branch." >&2
+  exit 1
+fi
+
+if [[ -n "$(git status --porcelain)" ]]; then
+  echo "working tree is not clean. Commit or stash first:" >&2
+  git status --short >&2
+  exit 1
+fi
+
+echo "Fetching $UPSTREAM_REMOTE..."
+git fetch "$UPSTREAM_REMOTE" --prune
+
+if ! git rev-parse --verify --quiet "$UPSTREAM_REMOTE/main" >/dev/null; then
+  echo "$UPSTREAM_REMOTE/main was not found after fetch." >&2
+  exit 1
+fi
+
+echo "Merging $UPSTREAM_REMOTE/main into $BRANCH..."
+if ! git merge --no-ff "$UPSTREAM_REMOTE/main"; then
+  cat >&2 <<'CONFLICT'
+Merge stopped with conflicts. The merge is still in progress; resolve the
+conflicted files, then stage and commit them:
+
+  git status --short
+  git add <resolved files>
+  git commit
+
+Useful inspections:
+
+  git diff --name-only --diff-filter=U
+  git checkout --theirs -- <docs or upstream-owned file>
+  git checkout --ours -- <fork-owned file>
+
+Do not run `git merge --abort` unless you intend to discard the merge.
+CONFLICT
+  exit 2
+fi
+
+echo "Merged. Review the result before pushing:"
+git --no-pager log --oneline -1
+
+if [[ "$RUN_CHECKS" == "1" ]]; then
+  echo "Running focused checks..."
+  if [[ -x "$ROOT/.venv/bin/python" ]]; then
+    PYTHON_BIN="$ROOT/.venv/bin/python"
+  else
+    PYTHON_BIN="python3"
+  fi
+  "$PYTHON_BIN" -m pytest \
+    agent/tests/test_loader_contract.py \
+    agent/tests/test_registry.py \
+    agent/tests/test_settings_api.py \
+    agent/tests/test_journal_api.py \
+    agent/tests/test_charts_routes.py \
+    agent/tests/test_trade_journal.py \
+    -q
+  (
+    cd "$ROOT/frontend"
+    npx tsc -b --pretty false
+    npm run test:run
+  )
+fi
+
+cat <<'NEXT'
+Next:
+  1. Run `cd frontend && npx tsc -b && npm run test:run` and the backend suite.
+  2. Re-check the release identity (version, support links, sitemap).
+  3. Commit the merge, tag it, then push your fork.
+  4. Open the app and verify the landing, chat, charts and journal routes.
+NEXT

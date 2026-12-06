@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { AlertTriangle, Download, FilePlus2, Loader2, RefreshCw, Search } from "lucide-react";
+import { PageHeader } from "@/components/layout/PageHeader";
 import {
   api,
   type ResearchArtifactRevision,
@@ -223,22 +224,22 @@ export function ResearchArtifacts() {
   }
 
   return (
-    <div className="min-h-screen p-6 lg:p-8">
+    <div className="min-h-screen p-4 sm:p-6 lg:p-8">
       <div className="mx-auto flex w-full max-w-7xl flex-col gap-6">
-        <section className="flex flex-wrap items-end justify-between gap-4 border-b pb-6">
-          <div>
-            <h1 className="text-2xl font-semibold tracking-tight">{t("researchArtifacts.title")}</h1>
-            <p className="mt-2 max-w-3xl text-sm text-muted-foreground">{t("researchArtifacts.subtitle")}</p>
-          </div>
-          <div className="flex gap-2">
-            <button type="button" className="rounded-md border px-3 py-2 text-sm" onClick={() => setForm(blankForm())}>
-              <FilePlus2 className="me-2 inline h-4 w-4" />{t("researchArtifacts.newResearch")}
-            </button>
-            <button type="button" className="rounded-md border px-3 py-2 text-sm" disabled={loading} onClick={() => void loadArtifacts(query.trim())}>
-              <RefreshCw className={`me-2 inline h-4 w-4 ${loading ? "animate-spin" : ""}`} />{t("reports.refresh")}
-            </button>
-          </div>
-        </section>
+        <PageHeader
+          title={t("researchArtifacts.title")}
+          description={t("researchArtifacts.subtitle")}
+          actions={
+            <>
+              <button type="button" className="inline-flex min-h-11 items-center rounded-md border px-3 py-2 text-sm transition hover:bg-muted md:min-h-9" onClick={() => setForm(blankForm())}>
+                <FilePlus2 className="me-2 inline h-4 w-4" />{t("researchArtifacts.newResearch")}
+              </button>
+              <button type="button" className="inline-flex min-h-11 items-center rounded-md border px-3 py-2 text-sm transition hover:bg-muted disabled:opacity-50 md:min-h-9" disabled={loading} onClick={() => void loadArtifacts(query.trim())}>
+                <RefreshCw className={`me-2 inline h-4 w-4 ${loading ? "animate-spin" : ""}`} />{t("reports.refresh")}
+              </button>
+            </>
+          }
+        />
 
         <form className="flex gap-2" onSubmit={(event) => { event.preventDefault(); void loadArtifacts(query.trim()); }}>
           <label className="relative flex-1">
@@ -410,14 +411,14 @@ export function ResearchArtifacts() {
               <textarea rows={3} className="mt-1 w-full rounded-md border bg-background px-3 py-2" value={form.newEvidence} onChange={(event) => update("newEvidence", event.target.value)} />
             </label>
             <details className="text-sm">
-              <summary className="cursor-pointer">{t("researchArtifacts.optionalLinks")}</summary>
+              <summary className="flex min-h-11 cursor-pointer items-center md:min-h-0">{t("researchArtifacts.optionalLinks")}</summary>
               <div className="mt-2 grid grid-cols-2 gap-2">
                 {(["hypothesis_id", "goal_id", "session_id", "run_id"] as const).map((key) => (
                   <input key={key} aria-label={t(`researchArtifacts.${key}`)} placeholder={t(`researchArtifacts.${key}`)} className="rounded-md border bg-background px-3 py-2" value={form[key]} onChange={(event) => update(key, event.target.value)} />
                 ))}
               </div>
             </details>
-            <button type="submit" disabled={saving} className="w-full rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground disabled:opacity-50">
+            <button type="submit" disabled={saving} className="min-h-11 w-full rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground disabled:opacity-50 md:min-h-0">
               {saving ? t("researchArtifacts.saving") : t("researchArtifacts.save")}
             </button>
           </form>

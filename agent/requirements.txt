@@ -42,6 +42,7 @@ defusedxml>=0.7.1
 yfinance>=0.2.30
 akshare>=1.12.0
 ccxt>=4.5.71
+# optional: pip install "vibe-trading-ai[lse_data]" — LSE Data loader (any plan tier: US/UK/CA equities, forex, crypto; deep intraday)
 aiohttp>=3.14.4
 cryptography>=50.0.0
 # Security floors shared with pyproject.toml for MCP/auth and HTTP dependencies.

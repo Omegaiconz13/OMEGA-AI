@@ -32,6 +32,12 @@ const baseProps = {
 };
 
 describe("Composer", () => {
+  it("renders controls that ride on the input above the hint", () => {
+    render(<Composer {...baseProps} panels={<div data-testid="input-controls" />} />);
+    const controls = screen.getByTestId("input-controls");
+    expect(controls.closest("form")).not.toBeNull();
+  });
+
   it("retains oversized input and gives an actionable error", () => {
     render(<Composer {...baseProps} />);
     const textarea = screen.getByRole("textbox");

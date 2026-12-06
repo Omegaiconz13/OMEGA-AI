@@ -1,6 +1,6 @@
 ---
 name: trade-journal
-description: Analyze a user's trade journal (CSV/Excel broker export). Parses 同花顺/东方财富/富途/generic formats, produces a trading profile and 4 behavior diagnostics (disposition effect, overtrading, chasing, anchoring). Use the `analyze_trade_journal` tool.
+description: Analyze a user's trade journal (CSV/Excel broker export or the in-app stored journal). Parses 同花顺/东方财富/富途/generic formats, produces a trading profile and 4 behavior diagnostics (disposition effect, overtrading, chasing, anchoring). Use `analyze_trade_journal` for an uploaded file and `trade_journal_store` for fills already saved on the Journal page.
 category: tool
 ---
 # Trade Journal Analysis
@@ -23,6 +23,20 @@ Supported formats (auto-detected):
 - **东方财富** (Eastmoney) — A-share CSV, typically GBK-encoded
 - **富途** (Futu) — HK/US CSV, UTF-8
 - **Generic** — any CSV with columns like `datetime/symbol/side/qty/price`
+
+## Stored journal first
+
+If the user's fills are already saved on the Journal page, do not ask for a
+broker export. Read the stored journal with `trade_journal_store`:
+
+```
+trade_journal_store(scope="summary")                    # round trips + metrics
+trade_journal_store(scope="executions", symbol="AAPL")  # raw fills
+trade_journal_store(scope="entries")                    # dated notes
+```
+
+Use `analyze_trade_journal` only for a new CSV/Excel upload. The two tools
+share the same FIFO pairing, so their P&L and win-rate figures agree.
 
 ## Usage
 

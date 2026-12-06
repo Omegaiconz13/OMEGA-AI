@@ -57,7 +57,7 @@ function statusTone(status: SwarmAgentDisplayStatus): string {
     case "retry":
       return "bg-sky-500/10 text-sky-600 dark:text-sky-400";
     case "running":
-      return "bg-primary/10 text-primary";
+      return "bg-brand/10 text-brand";
     case "cancelled":
     case "waiting":
     default:

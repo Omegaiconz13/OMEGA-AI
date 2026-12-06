@@ -221,7 +221,7 @@ class TestFallbackChains:
         assert expected == set(FALLBACK_CHAINS.keys())
 
     def test_canada_chain_uses_only_compatible_sources(self) -> None:
-        assert FALLBACK_CHAINS["ca_equity"] == ["yahoo", "yfinance", "local"]
+        assert FALLBACK_CHAINS["ca_equity"] == ["yahoo", "yfinance", "lse_data", "local"]
 
     def test_argentina_chain_uses_only_compatible_sources(self) -> None:
         assert FALLBACK_CHAINS["ar_equity"] == ["yahoo", "yfinance", "local"]
@@ -230,7 +230,7 @@ class TestFallbackChains:
         assert FALLBACK_CHAINS["vietnam_equity"] == ["yahoo", "yfinance", "local"]
 
     def test_uk_chain_uses_only_compatible_sources(self) -> None:
-        assert FALLBACK_CHAINS["uk_equity"] == ["yahoo", "yfinance", "local"]
+        assert FALLBACK_CHAINS["uk_equity"] == ["yahoo", "yfinance", "lse_data", "local"]
 
     def test_chains_are_non_empty(self) -> None:
         for market, chain in FALLBACK_CHAINS.items():
@@ -274,6 +274,7 @@ class TestFallbackChains:
             "finnhub",
             "alphavantage",
             "longbridge",
+            "lse_data",
             "akshare",
             "local",
         ]
@@ -301,19 +302,26 @@ class TestFallbackChains:
         assert "baostock" in FALLBACK_CHAINS["a_share"]
 
     def test_unchanged_chains_preserved(self) -> None:
-        """crypto/fund/macro/forex chains must be left untouched."""
+        """crypto/forex keep their lead order; fund/macro stay untouched."""
         assert FALLBACK_CHAINS["crypto"] == [
             "okx",
             "binance",
             "ccxt",
             "yfinance",
+            "lse_data",
             "local",
         ]
         assert FALLBACK_CHAINS["fund"] == ["tushare", "akshare", "local"]
         assert FALLBACK_CHAINS["macro"] == ["akshare", "tushare", "local"]
-        # mt5 heads the forex chain (terminal feed when attached), degrading to
-        # the previous chain unchanged.
-        assert FALLBACK_CHAINS["forex"] == ["mt5", "akshare", "yfinance", "local"]
+        # mt5 heads the forex chain (terminal feed when attached); lse_data
+        # slots in before the local-file terminal fallback.
+        assert FALLBACK_CHAINS["forex"] == [
+            "mt5",
+            "akshare",
+            "yfinance",
+            "lse_data",
+            "local",
+        ]
 
     def test_futures_chain_leads_with_a_source_that_implements_futures(self) -> None:
         """#1395 — tushare led this chain while implementing no futures path.

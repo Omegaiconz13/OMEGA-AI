@@ -1,0 +1,13 @@
+{
+  "entrypoint": "freebuff-worker.js",
+  "compatibilityDate": "2026-12-06",
+  "modules": [
+    {
+      "name": "freebuff-worker.js",
+      "type": "esm",
+      "path": "./freebuff-worker.js"
+    }
+  ],
+  "assetsDirectory": "./dist",
+  "spa": true
+}

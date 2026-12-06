@@ -13,6 +13,7 @@ import {
   XCircle,
 } from "lucide-react";
 import { api, type RunListItem } from "@/lib/api";
+import { PageHeader } from "@/components/layout/PageHeader";
 import { formatMetricVal } from "@/lib/formatters";
 import { cn } from "@/lib/utils";
 
@@ -82,29 +83,24 @@ export function Reports() {
   }, [runs, query, statusFilter, startDate, endDate, sortMode]);
 
   return (
-    <div className="min-h-screen p-6 lg:p-8">
+    <div className="min-h-screen p-4 sm:p-6 lg:p-8">
       <div className="mx-auto flex w-full max-w-6xl flex-col gap-6">
-        <section className="flex flex-col gap-4 border-b pb-6 lg:flex-row lg:items-end lg:justify-between">
-          <div className="space-y-3">
-            <div className="inline-flex items-center gap-2 rounded-md border px-2.5 py-1 text-xs font-medium text-muted-foreground">
-              <FileText className="h-3.5 w-3.5" />
-              {t("reports.badge")}
-            </div>
-            <div>
-              <h1 className="text-2xl font-semibold tracking-tight">{t("reports.title")}</h1>
-              <p className="mt-2 max-w-2xl text-sm text-muted-foreground">{t("reports.subtitle")}</p>
-            </div>
-          </div>
-          <button
-            type="button"
-            onClick={() => void loadReports("refresh")}
-            disabled={refreshing}
-            className="inline-flex items-center gap-2 rounded-md border px-4 py-2 text-sm font-medium transition hover:bg-muted disabled:opacity-50"
-          >
-            {refreshing ? <Loader2 className="h-4 w-4 animate-spin" /> : <RefreshCw className="h-4 w-4" />}
-            {t("reports.refresh")}
-          </button>
-        </section>
+        <PageHeader
+          badge={<><FileText className="h-3.5 w-3.5" aria-hidden="true" />{t("reports.badge")}</>}
+          title={t("reports.title")}
+          description={t("reports.subtitle")}
+          actions={
+            <button
+              type="button"
+              onClick={() => void loadReports("refresh")}
+              disabled={refreshing}
+              className="inline-flex min-h-11 items-center gap-2 rounded-md border px-4 py-2 text-sm font-medium transition hover:bg-muted disabled:opacity-50 md:min-h-9"
+            >
+              {refreshing ? <Loader2 className="h-4 w-4 animate-spin" /> : <RefreshCw className="h-4 w-4" />}
+              {t("reports.refresh")}
+            </button>
+          }
+        />
 
         <section className="grid gap-3 lg:grid-cols-[minmax(220px,1fr)_160px_150px_150px_170px]">
           <label className="relative block">
@@ -185,7 +181,7 @@ export function Reports() {
             <p className="mt-1 text-sm text-muted-foreground">
               {runs.length === 0 ? t("reports.emptyBody") : t("reports.noMatchesBody")}
             </p>
-            {runs.length === 0 && <Link to="/" className="mt-5 inline-flex rounded-md bg-primary px-4 py-2 text-sm text-primary-foreground">{t("navigation.startResearch")}</Link>}
+            {runs.length === 0 && <Link to="/agent/chat" className="mt-5 inline-flex min-h-11 items-center rounded-md bg-primary px-4 py-2 text-sm text-primary-foreground md:min-h-0">{t("navigation.startResearch")}</Link>}
           </section>
         ) : null}
 
@@ -209,7 +205,7 @@ function ReportRow({ run }: { run: RunListItem }) {
         <div className="min-w-0 space-y-2">
           <div className="flex flex-wrap items-center gap-2">
             <StatusBadge status={run.status} />
-            <Link to={`/runs/${run.run_id}`} className="truncate font-mono text-sm font-medium hover:text-primary">
+            <Link to={`/runs/${run.run_id}`} className="inline-flex min-h-11 items-center truncate font-mono text-sm font-medium hover:text-primary md:min-h-0">
               {run.run_id}
             </Link>
             <span className="text-xs text-muted-foreground">
@@ -239,13 +235,13 @@ function ReportRow({ run }: { run: RunListItem }) {
           <div className="flex flex-wrap gap-2 lg:justify-end">
             <Link
               to={`/runs/${run.run_id}`}
-              className="inline-flex items-center gap-1.5 rounded-md bg-primary px-3 py-1.5 text-xs font-medium text-primary-foreground transition hover:opacity-90"
+              className="inline-flex min-h-11 items-center gap-1.5 rounded-md bg-primary px-3 py-1.5 text-xs font-medium text-primary-foreground transition hover:opacity-90 md:min-h-0"
             >
               {t("reports.fullReport")} <ArrowRight className="h-3.5 w-3.5" />
             </Link>
             <Link
               to="/compare"
-              className="inline-flex items-center gap-1.5 rounded-md border px-3 py-1.5 text-xs font-medium transition hover:bg-muted"
+              className="inline-flex min-h-11 items-center gap-1.5 rounded-md border px-3 py-1.5 text-xs font-medium transition hover:bg-muted md:min-h-0"
             >
               <GitCompare className="h-3.5 w-3.5" />
               {t("reports.compare")}

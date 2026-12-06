@@ -13,7 +13,7 @@ import {
 import { useSessionsStore } from "@/stores/sessions";
 import { useSSE } from "@/hooks/useSSE";
 import { useLlmUsageCounter } from "@/hooks/useLlmUsageCounter";
-import { ApiError, AUTH_REQUIRED_MESSAGE, api, isAuthRequiredError, isQueuedMessage, type GoalSnapshot, type MandateProposal, type MandateCommitted, type ScheduledResearchProposal, type LiveAction, type LiveHalted, type LLMSettings, type SessionModelSelection } from "@/lib/api";
+import { ApiError, AUTH_REQUIRED_MESSAGE, api, isAuthRequiredError, isQueuedMessage, type GoalSnapshot, type MandateProposal, type MandateCommitted, type ScheduledResearchProposal, type LiveAction, type LiveHalted, type SessionModelSelection } from "@/lib/api";
 import {
   addQueuedInput,
   applyThreadEvent,
@@ -33,12 +33,13 @@ import {
 } from "@/lib/attachments";
 import { hasStoredMetrics, runCardFields } from "@/lib/runCards";
 import { buildChatPrompt, MAX_GOAL_CHARS, MAX_MESSAGE_CHARS, promptExceedsLimit, SWARM_PROMPT_PREFIX } from "@/lib/chatPrompt";
+import { initialSessionTitle } from "@/components/layout/sessionTitle";
 import type { AgentMessage, SwarmRunStatus } from "@/types/agent";
 import { QueuedInputs } from "@/components/chat/QueuedInputs";
 import { AgentAvatar } from "@/components/chat/AgentAvatar";
 import { WelcomeScreen } from "@/components/chat/WelcomeScreen";
 import { MarkdownContent, MessageBubble } from "@/components/chat/MessageBubble";
-import { ModelRuntimeBar } from "@/components/chat/ModelRuntimeBar";
+import { ModelEffortControls } from "@/components/chat/ModelEffortControls";
 import { ThinkingTimeline } from "@/components/chat/ThinkingTimeline";
 import { ConversationTimeline } from "@/components/chat/ConversationTimeline";
 import { ActivityLine } from "@/components/chat/ActivityLine";
@@ -257,7 +258,6 @@ export function Agent() {
   const [liveItems, setLiveItems] = useState<LiveItem[]>([]);
   const [visibleRowCount, setVisibleRowCount] = useState(TIMELINE_WINDOW_SIZE);
   const visibleRowsSessionRef = useRef<string | null>(null);
-  const [llmSettings, setLlmSettings] = useState<LLMSettings | null>(null);
   const [historyError, setHistoryError] = useState<string | null>(null);
   const [runtimeIdentity, setRuntimeIdentity] = useState<RuntimeIdentity>({});
   const [sessionModel, setSessionModel] = useState<SessionModelSelection | null>(null);
@@ -1147,7 +1147,6 @@ export function Agent() {
   useEffect(() => {
     api.getLLMSettings().then((s) => {
       sseTimeoutMsRef.current = s.sse_timeout_seconds * 1000;
-      setLlmSettings(s);
     }).catch(() => {});
   }, []);
 
@@ -1332,9 +1331,12 @@ export function Agent() {
     try {
       let sid = act().sessionId;
       if (!sid) {
-        const sessionTitle = prompt.trim()
-          || attachments.map(({ filename }) => filename).join(", ");
-        const session = await api.createSession(sessionTitle.slice(0, 50));
+        const sessionTitle = initialSessionTitle(
+          prompt,
+          attachments.map(({ filename }) => filename),
+          t("layout.newConversation"),
+        );
+        const session = await api.createSession(sessionTitle);
         useSessionsStore.getState().upsert(session);
         sid = session.session_id;
         adoptNewSession(sid);
@@ -1609,17 +1611,8 @@ export function Agent() {
 
   return (
     <div className="flex flex-col flex-1 min-w-0 overflow-hidden h-full">
-      <ModelRuntimeBar
-        settings={llmSettings}
-        runtimeProvider={visibleRuntimeIdentity.provider}
-        runtimeModel={visibleRuntimeIdentity.model}
-        runtimeReasoningEffort={visibleRuntimeIdentity.reasoningEffort}
-        sessionModel={sessionModel}
-        onSelectionChange={changeSessionModel}
-        onClearSelection={clearSessionModel}
-      />
       {sessionId && (
-        <div className="flex justify-end border-b border-border/40 px-6 py-1">
+        <div className="flex justify-end border-b border-border/40 px-4 py-1 sm:px-6">
           <button
             type="button"
             onClick={() => void compactSession()}
@@ -1643,7 +1636,7 @@ export function Agent() {
       <div
         ref={listRef}
         data-streaming={status === "streaming" ? "true" : undefined}
-        className="chat-scroll-container flex-1 overflow-auto p-6 relative"
+        className="chat-scroll-container relative flex-1 overflow-auto p-3 sm:p-6"
       >
         <div
           className={[
@@ -1816,7 +1809,7 @@ export function Agent() {
         {showScrollBtn && (
           <button
             onClick={() => forceScrollToBottom(true)}
-            className="sticky bottom-4 left-1/2 -translate-x-1/2 flex items-center gap-1 px-3 py-1.5 rounded-full bg-primary text-primary-foreground text-xs font-medium shadow-lg hover:opacity-90 transition-opacity z-10"
+            className="sticky bottom-4 left-1/2 z-10 flex -translate-x-1/2 items-center gap-1 rounded-full border border-border bg-card px-3 py-2 text-xs font-medium text-foreground transition-colors hover:bg-muted"
           >
             <ArrowDown className="h-3 w-3" /> {t('agent.newMessages')}
           </button>
@@ -1826,9 +1819,9 @@ export function Agent() {
 
       <div
         data-agent-composer
-        className="border-t p-4 bg-background/80 backdrop-blur-sm"
+        className="border-t px-5 py-3 bg-background/80 backdrop-blur-sm sm:px-4 sm:py-4"
       >
-        <div className="max-w-3xl mx-auto">
+        <div className="max-w-2xl mx-auto">
           <LiveRuntimePanel
             ref={liveRuntimeRef}
             sessionId={sessionId}
@@ -1858,6 +1851,19 @@ export function Agent() {
                 ) : undefined
               }
               onSubmit={runPrompt}
+              modelControls={
+                <ModelEffortControls
+                  showProvider
+                  appearance="plain"
+                  className="w-full flex-nowrap justify-end"
+                  runtimeProvider={visibleRuntimeIdentity.provider}
+                  runtimeModel={visibleRuntimeIdentity.model}
+                  runtimeReasoningEffort={visibleRuntimeIdentity.reasoningEffort}
+                  sessionModel={sessionId ? sessionModel : null}
+                  onSelectionChange={sessionId ? changeSessionModel : undefined}
+                  onClearSelection={sessionId ? clearSessionModel : undefined}
+                />
+              }
               onCancel={handleCancel}
               onExport={handleExport}
               onStartGoal={handleStartGoal}

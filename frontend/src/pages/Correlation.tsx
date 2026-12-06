@@ -2,6 +2,7 @@ import i18n from '@/i18n';
 import { useEffect, useRef, useState } from "react";
 import { BarChart3 } from "lucide-react";
 import { CorrelationMatrix } from "@/components/charts/CorrelationMatrix";
+import { PageHeader } from "@/components/layout/PageHeader";
 import { RegimeTimeline } from "@/components/charts/RegimeTimeline";
 import { api, type CorrelationAnalysisResponse } from "@/lib/api";
 import { useAnalysisState } from "@/hooks/useAnalysisState";
@@ -33,8 +34,8 @@ export function Correlation() {
     };
   }, []);
   return <>
-    {available && <div className="mx-auto flex max-w-5xl gap-2 px-6 pt-6" role="tablist" aria-label={i18n.t("correlation.title")}>
-      {[["correlation", i18n.t("correlation.title")], ["shannon", i18n.t("gildata.shannon")]].map(([key, label]) => <button key={key} role="tab" aria-selected={tab === key} onClick={() => setTab(key)} className={`rounded-lg border px-4 py-2 text-sm ${tab === key ? "bg-primary text-primary-foreground" : "hover:bg-muted"}`}>{label}</button>)}
+    {available && <div className="mx-auto flex max-w-5xl gap-2 px-4 pt-6 sm:px-6" role="tablist" aria-label={i18n.t("correlation.title")}>
+      {[["correlation", i18n.t("correlation.title")], ["shannon", i18n.t("gildata.shannon")]].map(([key, label]) => <button key={key} role="tab" aria-selected={tab === key} onClick={() => setTab(key)} className={`min-h-11 rounded-lg border px-4 py-2 text-sm transition-colors ${tab === key ? "border-brand/40 bg-brand/10 text-brand" : "hover:bg-muted"}`}>{label}</button>)}
     </div>}
     <div hidden={tab !== "correlation"}><CorrelationAnalysis /></div>
     {tab === "shannon" && <div className="mx-auto max-w-5xl p-6"><ShannonPortfolio /></div>}
@@ -97,12 +98,12 @@ function CorrelationAnalysis() {
   };
 
   return (
-    <div className="flex flex-col gap-6 p-6 max-w-5xl mx-auto">
-      {/* Header */}
-      <div className="flex items-center gap-3">
-        <BarChart3 className="h-6 w-6 text-primary" />
-        <h1 className="text-2xl font-bold">{i18n.t("correlation.title")}</h1>
-      </div>
+    <div className="mx-auto flex w-full max-w-5xl flex-col gap-6 p-4 sm:p-6 lg:p-8">
+      <PageHeader
+        icon={BarChart3}
+        title={i18n.t("correlation.title")}
+        description={i18n.t("navigation.descriptions.correlation")}
+      />
 
       {/* Controls */}
       <div className="flex flex-col gap-4 border rounded-lg p-4">
@@ -135,10 +136,10 @@ function CorrelationAnalysis() {
                     invalidateResult();
                     setDays(w);
                   }}
-                  className={`px-3 py-1.5 rounded text-sm border transition-colors ${
+                  className={`min-h-11 rounded border px-3 py-1.5 text-sm transition-colors md:min-h-0 ${
                     days === w
-                      ? "bg-primary text-primary-foreground"
-                      : "border-muted-foreground/30 hover:border-primary"
+                      ? "border-brand/40 bg-brand/10 text-brand"
+                      : "border-muted-foreground/30 hover:border-brand/40"
                   }`}
                 >
                   {w}d
@@ -157,10 +158,10 @@ function CorrelationAnalysis() {
                     invalidateResult();
                     setMethod(m);
                   }}
-                  className={`px-3 py-1.5 rounded text-sm border transition-colors capitalize ${
+                  className={`min-h-11 rounded border px-3 py-1.5 text-sm capitalize transition-colors md:min-h-0 ${
                     method === m
-                      ? "bg-primary text-primary-foreground"
-                      : "border-muted-foreground/30 hover:border-primary"
+                      ? "border-brand/40 bg-brand/10 text-brand"
+                      : "border-muted-foreground/30 hover:border-brand/40"
                   }`}
                 >
                   {i18n.t(`correlation.method_${m}`)}
@@ -193,7 +194,7 @@ function CorrelationAnalysis() {
         <button
           onClick={compute}
           disabled={loading || !inputValid}
-          className="self-start px-4 py-2 rounded-md bg-primary text-primary-foreground text-sm font-medium hover:opacity-90 disabled:opacity-50 transition-opacity"
+          className="min-h-11 self-start rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-opacity hover:opacity-90 disabled:opacity-50"
         >
           {loading ? i18n.t("correlation.loading") : i18n.t("correlation.compute")}
         </button>

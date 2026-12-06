@@ -17,9 +17,18 @@
     --popover: 40 30% 99%;
     --popover-foreground: 28 18% 14%;
 
-    /* Brand accent */
-    --primary: 24 45% 38%;
+    /* Shared shell brand tokens, sampled from the landing page's #7ee068. */
+    --brand: 109.6 65.6% 64.3%;
+    --brand-foreground: 0 0% 0%;
+    --brand-hover: 110.2 72.7% 71%;
+    /* Netflix red: primary actions and landing conversion, never status or consent. */
+    --signal: 357 92.4% 46.7%;
+    --signal-hover: 356.8 92.4% 36.3%;
+    --signal-foreground: 0 0% 100%;
+    --ring: 109.6 65.6% 64.3%;
+    --primary: 357 92.4% 46.7%;
     --primary-foreground: 0 0% 100%;
+    --input: 32 16% 85%;
 
     --muted: 36 16% 92%;
     --muted-foreground: 28 10% 46%;
@@ -43,44 +52,49 @@
   }
 
   .dark {
-    /* Dark mode: 4-level surface system. Keep >=5 lightness points between
-       adjacent surfaces — smaller deltas are indistinguishable on most
-       panels (sidebar vs main blended at 5%/8%). */
-    --background: 28 16% 6%;       /* bg-base */
-    --foreground: 32 20% 93%;
-    --card: 28 15% 11%;            /* surface-1 */
-    --card-foreground: 32 20% 93%;
+    /* Dark theme follows the 60-30-10 rule: the canvas and reading surface
+       stay black, secondary surfaces are green-charcoal shades, and Netflix
+       red is reserved for primary actions and urgent status. Keep >=5
+       lightness points between adjacent surfaces so panels stay distinct. */
+    --background: 0 0% 0%;         /* 60%: pure black canvas */
+    --foreground: 0 0% 96%;
+    --card: 125 24% 9%;            /* 30%: green-charcoal surface-1 */
+    --card-foreground: 0 0% 96%;
 
-    --popover: 28 15% 13%;         /* surface-1.5 (slightly lighter than card) */
-    --popover-foreground: 32 20% 93%;
+    --popover: 125 21% 11%;        /* 30%: green-charcoal surface-1.5 */
+    --popover-foreground: 0 0% 96%;
 
-    --primary: 28 52% 65%;
-    /* Dark ink, not white: white on this light umber measures 2.3:1, below
-       the 3:1 floor for a control; this ink measures 7.7:1. */
-    --primary-foreground: 28 30% 10%;
+    /* 10%: primary actions carry the Netflix red signal; green stays the
+       brand, navigation and live-state hue. */
+    --primary: 357 92.4% 46.7%;
+    --primary-foreground: 0 0% 100%;
 
-    --muted: 28 14% 17%;           /* surface-2 */
-    --muted-foreground: 32 12% 64%;
-    --destructive: 0 62% 50%;
+    --muted: 125 18% 14%;          /* 30%: green-charcoal surface-2 */
+    --muted-foreground: 0 0% 64%;
+    --destructive: 0 78% 66%;
     --destructive-foreground: 0 0% 100%;
-    --border: 28 12% 25%;          /* surface-3 */
+    --border: 125 14% 22%;         /* green-tinted hairline */
+    --input: 125 14% 24%;
+    --ring: 109.6 65.6% 64.3%;
 
-    /* Semantic colors */
+    /* Semantic colors. Danger is lightened for dark surfaces so error text
+       keeps 4.5:1 contrast even on its own 10% tint. */
     --success: 142 71% 45%;
-    --danger: 0 62% 50%;
+    --danger: 0 78% 66%;
     --warning: 38 92% 50%;
     --info: 217 91% 60%;
 
     /* Chart tokens */
-    --chart-grid: 28 16% 15%;
-    --chart-text: 32 12% 55%;
-    --chart-axis: 28 16% 27%;
+    --chart-grid: 125 12% 14%;
+    --chart-text: 122 8% 60%;
+    --chart-axis: 125 12% 26%;
     --chart-compare-a: #60a5fa;
     --chart-compare-b: #fbbf24;
   }
 
   * { @apply border-border; }
   body { @apply bg-background text-foreground; }
+
 
   /* Prose table enhancements */
   .prose table { border-collapse: collapse; width: 100%; }
@@ -105,10 +119,97 @@
   overflow-anchor: none;
 }
 
+/* The workspace fills the visual viewport on mobile instead of the desktop
+   `100vh`, which leaves the composer under Safari's address bar. The bottom
+   inset keeps the composer above the home indicator when installed. */
+.app-shell {
+  height: 100vh;
+  height: 100dvh;
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
 .katex-display {
   max-width: 100%;
   overflow-x: auto;
   overflow-y: hidden;
+}
+
+/* Lightweight office sprites used by the native Pixel Office management view. */
+.pixel-office-floor {
+  background-color: hsl(var(--card));
+  background-image:
+    linear-gradient(hsl(var(--border) / 0.22) 1px, transparent 1px),
+    linear-gradient(90deg, hsl(var(--border) / 0.22) 1px, transparent 1px);
+  background-size: 28px 28px;
+}
+.pixel-desk {
+  background: hsl(var(--background) / 0.82);
+  box-shadow: inset 0 -10px 0 hsl(var(--muted) / 0.32);
+}
+.pixel-character {
+  position: relative;
+  width: 66px;
+  height: 70px;
+  image-rendering: pixelated;
+}
+.pixel-character__shadow {
+  position: absolute;
+  left: 8px;
+  bottom: 3px;
+  width: 48px;
+  height: 8px;
+  background: hsl(var(--foreground) / 0.14);
+  border-radius: 50%;
+}
+.pixel-character__body {
+  position: absolute;
+  left: 16px;
+  top: 6px;
+  width: 34px;
+  height: 55px;
+  filter: drop-shadow(2px 3px 0 hsl(var(--foreground) / 0.2));
+}
+.pixel-character__head {
+  position: absolute;
+  left: 6px;
+  top: 0;
+  width: 24px;
+  height: 24px;
+  background: #f1b48b;
+  box-shadow: 0 -5px 0 #3b2a24, 5px -5px 0 #3b2a24, 10px -5px 0 #3b2a24, 0 5px 0 #f1b48b, 24px 5px 0 #f1b48b;
+}
+.pixel-character__torso {
+  position: absolute;
+  left: 5px;
+  top: 29px;
+  width: 25px;
+  height: 20px;
+  background: var(--pixel-color);
+}
+.pixel-character__arm,
+.pixel-character__leg {
+  position: absolute;
+  width: 7px;
+  background: var(--pixel-color);
+}
+.pixel-character__arm { top: 30px; height: 18px; }
+.pixel-character__arm--left { left: 0; }
+.pixel-character__arm--right { right: 0; }
+.pixel-character__leg { top: 49px; height: 12px; background: #334155; }
+.pixel-character__leg--left { left: 7px; }
+.pixel-character__leg--right { right: 7px; }
+.pixel-character__typing {
+  position: absolute;
+  right: 0;
+  top: 2px;
+  color: var(--pixel-color);
+  font-weight: 800;
+  letter-spacing: 1px;
+  animation: pixel-typing 900ms steps(2, end) infinite;
+}
+@keyframes pixel-typing {
+  0%, 100% { opacity: 0.25; transform: translateY(2px); }
+  50% { opacity: 1; transform: translateY(0); }
 }
 
 /* Message/hero entrance — one subtle rise per mount; removed under reduced motion */
@@ -117,11 +218,78 @@
 }
 .msg-enter { animation: msg-enter 300ms cubic-bezier(0.16, 1, 0.3, 1) both; }
 @media (prefers-reduced-motion: reduce) {
-  .msg-enter { animation: none; }
+ .msg-enter { animation: none; }
+ /* Motion is state at most here: no looping decoration, no transforms. */
+ *, *::before, *::after {
+ animation-duration: 0.01ms !important;
+ animation-delay: 0ms !important;
+ animation-iteration-count: 1 !important;
+ transition-duration: 0.01ms !important;
+ transition-delay: 0ms !important;
+ scroll-behavior: auto !important;
+ }
+}
+
+/* Touch layouts: any text field is at least a 44px target. */
+@media (max-width: 767px) {
+ input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="hidden"]):not([type="file"]),
+ select,
+ textarea {
+ min-height: 44px;
+ }
+ /* A 16px checkbox is drawn small but its label is the real target. */
+ label:has(> input[type="checkbox"]),
+ label:has(> input[type="radio"]) {
+ min-height: 44px;
+ }
 }
 
 /* RTL: mirror directional icons (chevrons, arrows) automatically */
 [dir="rtl"] .rtl\:flip-x { transform: scaleX(-1); }
+
+/* The agent mascot looks toward the pointer. The provider writes one pair of
+   CSS variables on the root, so every avatar shares a single listener and no
+   component re-renders while the pointer moves. */
+.agent-look {
+  transform: translate3d(var(--agent-look-x, 0px), var(--agent-look-y, 0px), 0);
+  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.agent-look-deep {
+  /* The portrait sits in a shallow perspective frame: pointer movement adds a
+     small 3D tilt while the base angle keeps the figure from reading flat. */
+  transform:
+    perspective(900px)
+    translate3d(
+      calc(var(--agent-look-x, 0px) * 1.4),
+      calc(var(--agent-look-y, 0px) * 1.4),
+      0
+    )
+    rotateX(calc(2deg + var(--agent-tilt-x, 0deg)))
+    rotateY(calc(-3.5deg + var(--agent-tilt-y, 0deg)));
+  transform-origin: 50% 48%;
+  will-change: transform;
+  transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+/* The portrait is cut out from its green studio backdrop. It sits directly on
+   the page, so its silhouette matches the surrounding color; the lift and
+   shadow give the hood, robe and headphones their dimensional weight. */
+.agent-mascot-portrait {
+  filter: brightness(1.03) contrast(1.025) saturate(1.02) drop-shadow(0 28px 32px rgb(0 0 0 / 0.62));
+  /* The supplied portrait cuts off at the robe and right shoulder. Keep those
+     crop edges soft without eating into the silhouette or the chest lights. */
+  -webkit-mask-image:
+    linear-gradient(to bottom, #000 91%, rgb(0 0 0 / 0.92) 97%, transparent 100%),
+    linear-gradient(to right, #000 93%, rgb(0 0 0 / 0.9) 98%, transparent 100%);
+  mask-image:
+    linear-gradient(to bottom, #000 91%, rgb(0 0 0 / 0.92) 97%, transparent 100%),
+    linear-gradient(to right, #000 93%, rgb(0 0 0 / 0.9) 98%, transparent 100%);
+  -webkit-mask-composite: source-in;
+  mask-composite: intersect;
+}
+@media (prefers-reduced-motion: reduce) {
+  .agent-look,
+  .agent-look-deep { transform: none; transition: none; }
+}
 
 /* ===== Bidi/RTL support for chat content =====
    Each markdown block auto-detects its own base direction (first-strong,
@@ -147,4 +315,203 @@
 .vt-bidi .katex,
 .vt-bidi .katex * {
   direction: ltr;
+}
+/* ===== Marketing surface (/about) =====
+   The landing page owns a dark palette independent of the app theme.
+   These primitives mirror the reference design: frosted panels, a pill
+   button family and the leaf gradient used on the hero's second line. */
+.landing {
+  background-color: #050906;
+  color: #eef4ee;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  /* Decorative masks must never create a sideways scrollbar. */
+  overflow-x: clip;
+}
+.landing img,
+.landing iframe {
+  max-width: 100%;
+}
+.landing-panel {
+  background: #0c150f;
+  border: 1px solid rgb(255 255 255 / 0.08);
+}
+.landing-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border-radius: 10px;
+  border: 1px solid transparent;
+  font-weight: 500;
+  white-space: nowrap;
+  transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease, transform 150ms ease;
+}
+.landing-btn:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px #050906, 0 0 0 5px rgb(126 224 104 / 0.55);
+}
+.landing-btn:active { transform: translateY(1px); }
+/* Brand green stays on market/cookie controls. */
+.landing-btn-signal { background: hsl(var(--brand)); color: hsl(var(--brand-foreground)); }
+.landing-btn-signal:hover { background: hsl(var(--brand-hover)); }
+/* Netflix red is the product's primary-action color and the landing CTA.
+   White on #e50914 is 4.79:1; do not reuse it for consent or status. */
+.landing-btn-convert {
+  background: hsl(var(--signal));
+  color: hsl(var(--signal-foreground));
+}
+.landing-btn-convert:hover { background: hsl(var(--signal-hover)); }
+.landing-btn-convert:focus-visible {
+  box-shadow: 0 0 0 3px #050906, 0 0 0 5px hsl(var(--signal) / 0.62);
+}
+.landing-btn-ghost {
+  background: rgb(255 255 255 / 0.04);
+  border-color: rgb(255 255 255 / 0.14);
+  color: #eef4ee;
+}
+.landing-btn-ghost:hover { background: rgb(255 255 255 / 0.09); border-color: rgb(255 255 255 / 0.24); }
+.landing-leaf-text { color: #8deb77; }
+.landing-reveal {
+  opacity: 0;
+  transform: translateY(18px);
+  transition: opacity 650ms cubic-bezier(0.22, 1, 0.36, 1), transform 650ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition-delay: var(--reveal-delay, 0ms);
+}
+.landing-reveal[data-shown='true'] { opacity: 1; transform: none; }
+@media (prefers-reduced-motion: reduce) {
+  .landing-reveal { opacity: 1; transform: none; transition: none; }
+  .landing * { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; }
+}
+
+/* ===== Chart workspace chrome (Vela) =====
+   The Nineth quant panel is the chart's AI assistant. Its sidebar entry is
+   the one custom control in an otherwise Vela-native rail, so it wears the
+   brand accent and carries a small "AI" tag instead of being an anonymous
+   icon that only a tooltip can name. */
+.vela-sidebar-btn[data-panel-id="vibe.nineth"] {
+  color: hsl(var(--brand));
+  background: hsl(var(--brand) / 0.12);
+}
+.vela-sidebar-btn[data-panel-id="vibe.nineth"]:hover,
+.vela-sidebar-btn[data-panel-id="vibe.nineth"][aria-pressed="true"] {
+  background: hsl(var(--brand) / 0.22);
+}
+.vela-sidebar-btn[data-panel-id="vibe.nineth"]::after {
+  content: "AI";
+  position: absolute;
+  right: 1px;
+  bottom: 0;
+  padding: 2px 3px;
+  border-radius: 999px;
+  background: hsl(var(--brand));
+  color: hsl(var(--brand-foreground));
+  font-size: 7px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0.02em;
+  pointer-events: none;
+}
+
+/* ===== Landing micro-interaction layer =====
+   Hover answers the pointer: linked cards lift 2px, buttons step up and
+   press down, nav underlines draw in. All transform/color only, so the GPU
+   keeps it cheap and prefers-reduced-motion (handled above) can strip it. */
+.landing-btn { cursor: pointer; }
+
+.landing-hover {
+  transition: border-color 220ms ease;
+}
+.landing-hover:hover,
+.landing-hover:focus-within {
+  border-color: rgb(255 255 255 / 0.2);
+}
+
+/* Nav links: the underline draws from the reading side. */
+.landing-navlink { position: relative; }
+.landing-navlink::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  bottom: -7px;
+  height: 1.5px;
+  border-radius: 2px;
+  background: #8deb77;
+  transform: scaleX(0);
+  transform-origin: inline-start;
+  transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+}
+.landing-navlink:hover::after,
+.landing-navlink:focus-visible::after { transform: scaleX(1); }
+
+/* Legal documents: prose links read as links, not as body text. */
+.legal-prose a {
+  color: #eef4ee;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.legal-prose a:hover { color: #ffffff; }
+.legal-prose strong { font-weight: 600; }
+
+/* Public dialogs enter without a bounce; motion is optional. */
+@keyframes site-dialog-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.site-dialog { animation: site-dialog-in 180ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+
+@media (prefers-reduced-motion: reduce) {
+  .site-dialog { animation: none; }
+}
+
+/* ===== Public print stylesheet =====
+   Legal documents and the landing are readable on paper without the app's
+   dark surfaces. Navigation, consent and floating controls are omitted, and
+   closed FAQ disclosures print open. */
+@media print {
+  html, body { background: #fff !important; }
+  .landing { background: #fff !important; color: #111 !important; }
+  .landing > header,
+  .landing > footer,
+  .landing > a[href="#main"],
+  .landing [data-testid="cookie-consent"],
+  .landing [data-print-hide],
+  [data-site-dialog] { display: none !important; }
+  .landing :is(.text-landing-fg, .text-landing-soft, .text-landing-muted, .text-landing-faint, .text-landing-leaf-text, .text-landing-ink) {
+    color: #111 !important;
+  }
+  .landing :is(.bg-landing-bg, .bg-landing-night, .bg-landing-panel, .bg-landing-panel-2, .bg-landing-line) {
+    background: #fff !important;
+  }
+  .landing :is(.border-landing-line, .border-landing-line-strong) { border-color: #c9c9c9 !important; }
+  .landing :is(.landing-panel, .landing-hover) {
+    background: #fff !important;
+    border-color: #c9c9c9 !important;
+    box-shadow: none !important;
+  }
+  .landing .landing-btn {
+    background: #fff !important;
+    border: 1px solid #bbb !important;
+    color: #111 !important;
+    box-shadow: none !important;
+  }
+  .landing .landing-navlink::after { display: none !important; }
+  .landing a { color: #111 !important; text-decoration: underline !important; }
+  .landing iframe { display: none !important; }
+  .landing details > * { display: block !important; }
+  .landing details summary { list-style: none !important; }
+  .landing details summary::-webkit-details-marker { display: none !important; }
+  .legal-prose { max-width: none !important; }
+  .legal-prose a[href^="http"]::after { content: " (" attr(href) ")"; font-size: 0.85em; }
+  .landing section { break-inside: auto; }
+  @page { margin: 16mm; }
+}
+
+
+/* Vela owns the chart toolbar markup but not the app's focus language.
+   Give its controls the same visible ring as the rest of the desk. */
+.vela-workspace :is(button, a[href], [role="button"], input, select, textarea):focus-visible {
+  outline: 2px solid hsl(var(--ring));
+  outline-offset: 2px;
 }

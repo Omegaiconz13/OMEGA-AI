@@ -35,7 +35,7 @@ export function RunnerBudgetControls({ broker, budget, running, onRefresh }: {
       ? t("runnerBudget.estimateUnknown")
       : t("runnerBudget.estimate", { cost: budget.projected_daily_cost_usd.toFixed(2) })}</p>
     <details>
-      <summary className="cursor-pointer font-medium">{t("runnerBudget.configure")}</summary>
+      <summary className="flex min-h-11 cursor-pointer items-center font-medium md:min-h-0">{t("runnerBudget.configure")}</summary>
       <form className="mt-3 grid gap-3" onSubmit={async (event) => {
         event.preventDefault();
         setSaving(true); setError(null);
@@ -55,7 +55,7 @@ export function RunnerBudgetControls({ broker, budget, running, onRefresh }: {
           </label>)}
           <label className="grid gap-1">{t("runnerBudget.daily_at")}<input className="rounded-md border bg-background px-2 py-1.5" type="time" value={settings.daily_at ?? ""} onChange={(e) => update("daily_at", e.target.value || null)} /></label>
           <label className="grid gap-1">{t("runnerBudget.timezone")}<input className="rounded-md border bg-background px-2 py-1.5" value={settings.timezone} onChange={(e) => update("timezone", e.target.value)} required /></label>
-          <button className="rounded-md border px-3 py-2 font-medium" type="submit" disabled={!dirty}>{t("runnerBudget.save")}</button>
+          <button className="min-h-11 rounded-md border px-3 py-2 font-medium md:min-h-0" type="submit" disabled={!dirty}>{t("runnerBudget.save")}</button>
         </fieldset>
         <p className="text-muted-foreground">{t("runnerBudget.limitsNote")}</p>
         <p className="text-muted-foreground">{t("runnerBudget.pricesNote")}</p>

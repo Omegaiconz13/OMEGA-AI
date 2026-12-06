@@ -1,79 +1,105 @@
-import { useCallback, useEffect, useRef, useState } from "react";
-import { safeGet, safeSet } from "@/lib/storage";
-import { publishThemeChange } from "@/lib/theme-store";
+import { useCallback, useEffect, useSyncExternalStore } from "react";
+import { publishThemeChange, useThemeDark } from "@/lib/theme-store";
+
+export type ThemePreference = "light" | "dark" | "system";
 
 const STORAGE_KEY = "qa-theme";
+const DARK_QUERY = "(prefers-color-scheme: dark)";
+const preferenceListeners = new Set<() => void>();
 
-function getSystemPreference(): boolean {
-  if (typeof window.matchMedia !== "function") return false;
+function readPreference(): ThemePreference {
+  if (typeof window === "undefined") return "dark";
   try {
-    return window.matchMedia("(prefers-color-scheme: dark)").matches;
+    const value = window.localStorage.getItem(STORAGE_KEY);
+    return value === "light" || value === "dark" || value === "system" ? value : "dark";
   } catch {
-    return false;
+    return "dark";
   }
 }
 
-function getPreferredTheme(): boolean {
-  const saved = safeGet(STORAGE_KEY);
-  if (saved === "dark") return true;
-  if (saved === "light") return false;
-  return getSystemPreference();
+function systemPrefersDark(): boolean {
+  return typeof window !== "undefined"
+    && typeof window.matchMedia === "function"
+    && window.matchMedia(DARK_QUERY).matches;
 }
 
+export function resolveThemeDark(preference: ThemePreference): boolean {
+  return preference === "system" ? systemPrefersDark() : preference === "dark";
+}
+
+function applyTheme(preference: ThemePreference): void {
+  if (typeof document === "undefined") return;
+  const dark = resolveThemeDark(preference);
+  const root = document.documentElement;
+  root.classList.toggle("dark", dark);
+  root.dataset.theme = dark ? "dark" : "light";
+  root.style.colorScheme = dark ? "dark" : "light";
+  document
+    .querySelector('meta[name="theme-color"]')
+    ?.setAttribute("content", dark ? "#000000" : "#f7f5f2");
+  publishThemeChange();
+}
+
+function notifyPreferenceListeners(): void {
+  preferenceListeners.forEach((listener) => listener());
+}
+
+export function setThemePreference(preference: ThemePreference): void {
+  try {
+    window.localStorage.setItem(STORAGE_KEY, preference);
+  } catch {
+    // Storage may be unavailable in a private frame; the applied theme still changes.
+  }
+  applyTheme(preference);
+  notifyPreferenceListeners();
+}
+
+function subscribePreference(listener: () => void): () => void {
+  preferenceListeners.add(listener);
+  return () => preferenceListeners.delete(listener);
+}
+
+if (typeof window !== "undefined" && typeof window.matchMedia === "function") {
+  window.matchMedia(DARK_QUERY).addEventListener("change", () => {
+    if (readPreference() !== "system") return;
+    applyTheme("system");
+    notifyPreferenceListeners();
+  });
+  window.addEventListener("storage", (event) => {
+    if (event.key !== STORAGE_KEY && event.key !== null) return;
+    applyTheme(readPreference());
+    notifyPreferenceListeners();
+  });
+}
+
+/**
+ * Persisted appearance preference for Settings. The default remains dark so
+ * existing installations keep their current look until someone chooses light
+ * or follows the operating system.
+ */
+export function useThemePreference(): ThemePreference {
+  return useSyncExternalStore(subscribePreference, readPreference, () => "dark");
+}
+
+/**
+ * Applies the stored preference and exposes it to the layout and Settings.
+ * `useThemeDark` stays the single reactive source for charts and code viewers.
+ */
 export function useDarkMode() {
-  const [dark, setDark] = useState(getPreferredTheme);
-  const darkRef = useRef(dark);
+  const theme = useThemePreference();
+  const dark = useThemeDark();
 
   useEffect(() => {
-    darkRef.current = dark;
-    document.documentElement.classList.toggle("dark", dark);
-    document.documentElement.style.colorScheme = dark ? "dark" : "light";
-    publishThemeChange();
-  }, [dark]);
+    applyTheme(theme);
+  }, [theme]);
 
-  useEffect(() => {
-    const syncTheme = (nextDark: boolean) => {
-      const changed = darkRef.current !== nextDark;
-      darkRef.current = nextDark;
-      setDark(nextDark);
-      if (!changed) publishThemeChange();
-    };
-
-    const onStorage = (event: StorageEvent) => {
-      if (event.key !== STORAGE_KEY && event.key !== null) return;
-      syncTheme(getPreferredTheme());
-    };
-    window.addEventListener("storage", onStorage);
-
-    if (typeof window.matchMedia !== "function") {
-      return () => window.removeEventListener("storage", onStorage);
-    }
-
-    let mediaQuery: MediaQueryList;
-    try {
-      mediaQuery = window.matchMedia("(prefers-color-scheme: dark)");
-    } catch {
-      return () => window.removeEventListener("storage", onStorage);
-    }
-
-    const onSystemChange = (event: MediaQueryListEvent) => {
-      if (safeGet(STORAGE_KEY) !== null) return;
-      syncTheme(event.matches);
-    };
-    mediaQuery.addEventListener("change", onSystemChange);
-
-    return () => {
-      window.removeEventListener("storage", onStorage);
-      mediaQuery.removeEventListener("change", onSystemChange);
-    };
+  const setTheme = useCallback((next: ThemePreference) => {
+    setThemePreference(next);
   }, []);
 
   const toggle = useCallback(() => {
-    const nextDark = !darkRef.current;
-    darkRef.current = nextDark;
-    safeSet(STORAGE_KEY, nextDark ? "dark" : "light");
-    setDark(nextDark);
-  }, []);
+    setThemePreference(resolveThemeDark(theme) ? "light" : "dark");
+  }, [theme]);
 
-  return { dark, toggle };
+  return { dark, theme, setTheme, toggle };
 }

@@ -91,7 +91,7 @@ function ProgressRing({ current, total }: RingProps): JSX.Element {
   return (
     <svg
       viewBox="0 0 24 24"
-      className="h-3 w-3 text-primary shrink-0"
+      className="h-3 w-3 text-brand shrink-0"
       aria-hidden="true"
     >
       <circle
@@ -145,7 +145,7 @@ function ToolRow({ entries, eta }: RowProps): JSX.Element {
       ? <CheckCircle2 className="h-3 w-3 text-success shrink-0" />
       : hasDeterminate
         ? <ProgressRing current={progress!.current!} total={progress!.total!} />
-        : <Loader2 className="h-3 w-3 animate-spin text-primary shrink-0" />;
+        : <Loader2 className="h-3 w-3 animate-spin text-brand shrink-0" />;
 
   const localized = localizeToolName(entry.tool);
   const details = [...new Set(entries.map(detailFor).filter(Boolean))];
@@ -168,7 +168,7 @@ function ToolRow({ entries, eta }: RowProps): JSX.Element {
         {elapsedSeconds != null && (
           <span
             aria-hidden="true"
-            className="ml-auto sm:ml-0 tabular-nums text-[10px] text-muted-foreground/70 shrink-0"
+            className="ml-auto sm:ml-0 tabular-nums text-[10px] text-muted-foreground/80 shrink-0"
           >
             {formatStepElapsed(elapsedSeconds)}
           </span>
@@ -193,7 +193,7 @@ function ToolRow({ entries, eta }: RowProps): JSX.Element {
           {eta != null && (
             <span
               aria-hidden="true"
-              className="text-[10px] text-muted-foreground/70 tabular-nums shrink-0"
+              className="text-[10px] text-muted-foreground/80 tabular-nums shrink-0"
             >
               {t("toolProgress.etaSeconds" as never, { seconds: eta })}
             </span>
@@ -202,7 +202,7 @@ function ToolRow({ entries, eta }: RowProps): JSX.Element {
       )}
       {/* Tertiary row: message */}
       {message && (
-        <div className="text-[10px] text-muted-foreground/60 truncate min-w-0 sm:basis-full">
+        <div className="text-[10px] text-muted-foreground/80 truncate min-w-0 sm:basis-full">
           {message}
         </div>
       )}

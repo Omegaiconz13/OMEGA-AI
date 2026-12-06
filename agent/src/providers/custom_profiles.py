@@ -1,4 +1,4 @@
-"""Custom provider profiles: connection testing, OS-vault storage and activation."""
+"""Custom provider profiles: connection testing, local profile storage and activation."""
 
 from __future__ import annotations
 
@@ -18,9 +18,13 @@ import httpx
 from src.config.accessor import get_env_config
 from src.config.paths import get_runtime_root
 from src.config.writer import _write_json_atomically
-from src.providers.endpoint_guard import is_non_public_address, proxy_applies, public_only_async_client
+from src.providers.endpoint_guard import (
+    is_loopback_url,
+    is_non_public_address,
+    proxy_applies,
+    public_only_async_client,
+)
 from src.providers.settings import CONFIG_LOCK, SettingsStore
-from src.trading.credentials import CredentialStore
 
 CONFIG_FILENAME = "custom-llm-providers.json"
 STORE_LOCK = RLock()
@@ -29,17 +33,15 @@ _ID_RE = re.compile(r"^[a-z0-9][a-z0-9._-]{0,63}$")
 
 
 class CustomProviderStore:
-    """Store custom-provider metadata on disk and API keys in the OS vault.
+    """Store custom-provider metadata and API keys in one owner-only profile file.
 
     Args:
-        path: Optional metadata file path. Defaults to the runtime root's provider configuration
+        path: Optional profile file path. Defaults to the runtime root's provider configuration
             file.
-        backend: Optional backing implementation for the credential store.
     """
 
-    def __init__(self, path: Path | None = None, backend: Any = None) -> None:
+    def __init__(self, path: Path | None = None) -> None:
         self.path = path or (get_runtime_root() / CONFIG_FILENAME)
-        self.credentials = CredentialStore(backend)
 
     def list_public(self) -> list[dict[str, Any]]:
         """List the client-facing custom provider profiles.
@@ -55,9 +57,7 @@ class CustomProviderStore:
                 "label": str(item.get("label") or profile_id),
                 "base_url": str(item.get("base_url") or ""),
                 "model": str(item.get("model") or ""),
-                "api_key_configured": self.credentials.status(
-                    f"custom-provider:{profile_id}", ["api_key"]
-                ).get("api_key", False),
+                "api_key_configured": bool(str(item.get("api_key") or "").strip()),
                 "active": (get_env_config().llm.langchain_provider == "custom" and payload.get("active_id") == profile_id),
                 "last_tested_at": item.get("last_tested_at"),
             }
@@ -75,7 +75,7 @@ class CustomProviderStore:
         api_key: str,
         last_tested_at: str | None = None,
     ) -> dict[str, Any]:
-        """Save tested metadata and vault credentials without changing an active profile.
+        """Save tested metadata and its API key without changing an active profile.
 
         Args:
             profile_id: Profile ID, trimmed and lowercased. It must match the profile ID pattern and
@@ -83,7 +83,7 @@ class CustomProviderStore:
             label: Display label containing 1 to 100 characters after trimming.
             base_url: Nonempty endpoint URL, stored without trailing slashes.
             model: Nonempty provider model name.
-            api_key: Nonempty API key, trimmed and stored in the vault.
+            api_key: Nonempty API key, trimmed and stored in the owner-only profile file.
             last_tested_at: Timestamp to store, defaulting to the current time.
 
         Returns:
@@ -108,9 +108,9 @@ class CustomProviderStore:
                 "label": label.strip(),
                 "base_url": base_url.strip().rstrip("/"),
                 "model": model.strip(),
+                "api_key": api_key.strip(),
                 "last_tested_at": last_tested_at or _now(),
             }
-            self.credentials.save(f"custom-provider:{profile_id}", {"api_key": api_key.strip()})
             self._write(payload)
             return next(item for item in self.list_public() if item["id"] == profile_id)
 
@@ -130,7 +130,7 @@ class CustomProviderStore:
         item = self._read().get("profiles", {}).get(profile_id)
         if not isinstance(item, dict):
             raise ValueError(f"Unknown custom provider profile: {profile_id}")
-        api_key = self.credentials.load(f"custom-provider:{profile_id}", ["api_key"]).get("api_key", "")
+        api_key = str(item.get("api_key") or "").strip()
         if not api_key:
             raise ValueError(f"Custom provider profile has no API key: {profile_id}")
         return {"id": profile_id, **item, "api_key": api_key}
@@ -207,13 +207,17 @@ def _validate_custom_base_url(value: str) -> str:
     ):
         raise ValueError("Provider base URL must be an HTTP(S) URL without embedded credentials")
     hostname = parsed.hostname.lower()
-    if hostname in {"localhost", "localhost.localdomain", "metadata.google.internal"}:
+    if hostname == "metadata.google.internal":
         raise ValueError("Provider base URL cannot target local or metadata services")
     try:
         address = ipaddress.ip_address(hostname)
     except ValueError:
         address = None
-    if address is not None and is_non_public_address(address):
+    # Explicit loopback (localhost, 127.0.0.0/8, ::1) is how local model
+    # servers are addressed. Private LAN, link-local and metadata ranges stay
+    # refused, and a public name that resolves to loopback is still rejected
+    # by the DNS preflight below.
+    if address is not None and is_non_public_address(address, allow_loopback=True):
         raise ValueError("Provider base URL cannot target local or private network addresses")
     if normalized.endswith("/chat/completions"):
         normalized = normalized[: -len("/chat/completions")]
@@ -221,6 +225,8 @@ def _validate_custom_base_url(value: str) -> str:
 
 
 def _reject_private_dns_targets(base_url: str) -> None:
+    if is_loopback_url(base_url):
+        return
     hostname = urlsplit(base_url).hostname
     if not hostname:
         raise ValueError("Provider base URL must include a hostname")
@@ -248,9 +254,16 @@ async def _perform_completion_test(*, base_url: str, model: str, api_key: str) -
         "temperature": 0,
     }
     # Re-check direct connections at dial time, even after the DNS preflight.
-    client_type = httpx.AsyncClient if proxy_applies(normalized_base_url) else public_only_async_client
+    if proxy_applies(normalized_base_url):
+        client_type = httpx.AsyncClient
+        client_kwargs: dict[str, Any] = {}
+    else:
+        client_type = public_only_async_client
+        client_kwargs = {"allow_loopback": is_loopback_url(normalized_base_url)}
     try:
-        async with client_type(timeout=_PROVIDER_REQUEST_TIMEOUT_S, follow_redirects=False) as client:
+        async with client_type(
+            timeout=_PROVIDER_REQUEST_TIMEOUT_S, follow_redirects=False, **client_kwargs
+        ) as client:
             response = await client.post(f"{normalized_base_url}/chat/completions", headers=headers, json=body)
             response.raise_for_status()
             payload = response.json()
@@ -275,7 +288,7 @@ async def _perform_completion_test(*, base_url: str, model: str, api_key: str) -
 def activate_custom_provider(
     profile_id: str, *, store: CustomProviderStore, settings: SettingsStore | None = None
 ) -> dict[str, Any]:
-    """Activate one vault profile and roll back metadata if settings cannot persist.
+    """Activate one saved profile and roll back metadata if settings cannot persist.
 
     Args:
         profile_id: ID of the saved profile to make active.

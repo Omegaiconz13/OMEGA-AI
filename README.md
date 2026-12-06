@@ -250,12 +250,13 @@ A missing interior return or non-positive/non-finite model wealth makes the peri
 
 ## 📡 Data Sources & Smart Fallback
 
-The loader supports **26 market-data sources**. With `source: "auto"`, it infers the market from the symbol and tries the configured sources in order. A backtest retries only symbols with no bars left after price validation and aggregation. An explicit `local` source or a `local:` symbol never falls back to the network.
+The loader supports **27 market-data sources**. With `source: "auto"`, it infers the market from the symbol and tries the configured sources in order. A backtest retries only symbols with no bars left after price validation and aggregation. An explicit `local` source or a `local:` symbol never falls back to the network.
 
 | Market | How a request is filled |
 |---|---|
 | A-shares and Hong Kong | Start with Tencent. If it cannot supply the bars, try Eastmoney and then the remaining sources for that market. |
 | US equities | Start with Yahoo. Sina is the next source in the chain. |
+| UK, Canada and deep intraday | Yahoo and yfinance lead; add an LSE Data key (any plan tier) in Settings and `lse_data` joins the chain as a split-adjusted 1m-and-up fallback for US, UK, Canadian, forex and crypto symbols. |
 | Crypto | Try OKX, Binance and CCXT before falling back to other sources. |
 | Futures | Chinese contracts can use AKShare or local bars. Supply local bars for global contracts. |
 
@@ -273,6 +274,7 @@ Yahoo `4H`/`4h` requests aggregate hourly OHLCV into four-hour bars aligned to U
 | Company valuation | Use `/dcf` to see how a valuation changes with the discount rate and terminal growth. Use `/comps` for peer multiples, or build a linked three-statement model and export the results to Excel. |
 | Papers and documents | Search arXiv and OpenAlex for a signal, inspect the authors’ definition, then test it on your own universe. Upload a filing, spreadsheet or slide deck for questions about a specific exhibit. |
 | Stock screening | With Gildata enabled, screen companies by market cap and retrieve half-year revenue in one request. Screening and portfolio factor diagnosis each have their own opt-in. |
+| Price charts | Open `/agent/charts` for a full chart workspace: symbol search, intervals from 1 minute to monthly, chart styles, Pine indicators, drawing tools, an object tree, a data window and bar replay, persisted between visits. The symbol and interval live in the URL, and bars come from the same market-data gateway as research and backtests. |
 
 ### Quant research
 

@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { CandlestickChart, Download, Loader2 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { PageHeader } from "@/components/layout/PageHeader";
 import { api } from "@/lib/api";
 import {
   buildPayoffRequest,
@@ -177,15 +178,12 @@ export function OptionsLab() {
     : dash;
 
   return (
-    <div className="flex w-full flex-col gap-4 p-6">
-      {/* Header */}
-      <div>
-        <div className="flex items-center gap-3">
-          <CandlestickChart className="h-6 w-6 text-primary" />
-          <h1 className="text-2xl font-bold">{t("options.title")}</h1>
-        </div>
-        <p className="mt-1 text-sm text-muted-foreground">{t("options.subtitle")}</p>
-      </div>
+    <div className="mx-auto flex w-full max-w-[1500px] flex-col gap-4 p-4 sm:p-6 lg:p-8">
+      <PageHeader
+ icon={CandlestickChart}
+ title={t("options.title")}
+ description={t("options.subtitle")}
+ />
 
       {/* Builder + results */}
       <div role="status" aria-live="polite" className="rounded-lg border bg-card px-3 py-2 text-sm">
@@ -245,10 +243,10 @@ export function OptionsLab() {
               <div className="flex items-center gap-2">
                 {result && resultRequest && (
                   <>
-                    <button type="button" onClick={() => exportSnapshot("json")} className="flex items-center gap-1 rounded-md border px-2 py-1 text-xs text-muted-foreground hover:text-foreground">
+                    <button type="button" onClick={() => exportSnapshot("json")} className="flex min-h-11 items-center gap-1 rounded-md border px-2 py-1 text-xs text-muted-foreground hover:text-foreground md:min-h-0">
                       <Download className="h-3.5 w-3.5" />{t("options.exportJson")}
                     </button>
-                    <button type="button" onClick={() => exportSnapshot("csv")} className="flex items-center gap-1 rounded-md border px-2 py-1 text-xs text-muted-foreground hover:text-foreground">
+                    <button type="button" onClick={() => exportSnapshot("csv")} className="flex min-h-11 items-center gap-1 rounded-md border px-2 py-1 text-xs text-muted-foreground hover:text-foreground md:min-h-0">
                       <Download className="h-3.5 w-3.5" />{t("options.exportCsv")}
                     </button>
                   </>

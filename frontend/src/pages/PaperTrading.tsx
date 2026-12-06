@@ -1,6 +1,7 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { FlaskConical, Plus, Trash2 } from "lucide-react";
+import { PageHeader } from "@/components/layout/PageHeader";
 import {
   paperApi,
   type PaperAccount,
@@ -12,7 +13,7 @@ import {
 const field =
   "w-full rounded-lg border border-border bg-background px-3 py-2 text-sm";
 const button =
-  "rounded-lg border border-border px-3 py-2 text-sm hover:bg-muted disabled:opacity-50";
+  "min-h-11 rounded-lg border border-border px-3 py-2 text-sm hover:bg-muted disabled:opacity-50 md:min-h-0";
 const panel = "rounded-2xl border border-border bg-card p-5 space-y-4";
 
 export function PaperTrading() {
@@ -127,16 +128,12 @@ export function PaperTrading() {
   const number = (value: number) =>
     value.toLocaleString(undefined, { maximumFractionDigits: 4 });
   return (
-    <div className="mx-auto max-w-6xl space-y-6 p-4 sm:p-8">
-      <header className="space-y-2">
-        <div className="flex items-center gap-3">
-          <FlaskConical className="text-primary" />
-          <h1 className="text-2xl font-semibold">{t("paper.title")}</h1>
-        </div>
-        <p className="max-w-3xl text-sm text-muted-foreground">
-          {t("paper.description")}
-        </p>
-      </header>
+    <div className="mx-auto w-full max-w-6xl space-y-6 p-4 sm:p-8">
+      <PageHeader
+          icon={FlaskConical}
+          title={t("paper.title")}
+          description={t("paper.description")}
+        />
       {error && (
         <div
           role="alert"
@@ -145,52 +142,71 @@ export function PaperTrading() {
           {error}
         </div>
       )}
-      <div className="grid gap-6 lg:grid-cols-[minmax(260px,1fr)_2fr]">
-        <aside className="space-y-4">
-          <section className={panel}>
-            <label className="block text-sm font-medium">
-              {t("paper.accounts")}
-              <select
-                className={`${field} mt-2`}
-                value={selected}
-                disabled={busy}
-                onChange={(e) => setSelected(e.target.value)}
-              >
-                <option value="">{t("paper.newAccount")}</option>
-                {accounts.map((a) => (
-                  <option key={a.id} value={a.id}>
-                    {a.label} · {a.currency}
-                  </option>
-                ))}
-              </select>
-            </label>
-            {account && (
-              <>
-                <p className="text-sm text-muted-foreground">
-                  {t("paper.eligible", { date: account.start_on })}
-                </p>
-                <p className="text-2xl font-semibold">
-                  {number(account.account_state.cash)}{" "}
-                  <span className="text-sm">{currency}</span>
-                </p>
-                <p className="text-xs text-muted-foreground">
-                  {t("paper.cash")} · {account.last_date ?? t("paper.pending")}
-                </p>
-                {account.account_state.positions.map((p) => (
-                  <div
-                    key={p.symbol}
-                    className="flex justify-between gap-2 text-sm"
-                  >
-                    <span>{p.symbol}</span>
-                    <span>
-                      {number(p.qty)} × {number(p.avg_cost)}
-                    </span>
+      <div
+        className={
+          accounts.length
+            ? "grid gap-6 lg:grid-cols-[minmax(260px,1fr)_2fr]"
+            : "space-y-6"
+        }
+      >
+        {accounts.length > 0 && (
+          <aside className="space-y-4">
+            <section className={panel}>
+              <label className="block text-sm font-medium">
+                {t("paper.accounts")}
+                <select
+                  className={`${field} mt-2`}
+                  value={selected}
+                  disabled={busy}
+                  onChange={(e) => setSelected(e.target.value)}
+                >
+                  <option value="">{t("paper.newAccount")}</option>
+                  {accounts.map((a) => (
+                    <option key={a.id} value={a.id}>
+                      {a.label} · {a.currency}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              {account && (
+                <>
+                  <div className="rounded-xl border border-border/60 bg-background/60 p-3">
+                    <p className="text-xs text-muted-foreground">
+                      {t("paper.cash")} · {t("paper.eligible", { date: account.start_on })}
+                    </p>
+                    <p className="mt-1 text-2xl font-semibold tabular-nums">
+                      {number(account.account_state.cash)}{" "}
+                      <span className="text-sm font-normal text-muted-foreground">{currency}</span>
+                    </p>
+                    <p className="text-xs text-muted-foreground">
+                      {account.last_date ?? t("paper.pending")}
+                    </p>
                   </div>
-                ))}
-              </>
-            )}
-          </section>
-        </aside>
+                  {account.account_state.positions.length > 0 && (
+                    <div>
+                      <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+                        {t("paper.initialPositions")}
+                      </p>
+                      <ul className="mt-2 divide-y divide-border/60">
+                        {account.account_state.positions.map((p) => (
+                          <li
+                            key={p.symbol}
+                            className="flex items-center justify-between gap-2 py-2 text-sm tabular-nums"
+                          >
+                            <span className="font-mono">{p.symbol}</span>
+                            <span className="text-muted-foreground">
+                              {number(p.qty)} × {number(p.avg_cost)}
+                            </span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
+                </>
+              )}
+            </section>
+          </aside>
+        )}
         <main className="min-w-0 space-y-5">
           {!account ? (
             <form onSubmit={create} className={panel}>
@@ -493,7 +509,7 @@ export function PaperTrading() {
                 <div className="overflow-x-auto">
                   <table className="w-full text-left text-sm">
                     <thead>
-                      <tr>
+                      <tr className="border-b border-border">
                         {(
                           [
                             "date",
@@ -504,7 +520,7 @@ export function PaperTrading() {
                             "fee",
                           ] as const
                         ).map((key) => (
-                          <th key={key} className="p-2">
+                          <th key={key} className="p-2 font-medium text-muted-foreground">
                             {t(`paper.${key}`)}
                           </th>
                         ))}
@@ -512,15 +528,15 @@ export function PaperTrading() {
                     </thead>
                     <tbody>
                       {shown.fills.map((f, i) => (
-                        <tr key={i} className="border-t border-border">
-                          <td className="p-2">{f.trade_date}</td>
-                          <td>{f.symbol}</td>
-                          <td>
+                        <tr key={i} className="border-t border-border/60">
+                          <td className="p-2 tabular-nums">{f.trade_date}</td>
+                          <td className="p-2 font-mono">{f.symbol}</td>
+                          <td className="p-2">
                             {t(f.side === "buy" ? "paper.buy" : "paper.sell")}
                           </td>
-                          <td>{number(f.qty)}</td>
-                          <td>{number(f.price)}</td>
-                          <td>{number(f.fee)}</td>
+                          <td className="p-2 tabular-nums">{number(f.qty)}</td>
+                          <td className="p-2 tabular-nums">{number(f.price)}</td>
+                          <td className="p-2 tabular-nums">{number(f.fee)}</td>
                         </tr>
                       ))}
                     </tbody>
@@ -547,18 +563,18 @@ export function PaperTrading() {
               <div className="max-h-64 overflow-auto">
                 <table className="w-full text-sm">
                   <thead>
-                    <tr>
-                      <th className="text-left">{t("paper.date")}</th>
-                      <th className="text-right">{t("paper.nav")}</th>
+                    <tr className="border-b border-border">
+                      <th className="p-2 text-left font-medium text-muted-foreground">{t("paper.date")}</th>
+                      <th className="p-2 text-right font-medium text-muted-foreground">{t("paper.nav")}</th>
                     </tr>
                   </thead>
                   <tbody>
                     {history
                       .flatMap((h) => h.nav_series ?? [])
                       .map((n) => (
-                        <tr key={n.date} className="border-t border-border">
-                          <td className="py-2">{n.date}</td>
-                          <td className="text-right">{number(n.nav)}</td>
+                        <tr key={n.date} className="border-t border-border/60">
+                          <td className="p-2 tabular-nums">{n.date}</td>
+                          <td className="p-2 text-right tabular-nums">{number(n.nav)}</td>
                         </tr>
                       ))}
                   </tbody>

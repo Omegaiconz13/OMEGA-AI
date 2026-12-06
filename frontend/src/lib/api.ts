@@ -1,5 +1,5 @@
 import i18n from "@/i18n";
-import { authHeaders, withAuthTicket } from "@/lib/apiAuth";
+import { apiUrl, authHeaders, withAuthTicket } from "@/lib/apiAuth";
 import type {
   OptionsChainResponse,
   OptionsPayoffRequest,
@@ -11,7 +11,6 @@ import type {
 } from "@/lib/options";
 import type { SurfaceDiagnosticsRequest, SurfaceDiagnosticsResponse } from "@/lib/surfaceDiagnostics";
 
-const BASE = "";
 const configuredTimeout = Number(import.meta.env.VITE_API_TIMEOUT_MS);
 const REQUEST_TIMEOUT_MS = Number.isFinite(configuredTimeout) && configuredTimeout > 0
   ? configuredTimeout : 120_000;
@@ -34,7 +33,7 @@ async function performRequest<T>(
   if (options.signal?.aborted) abort();
   else options.signal?.addEventListener("abort", abort, { once: true });
   try {
-    const response = await fetch(`${BASE}${path}`, { ...options, signal: controller.signal });
+    const response = await fetch(apiUrl(path), { ...options, signal: controller.signal });
     if (!response.ok) throw await errorFromResponse(response);
     return await read(response);
   } catch (error) {
@@ -632,6 +631,17 @@ export const api = {
     performRequest(`/api/research-lab/jobs/${encodeURIComponent(id)}/report?format=oos_equity_csv`, { headers: authHeaders() }, (response) => response.blob()),
   downloadResearchLabFoldSummary: (id: string): Promise<Blob> =>
     performRequest(`/api/research-lab/jobs/${encodeURIComponent(id)}/report?format=folds_csv`, { headers: authHeaders() }, (response) => response.blob()),
+  getPixelOffice: () => request<OfficeSnapshot>("/api/pixel-office"),
+  updatePixelOffice: (action: "create" | "assign" | "complete" | "rank", arguments_: Record<string, unknown>) =>
+    request<OfficeSnapshot>("/api/pixel-office/actions", { method: "POST", body: JSON.stringify({ action, arguments: arguments_ }) }),
+  getExtensions: () => request<ExtensionsResponse>("/api/extensions"),
+  upsertMcpServer: (name: string, payload: McpServerInput) =>
+    request<ExtensionsResponse>(`/api/extensions/mcp-servers/${encodeURIComponent(name)}`, {
+      method: "PUT",
+      body: JSON.stringify(payload),
+    }),
+  deleteMcpServer: (name: string) =>
+    request<ExtensionsResponse>(`/api/extensions/mcp-servers/${encodeURIComponent(name)}`, { method: "DELETE" }),
   uploadFile,
   searchResearchArtifacts: (params: { query?: string; subject?: string; universe?: string; hypothesis_id?: string; goal_id?: string; session_id?: string; run_id?: string; limit?: number } = {}) => {
     const search = new URLSearchParams();
@@ -815,7 +825,7 @@ export const api = {
   // is minted per connect/reconnect inside useSSE (tickets are single-use, so
   // baking one into a cached URL would break reconnection).
   sseUrl: (sid: string, options?: { replay?: "active"; cursor?: number }) => {
-    let url = `${BASE}/sessions/${sid}/events`;
+    let url = apiUrl(`/sessions/${sid}/events`);
     if (options?.replay) url = appendQueryParam(url, "replay", options.replay);
     // A thread seq: every recorded item after it is re-read from disk first.
     if (options?.cursor !== undefined) url = appendQueryParam(url, "cursor", String(options.cursor));
@@ -831,7 +841,7 @@ export const api = {
     }),
   listSwarmRuns: () => request<SwarmRunSummary[]>("/swarm/runs"),
   getSwarmRun: (id: string) => request<Record<string, unknown>>(`/swarm/runs/${id}`),
-  swarmSseUrl: (id: string) => withAuthTicket(`${BASE}/swarm/runs/${id}/events`),
+  swarmSseUrl: (id: string) => withAuthTicket(apiUrl(`/swarm/runs/${id}/events`)),
   cancelSwarmRun: (id: string) =>
     request<{ status: string }>(`/swarm/runs/${id}/cancel`, { method: "POST" }),
   retrySwarmRun: (id: string, resume = false) =>
@@ -913,14 +923,14 @@ export const api = {
       body: JSON.stringify(body),
     }),
   alphaBenchStreamUrl: (jobId: string) =>
-    withAuthTicket(`${BASE}/alpha/bench/${encodeURIComponent(jobId)}/stream`),
+    withAuthTicket(apiUrl(`/alpha/bench/${encodeURIComponent(jobId)}/stream`)),
   createAlphaCompare: (body: AlphaCompareRequest) =>
     request<{ status: string; job_id: string }>("/alpha/compare", {
       method: "POST",
       body: JSON.stringify(body),
     }),
   alphaCompareStreamUrl: (jobId: string) =>
-    withAuthTicket(`${BASE}/alpha/compare/${encodeURIComponent(jobId)}/stream`),
+    withAuthTicket(apiUrl(`/alpha/compare/${encodeURIComponent(jobId)}/stream`)),
 
   // Options Lab
   analyzeOptionsPayoff: (body: OptionsPayoffRequest, signal?: AbortSignal) =>
@@ -1267,6 +1277,9 @@ export interface DataSourceSettings {
   tushare_token_hint?: string | null;
   gildata_token_configured: boolean;
   gildata_token_hint?: string | null;
+  lse_api_key_configured?: boolean;
+  lse_api_key_hint?: string | null;
+  lse_sdk_installed?: boolean;
   baostock_supported: boolean;
   baostock_installed: boolean;
   baostock_message: string;
@@ -1280,6 +1293,8 @@ export interface UpdateDataSourceSettingsRequest {
   clear_tushare_token?: boolean;
   gildata_token?: string;
   clear_gildata_token?: boolean;
+  lse_api_key?: string;
+  clear_lse_api_key?: boolean;
   source_orders?: SourceOrderUpdate[];
 }
 
@@ -2528,6 +2543,69 @@ export interface ToolTrailItem {
   timestamp?: number;
 }
 
+export interface ExtensionMcpServer {
+  name: string;
+  transport: "stdio" | "sse" | "streamableHttp";
+  command: string;
+  args: string[];
+  url: string;
+  enabled_tools: string[];
+  tool_timeout: number;
+  env_keys: string[];
+  header_keys: string[];
+  has_auth: boolean;
+}
+
+export interface ExtensionSkill {
+  name: string;
+  description: string;
+  category: string;
+  source: "bundled" | "user";
+}
+
+export interface ExtensionPlugin {
+  label: string;
+  profile_id: string;
+  connector: string;
+  auth_type: string;
+  directory: string;
+  credential_fields: { name: string; label: string; secret: boolean; required: boolean }[];
+}
+
+export interface ExtensionsResponse {
+  config_path: string;
+  writable: boolean;
+  config_error: string | null;
+  mcp_servers: ExtensionMcpServer[];
+  skills: ExtensionSkill[];
+  skills_directory: string;
+  plugins: ExtensionPlugin[];
+  plugin_errors: { directory: string; error: string }[];
+  plugin_directory: string;
+  mcp_plugin: {
+    command: string;
+    transport: "stdio";
+    config: Record<string, unknown>;
+  };
+}
+
+export interface McpServerInput {
+  transport: "stdio" | "sse" | "streamableHttp";
+  command: string;
+  args: string[];
+  url: string;
+  env: Record<string, string>;
+  headers: Record<string, string>;
+  enabled_tools: string[];
+  tool_timeout: number;
+}
+
+export interface OfficeSnapshot {
+  mode: "manual_planning";
+  agents: { id: string; name: string; role: string; color: string; rank: "Operator" | "Senior" | "Lead"; load: number }[];
+  tasks: { id: string; title: string; description: string; priority: "low" | "normal" | "high"; assigned_to: string | null; status: "queued" | "assigned" | "completed"; result: string }[];
+}
+
 export interface PaperPosition { symbol: string; qty: number; avg_cost: number }
 export interface PaperOrder { symbol: string; side: "buy" | "sell"; qty: number; limit?: number }
 export interface PaperResult {
@@ -2553,3 +2631,79 @@ export const paperApi = {
     request<{ account: PaperAccount; result: PaperResult; committed: boolean }>(`/api/paper-accounts/${encodeURIComponent(id)}/advance`, { method: "POST", body: JSON.stringify(body) }),
   history: (id: string) => request<PaperResult[]>(`/api/paper-accounts/${encodeURIComponent(id)}/history`),
 };
+export interface ChartBar {
+  time: number;
+  open: number;
+  high: number;
+  low: number;
+  close: number;
+  volume: number;
+}
+
+export interface ChartSourceInfo {
+  name: string;
+  markets: string[];
+  price_caliber: string;
+}
+
+export interface ChartsMeta {
+  intervals: string[];
+  sources: ChartSourceInfo[];
+  defaults: { symbol: string; interval: string; source: string; max_bars: number };
+  limits: { max_bars: number; max_lookback_days: number };
+}
+
+export interface ChartProvenance {
+  source?: string;
+  requested_source?: string;
+  detected_source?: string;
+  fallback_used?: boolean;
+  adjustment?: string;
+  quote_currency?: string;
+  quote_currency_basis?: string;
+  currency_conversion?: string;
+  volume_unit?: string | null;
+  timezone?: string;
+  timestamp_basis?: string;
+  resolved_symbol?: string;
+}
+
+export interface ChartBarsResponse {
+  symbol: string;
+  interval: string;
+  source_requested: string;
+  start: string;
+  end: string;
+  bars: ChartBar[];
+  truncated: boolean;
+  skipped_rows: number;
+  provenance: ChartProvenance;
+}
+
+export interface ChartBarsQuery {
+  symbol: string;
+  start: string;
+  end: string;
+  interval: string;
+  source: string;
+  maxBars?: number;
+}
+
+export function fetchChartsMeta(signal?: AbortSignal): Promise<ChartsMeta> {
+  return request<ChartsMeta>("/charts/meta", { signal });
+}
+
+export function fetchChartBars(
+  query: ChartBarsQuery,
+  signal?: AbortSignal,
+): Promise<ChartBarsResponse> {
+  const params = new URLSearchParams({
+    symbol: query.symbol,
+    start: query.start,
+    end: query.end,
+    interval: query.interval,
+    source: query.source,
+  });
+  if (query.maxBars !== undefined) params.set("max_bars", String(query.maxBars));
+  return request<ChartBarsResponse>(`/charts/bars?${params.toString()}`, { signal });
+}

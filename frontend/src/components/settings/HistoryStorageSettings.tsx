@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 import { api, type HistoryJob, type HistoryPlan, type HistorySpec, type HistoryStorage, type ScanJob, type GatewayCapabilities } from "@/lib/api";
 
 const field = "rounded-md border bg-background px-3 py-2 text-sm min-w-0";
-const button = "rounded-md border px-3 py-2 text-sm hover:bg-muted disabled:opacity-50";
+const button = "min-h-11 rounded-md border px-3 py-2 text-sm hover:bg-muted disabled:opacity-50 md:min-h-0";
 const mib = (bytes: number) => (bytes / 1024 ** 2).toFixed(1);
 
 export function HistoryStorageSettings() {

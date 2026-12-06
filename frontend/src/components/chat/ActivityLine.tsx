@@ -51,7 +51,7 @@ export function formatActivityElapsed(milliseconds: number): string {
 
 function StateIcon({ state }: { state: AgentActivity["state"] }): JSX.Element {
   if (ACTIVE_STATES.has(state)) {
-    return <Loader2 className="h-3.5 w-3.5 animate-spin text-primary" aria-hidden="true" />;
+    return <Loader2 className="h-3.5 w-3.5 animate-spin text-brand" aria-hidden="true" />;
   }
   if (state === "done") {
     return <CheckCircle2 className="h-3.5 w-3.5 text-success" aria-hidden="true" />;
@@ -181,7 +181,7 @@ export const ActivityLine = memo(function ActivityLine({
       aria-atomic="false"
       className={cn(
         "overflow-hidden rounded-lg border border-border/40 bg-muted/5",
-        isActive && "border-primary/20 bg-primary/[0.025]",
+        isActive && "border-brand/20 bg-brand/[0.03]",
       )}
     >
       <button

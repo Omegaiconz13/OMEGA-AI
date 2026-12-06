@@ -18,7 +18,7 @@ function Badge({ value, good }: { value: string; good: boolean | null }) {
         "inline-block px-2 py-0.5 rounded-full text-xs font-semibold",
         good === true && "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400",
         good === false && "bg-red-500/15 text-red-600 dark:text-red-400",
-        good === null && "bg-zinc-500/10 text-zinc-500",
+        good === null && "bg-muted text-muted-foreground",
       )}
     >
       {value}
@@ -87,7 +87,7 @@ function MonteCarloSection({ mc }: { mc: NonNullable<ValidationData["monte_carlo
             <span>P95: {mc.simulated_sharpe_p95.toFixed(2)}</span>
           </div>
           <div className="relative h-3 rounded-full bg-muted overflow-hidden">
-            <div className="absolute inset-y-0 bg-zinc-300 dark:bg-zinc-600 rounded-full" style={barStyle(mc.simulated_sharpe_p5, mc.simulated_sharpe_p95, mc.simulated_sharpe_p5, mc.simulated_sharpe_p95)} />
+            <div className="absolute inset-y-0 rounded-full bg-muted-foreground/40" style={barStyle(mc.simulated_sharpe_p5, mc.simulated_sharpe_p95, mc.simulated_sharpe_p5, mc.simulated_sharpe_p95)} />
             <div className="absolute top-0 bottom-0 w-0.5 bg-emerald-500" style={markerStyle(mc.actual_sharpe, mc.simulated_sharpe_p5, mc.simulated_sharpe_p95)} />
           </div>
         </div>
