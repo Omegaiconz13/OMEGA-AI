@@ -254,16 +254,19 @@ async def _perform_completion_test(*, base_url: str, model: str, api_key: str) -
         "temperature": 0,
     }
     # Re-check direct connections at dial time, even after the DNS preflight.
-    if proxy_applies(normalized_base_url):
-        client_type = httpx.AsyncClient
-        client_kwargs: dict[str, Any] = {}
-    else:
-        client_type = public_only_async_client
-        client_kwargs = {"allow_loopback": is_loopback_url(normalized_base_url)}
+    # A process proxy resolves the host itself, so the guard does not apply
+    # there; a direct client derives its loopback allowance from the endpoint.
+    client_timeout = {
+        "timeout": _PROVIDER_REQUEST_TIMEOUT_S,
+        "follow_redirects": False,
+    }
+    client = (
+        httpx.AsyncClient(**client_timeout)
+        if proxy_applies(normalized_base_url)
+        else public_only_async_client(endpoint=normalized_base_url, **client_timeout)
+    )
     try:
-        async with client_type(
-            timeout=_PROVIDER_REQUEST_TIMEOUT_S, follow_redirects=False, **client_kwargs
-        ) as client:
+        async with client as client:
             response = await client.post(f"{normalized_base_url}/chat/completions", headers=headers, json=body)
             response.raise_for_status()
             payload = response.json()

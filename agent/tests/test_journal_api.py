@@ -114,6 +114,10 @@ def test_summary_pairs_fifo_roundtrip(client):
     assert trip["symbol"] == "AAPL"
     assert trip["pnl"] == 98.0
     assert trip["holdDays"] == pytest.approx(2.02, abs=0.05)
+    # The page's headline numbers come from this payload, not a second engine.
+    assert summary["closedTrades"] == 1
+    assert currency["expectancy"] == 98.0
+    assert summary["equity"] == [{"t": trip["sellAt"], "cumNetPnl": 98.0}]
 
 
 def test_summary_reports_open_position(client):

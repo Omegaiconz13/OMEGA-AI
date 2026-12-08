@@ -3,8 +3,9 @@ from __future__ import annotations
 import argparse
 import json
 from pathlib import Path
+from typing import Any
 
-from src.pixel_agents.office import default_office_path, OfficeManager
+from src.pixel_agents.office import OfficeManager, default_office_path, office_action
 
 
 def _build_parser() -> argparse.ArgumentParser:
@@ -69,18 +70,50 @@ def main(argv=None) -> None:
         parser.error(str(exc))
 
 
+def _arguments(args) -> dict[str, object]:
+    """Map one parsed subcommand onto the shared office action vocabulary."""
+    if args.action == "assign":
+        return {"task_id": args.task_id, "agent_id": args.agent_id}
+    if args.action == "complete":
+        return {"task_id": args.task_id, "result": args.result}
+    if args.action == "rank":
+        return {"agent_id": args.agent_id, "rank": args.rank}
+    return {}
+
+
+def _cli_view(args, dashboard: dict[str, Any]) -> Any:
+    """Reshape one dashboard snapshot into the CLI's per-command JSON.
+
+    The shared dispatcher answers every surface with a snapshot. A terminal
+    user asked for one entity, so the CLI projects it back out here rather than
+    growing its own state rules.
+    """
+    if args.action in {"assign", "complete"}:
+        return {"task": next(t for t in dashboard["tasks"] if t["id"] == args.task_id)}
+    if args.action == "rank":
+        return next(a for a in dashboard["agents"] if a["id"] == args.agent_id)
+    if args.action == "list":
+        return {"agents": dashboard["agents"], "tasks": dashboard["tasks"]}
+    return dashboard
+
+
 def _run(parser, args):
     storage = Path(args.storage) if hasattr(args, "storage") else default_office_path()
-    manager = OfficeManager(storage)
-
     if args.command is None:
         parser.print_help()
         return
+
+    # Constructing the manager creates the schema, so `init` only reports it.
+    manager = OfficeManager(storage)
 
     if args.action == "init":
         print(f"Initialized Pixel office at {storage}")
         return
 
+    # Agent and task creation take fields the action vocabulary does not model
+    # (specialities, office, owner). Every state transition goes through the
+    # same dispatcher the Web route and the agent tool use, so the CLI cannot
+    # grow a second set of rules for assigning or completing.
     if args.action == "agent":
         agent = manager.add_agent(
             agent_id=args.id,
@@ -104,37 +137,8 @@ def _run(parser, args):
         print(json.dumps({"task": task.to_dict()}, indent=2, ensure_ascii=False))
         return
 
-    if args.action == "assign":
-        task = manager.assign_task(args.task_id, agent_id=args.agent_id)
-        if task is None:
-            print(f"No eligible agent available for task {args.task_id}")
-            return
-        print(json.dumps({"task": task.to_dict()}, indent=2, ensure_ascii=False))
-        return
-
-    if args.action == "complete":
-        task = manager.complete_task(args.task_id, args.result)
-        if task is None:
-            print(f"Task not found: {args.task_id}")
-            return
-        print(json.dumps({"task": task.to_dict()}, indent=2, ensure_ascii=False))
-        return
-
-    if args.action == "rank":
-        print(json.dumps(manager.set_rank(args.agent_id, args.rank).to_dict(), indent=2))
-        return
-
-    if args.action == "list":
-        print(
-            json.dumps({"agents": manager.list_agents(), "tasks": manager.list_tasks()}, indent=2, ensure_ascii=False)
-        )
-        return
-
-    if args.action == "dashboard":
-        print(json.dumps(manager.dashboard(), indent=2, ensure_ascii=False))
-        return
-
-    parser.print_help()
+    snapshot = office_action(manager, args.action, _arguments(args))
+    print(json.dumps(_cli_view(args, snapshot), indent=2, ensure_ascii=False))
 
 
 if __name__ == "__main__":

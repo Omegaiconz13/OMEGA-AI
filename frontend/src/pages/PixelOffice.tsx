@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState, type CSSProperties, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { Building2, Loader2, RefreshCw } from "lucide-react";
-import { api, type OfficeSnapshot } from "@/lib/api";
+import { getPixelOffice, updatePixelOffice, type OfficeSnapshot } from "@/lib/officeApi";
 import { cn } from "@/lib/utils";
 
 export function PixelOffice() {
@@ -18,7 +18,7 @@ export function PixelOffice() {
   const refresh = useCallback(async () => {
     setPending(true);
     try {
-      const value = await api.getPixelOffice();
+      const value = await getPixelOffice();
       setSnapshot(value);
       setAgentId((current) => current || value.agents[0]?.id || "");
       setError("");
@@ -39,7 +39,7 @@ export function PixelOffice() {
   ) {
     setPending(true);
     try {
-      setSnapshot(await api.updatePixelOffice(action, arguments_));
+      setSnapshot(await updatePixelOffice(action, arguments_));
       setError("");
       return true;
     } catch (err) {

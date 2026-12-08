@@ -422,6 +422,26 @@ def _origin_matches_request_host(origin: str, request: Request) -> bool:
     return origin_port == request_port
 
 
+def _is_configured_web_origin(origin: str) -> bool:
+    """Return whether *origin* is an explicitly trusted web origin.
+
+    A browser SPA served from a proxy host (Sites, a tunnel, a CDN) calls this
+    API from its own public origin, which can never match the Host header the
+    backend sees. The CORS allow-list is the one place that already answers
+    "which browser origins may call us", so it also authorises the cross-site
+    check instead of a second, parallel allow-list.
+
+    Args:
+        origin: The request's ``Origin`` header.
+
+    Returns:
+        True when the origin is configured in ``CORS_ORIGINS`` or
+        ``VIBE_TRADING_EXTRA_CORS_ORIGINS``.
+    """
+    candidate = origin.rstrip("/")
+    return bool(candidate) and candidate in _get_cors_origins()
+
+
 def _reject_cross_site_browser_request(request: Request) -> None:
     """Reject unsafe browser requests from untrusted cross-site origins."""
     sec_fetch_site = request.headers.get("sec-fetch-site", "").lower()
@@ -429,7 +449,11 @@ def _reject_cross_site_browser_request(request: Request) -> None:
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Cross-site request denied")
 
     origin = request.headers.get("origin")
-    if origin and not (_is_loopback_origin(origin) or _origin_matches_request_host(origin, request)):
+    if origin and not (
+        _is_loopback_origin(origin)
+        or _origin_matches_request_host(origin, request)
+        or _is_configured_web_origin(origin)
+    ):
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Cross-site request denied")
 
 
@@ -506,8 +530,19 @@ def _validate_api_auth(
     )
 
 
+#: Header added by a hosting proxy that forwards browser requests. The backend
+#: never treats it as identity: it only revokes loopback trust, so a caller who
+#: sets it by hand loses the dev-mode fallback rather than gaining anything.
+PROXY_MARKER_HEADER = "x-omega-proxy"
+
+
 def _is_local_client(request: Request) -> bool:
     """Return whether the request originates from a loopback client."""
+    if request.headers.get(PROXY_MARKER_HEADER):
+        # A forwarded request reaches us from the tunnel, which is itself
+        # loopback. Trusting that peer would grant the whole public surface
+        # dev-mode auth, so a proxied request must always present the key.
+        return False
     host = request.client.host if request.client else ""
     if host in {"localhost", "testclient"}:
         return True

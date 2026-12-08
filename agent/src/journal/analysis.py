@@ -12,8 +12,10 @@ from typing import Any
 
 import pandas as pd
 
-from src.journal.store import JournalStore
 from src.tools.trade_journal_tool import pair_trades_fifo
+
+#: Cap on equity-curve points; a long journal keeps its recent shape only.
+_EQUITY_POINTS = 2000
 
 
 def _frame_from_rows(rows: list[dict[str, Any]]) -> pd.DataFrame:
@@ -69,6 +71,7 @@ def journal_summary(
         currencies[currency] = {
             "closedTrades": len(cur_trips),
             "netPnl": round(net, 2),
+            "expectancy": round(net / len(cur_trips), 2) if cur_trips else None,
             "wins": len(wins),
             "losses": len(losses),
             "breakevens": sum(1 for p in pnls if p == 0),
@@ -116,11 +119,21 @@ def journal_summary(
         if abs(qty) > 1e-9
     ]
 
+    # The cumulative curve is derived here from the same paired trips, so the
+    # browser draws a stored result instead of re-pairing fills of its own.
+    running = 0.0
+    equity: list[dict[str, Any]] = []
+    for trip in sorted(trips, key=lambda t: str(t["sell_dt"])):
+        running += float(trip["pnl"])
+        equity.append({"t": str(trip["sell_dt"]), "cumNetPnl": round(running, 2)})
+
     return {
         "executions": len(rows),
+        "closedTrades": len(trips),
         "currencies": currencies,
         "symbols": dict(sorted(symbols.items(), key=lambda kv: -abs(kv[1]["netPnl"]))[:round_trip_limit]),
         "openPositions": open_positions,
+        "equity": equity[-_EQUITY_POINTS:],
         "roundTrips": [
             {
                 "symbol": t["symbol"],

@@ -1,29 +1,22 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useLocation, useSearchParams } from "react-router";
-import {
-  Bot,
-  Ellipsis,
-  LineChart,
-  MessageSquare,
-  Plus,
-  Search,
-  Settings,
-  WalletCards,
-  X,
-} from "lucide-react";
+import { Ellipsis, MessageSquare, Plus, Search, Settings, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useSessionsStore } from "@/stores/sessions";
-import { isNavigationActive, NAVIGATION_GROUPS } from "./navigation";
+import {
+  isNavigationActive,
+  MOBILE_PRIMARY_NAV_IDS,
+  NAVIGATION_GROUPS,
+  navigationItem,
+} from "./navigation";
 
-const ITEMS = [
-  { id: "agent", to: "/agent/chat", icon: Bot },
-  { id: "charts", to: "/agent/charts", icon: LineChart },
-  { id: "portfolio", to: "/portfolio", icon: WalletCards },
-  { id: "settings", to: "/settings", icon: Settings },
-] as const;
+/** Settings lives in the desk rail's footer, not in NAVIGATION_GROUPS. */
+const SETTINGS_ITEM = { id: "settings", to: "/settings", icon: Settings } as const;
 
-const PRIMARY_IDS = new Set<string>(ITEMS.map((item) => item.id));
+const ITEMS = [...MOBILE_PRIMARY_NAV_IDS.map(navigationItem), SETTINGS_ITEM];
+
+const PRIMARY_IDS = new Set<string>(MOBILE_PRIMARY_NAV_IDS);
 
 /**
  * Phone-sized primary destinations. The desktop rail is hidden at this

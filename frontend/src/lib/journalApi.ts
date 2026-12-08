@@ -35,6 +35,53 @@ export interface JournalEntry {
   updatedAt: string;
 }
 
+/**
+ * A closed round trip as the server paired it. The backend owns pairing and
+ * P&L semantics; the page only formats what this payload contains.
+ */
+export interface JournalRoundTrip {
+  symbol: string;
+  side: "long" | "short";
+  qty: number;
+  buyPrice: number;
+  sellPrice: number;
+  buyAt: string;
+  sellAt: string;
+  holdDays: number;
+  pnl: number;
+  /** P&L as a fraction of entry notional (0.098 = 9.8%). */
+  pnlPct: number;
+  currency: string | null;
+}
+
+/** Aggregate stats for one settlement currency; never summed across currencies. */
+export interface JournalCurrencySummary {
+  closedTrades: number;
+  netPnl: number;
+  expectancy: number | null;
+  wins: number;
+  losses: number;
+  breakevens: number;
+  winRate: number | null;
+  profitFactorIsInfinite: boolean;
+  profitFactor: number | null;
+  avgWin: number | null;
+  avgLoss: number | null;
+  largestWin: number | null;
+  largestLoss: number | null;
+  avgHoldDays: number | null;
+  maxDrawdown: number;
+}
+
+export interface JournalSummary {
+  executions: number;
+  closedTrades: number;
+  currencies: Record<string, JournalCurrencySummary>;
+  equity: { t: string; cumNetPnl: number }[];
+  openPositions: { symbol: string; netQuantity: number }[];
+  roundTrips: JournalRoundTrip[];
+}
+
 export const listJournalExecutions = (symbol?: string, limit = 5000): Promise<JournalExecution[]> =>
   request(`/journal/executions?limit=${limit}${symbol ? `&symbol=${encodeURIComponent(symbol)}` : ""}`);
 
@@ -48,6 +95,14 @@ export const clearJournalExecutions = (): Promise<{ deleted: number }> =>
   request("/journal/executions", { method: "DELETE" });
 
 export const listJournalEntries = (): Promise<JournalEntry[]> => request("/journal/entries");
+
+/**
+ * Paired round trips, per-currency metrics and the equity curve, computed once
+ * on the server. The agent tool reads the same summary, so the page and the
+ * agent can never disagree about a trade's P&L.
+ */
+export const getJournalSummary = (): Promise<JournalSummary> =>
+  request("/journal/summary");
 
 export const saveJournalEntry = (date: string, body: string): Promise<JournalEntry> =>
   request("/journal/entries", { method: "POST", body: JSON.stringify({ date, body }) });

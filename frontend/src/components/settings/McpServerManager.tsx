@@ -3,7 +3,13 @@ import { AlertTriangle, Cable, Loader2, Pencil, Plus, Trash2, X } from "lucide-r
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 import { ConfirmDialog } from "@/components/common/ConfirmDialog";
-import { api, type ExtensionMcpServer, type ExtensionsResponse, type McpServerInput } from "@/lib/api";
+import {
+  deleteMcpServer,
+  upsertMcpServer,
+  type ExtensionMcpServer,
+  type ExtensionsResponse,
+  type McpServerInput,
+} from "@/lib/extensionsApi";
 import { cn } from "@/lib/utils";
 
 const fieldClass =
@@ -121,7 +127,7 @@ export function McpServerManager({
     setSaving(true);
     setError(null);
     try {
-      const next = await api.upsertMcpServer(name, {
+      const next = await upsertMcpServer(name, {
         transport: form.transport,
         command: form.command.trim(),
         args: parseLines(form.args),
@@ -146,7 +152,7 @@ export function McpServerManager({
     setRemoving(removeTarget.name);
     setError(null);
     try {
-      const next = await api.deleteMcpServer(removeTarget.name);
+      const next = await deleteMcpServer(removeTarget.name);
       onUpdate(next);
       toast.success(t("settings.mcpRemoved", { defaultValue: "MCP server removed." }));
       setRemoveTarget(null);

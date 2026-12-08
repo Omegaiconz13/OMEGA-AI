@@ -76,7 +76,7 @@ class OfficeManager:
         self.storage_path.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
         defaults = json.loads(Path(__file__).with_name("defaults.json").read_text())
         self.office_name = defaults["office_name"]
-        with self._db() as db:
+        with self._write() as db:
             db.execute("CREATE TABLE IF NOT EXISTS agents (id TEXT PRIMARY KEY, payload TEXT NOT NULL)")
             db.execute("CREATE TABLE IF NOT EXISTS tasks (id TEXT PRIMARY KEY, payload TEXT NOT NULL)")
             for item in defaults["agents"]:
@@ -86,12 +86,22 @@ class OfficeManager:
         self.storage_path.chmod(0o600)
 
     @contextmanager
-    def _db(self):
+    def _write(self):
+        """Open a write transaction so a read-then-write stays atomic."""
         db = sqlite3.connect(self.storage_path, timeout=10)
         try:
             with db:
                 db.execute("BEGIN IMMEDIATE")
                 yield db
+        finally:
+            db.close()
+
+    @contextmanager
+    def _read(self):
+        """Open a read connection; readers never take the writer's lock."""
+        db = sqlite3.connect(self.storage_path, timeout=10)
+        try:
+            yield db
         finally:
             db.close()
 
@@ -107,7 +117,7 @@ class OfficeManager:
             office=office,
         )
         try:
-            with self._db() as db:
+            with self._write() as db:
                 db.execute("INSERT INTO agents VALUES (?, ?)", (agent.id, json.dumps(agent.to_dict())))
         except sqlite3.IntegrityError as exc:
             raise ValueError("agent id already exists") from exc
@@ -136,7 +146,7 @@ class OfficeManager:
             owner=_text(owner, "owner", maximum=100),
         )
         try:
-            with self._db() as db:
+            with self._write() as db:
                 if assigned_to is not None:
                     if not db.execute("SELECT id FROM agents WHERE id=?", (assigned_to,)).fetchone():
                         raise ValueError("agent not found")
@@ -148,7 +158,7 @@ class OfficeManager:
 
     def assign_task(self, task_id: str, agent_id: str | None = None) -> Task:
         """Assign/reassign one unfinished task without changing any other task."""
-        with self._db() as db:
+        with self._write() as db:
             row = db.execute("SELECT payload FROM tasks WHERE id=?", (task_id,)).fetchone()
             if row is None:
                 raise ValueError("task not found")
@@ -167,7 +177,7 @@ class OfficeManager:
     def complete_task(self, task_id: str, result: str) -> Task:
         """Record completion, preserving an already-completed task's result."""
         result = _text(result, "result")
-        with self._db() as db:
+        with self._write() as db:
             row = db.execute("SELECT payload FROM tasks WHERE id=?", (task_id,)).fetchone()
             if row is None:
                 raise ValueError("task not found")
@@ -181,7 +191,7 @@ class OfficeManager:
         """Change an organizational label; it grants no permissions."""
         if rank not in {"Operator", "Senior", "Lead"}:
             raise ValueError("rank must be Operator, Senior or Lead")
-        with self._db() as db:
+        with self._write() as db:
             row = db.execute("SELECT payload FROM agents WHERE id=?", (agent_id,)).fetchone()
             if row is None:
                 raise ValueError("agent not found")
@@ -192,7 +202,7 @@ class OfficeManager:
 
     def dashboard(self) -> dict[str, Any]:
         """Read one coherent snapshot; derive each agent's load from its tasks."""
-        with self._db() as db:
+        with self._read() as db:
             agents = [json.loads(r[0]) for r in db.execute("SELECT payload FROM agents ORDER BY rowid")]
             tasks = [json.loads(r[0]) for r in db.execute("SELECT payload FROM tasks ORDER BY rowid")]
         for agent in agents:
