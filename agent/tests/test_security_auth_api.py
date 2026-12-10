@@ -90,7 +90,7 @@ def test_docker_gateway_dev_write_allowed_only_with_compose_trust_flag(
 ) -> None:
     from src.config.accessor import reset_env_config
 
-    request = SimpleNamespace(client=SimpleNamespace(host="172.18.0.1"))
+    request = SimpleNamespace(client=SimpleNamespace(host="172.18.0.1"), headers={})
     monkeypatch.setattr(
         api_server,
         "_default_gateway_ips",
@@ -127,7 +127,7 @@ def test_default_docker_gateway_browser_flow_remains_zero_config(
 def test_docker_network_peer_is_not_local_even_with_compose_trust_flag(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    request = SimpleNamespace(client=SimpleNamespace(host="172.18.0.42"))
+    request = SimpleNamespace(client=SimpleNamespace(host="172.18.0.42"), headers={})
     monkeypatch.setenv("VIBE_TRADING_TRUST_DOCKER_LOOPBACK", "1")
     monkeypatch.setattr(
         api_server,
@@ -568,13 +568,13 @@ def test_session_event_stream_accepts_single_use_ticket_for_browser_eventsource(
 
 
 def test_shell_tools_disabled_for_loopback_api_request_by_default() -> None:
-    request = SimpleNamespace(client=SimpleNamespace(host="127.0.0.1"))
+    request = SimpleNamespace(client=SimpleNamespace(host="127.0.0.1"), headers={})
 
     assert not api_server._shell_tools_enabled_for_request(request, policy=ToolPolicy.from_config(get_env_config()))
 
 
 def test_shell_tools_disabled_for_remote_api_request_by_default() -> None:
-    request = SimpleNamespace(client=SimpleNamespace(host="203.0.113.10"))
+    request = SimpleNamespace(client=SimpleNamespace(host="203.0.113.10"), headers={})
 
     assert not api_server._shell_tools_enabled_for_request(request, policy=ToolPolicy.from_config(get_env_config()))
 
@@ -582,7 +582,7 @@ def test_shell_tools_disabled_for_remote_api_request_by_default() -> None:
 def test_shell_tools_api_request_accepts_explicit_opt_in(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    request = SimpleNamespace(client=SimpleNamespace(host="127.0.0.1"))
+    request = SimpleNamespace(client=SimpleNamespace(host="127.0.0.1"), headers={})
     monkeypatch.setenv("VIBE_TRADING_ENABLE_SHELL_TOOLS", "1")
 
     assert api_server._shell_tools_enabled_for_request(request, policy=ToolPolicy.from_config(get_env_config()))

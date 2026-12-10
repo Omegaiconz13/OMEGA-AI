@@ -7,6 +7,15 @@
  */
 const API_PREFIX = "/backend";
 
+/**
+ * Header the backend uses to recognise a request forwarded by this proxy.
+ *
+ * It is not identity and grants nothing: the backend only uses it to *remove*
+ * loopback trust. A browser that sets it by hand therefore loses the dev-mode
+ * fallback instead of gaining it.
+ */
+const PROXY_MARKER = "x-omega-proxy";
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
@@ -24,14 +33,20 @@ async function proxyApi(request, env, url) {
   const target = new URL(
     `${env.API_ORIGIN.replace(/\/+$/, "")}${url.pathname.slice(API_PREFIX.length) || "/"}${url.search}`,
   );
+
   const headers = new Headers(request.headers);
-  // The backend trusts its own origin and loopback proxy; the browser origin
-  // is the Sites origin, so remove the cross-site markers before forwarding.
-  for (const name of [
-    "host", "origin", "referer", "cookie",
-    "sec-fetch-site", "sec-fetch-mode", "sec-fetch-dest",
-    "cf-connecting-ip", "x-forwarded-for", "x-real-ip",
-  ]) headers.delete(name);
+  // Keep the browser's Origin, Referer and Sec-Fetch-* headers. The backend's
+  // cross-site check rejects anything that is neither same-origin nor an
+  // explicitly trusted web origin, so those headers are evidence it needs,
+  // not noise to launder. `host` is rewritten from the target URL by fetch().
+  headers.delete("host");
+  // Peer-address headers describe the visitor, not a peer the backend may
+  // trust. Forwarding a client-controlled X-Forwarded-For would let a caller
+  // claim to be loopback, so these stay removed.
+  for (const name of ["cf-connecting-ip", "x-forwarded-for", "x-real-ip"]) {
+    headers.delete(name);
+  }
+  headers.set(PROXY_MARKER, "1");
 
   const init = { method: request.method, headers, redirect: "manual" };
   if (request.method !== "GET" && request.method !== "HEAD") init.body = request.body;

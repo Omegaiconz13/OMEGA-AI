@@ -275,12 +275,17 @@ def test_real_completion_transport_redacts_key_and_sends_expected_request(monkey
     monkeypatch.setattr(custom_profiles, "_reject_private_dns_targets", lambda _: None)
     monkeypatch.setattr(custom_profiles, "proxy_applies", lambda _: False)
 
+    endpoints: list[str] = []
+
     def guarded_client(**kwargs):
-        assert kwargs.pop("allow_loopback") is False
+        # The route hands the guard its endpoint; the guard derives the loopback
+        # allowance from it at dial time (covered in the endpoint-guard tests).
+        endpoints.append(kwargs.pop("endpoint"))
         return actual_client(transport=httpx.MockTransport(handle), **kwargs)
 
     monkeypatch.setattr(custom_profiles, "public_only_async_client", guarded_client)
     result = asyncio.run(custom_provider_routes._perform_completion_test(base_url="https://example.test/v1", model="demo", api_key="synthetic-secret"))
+    assert endpoints == ["https://example.test/v1"]
     assert result["response_preview"] == "OK [redacted]"
     assert str(seen[0].url) == "https://example.test/v1/chat/completions"
     assert seen[0].headers["Authorization"] == "Bearer synthetic-secret"
@@ -301,8 +306,10 @@ def test_real_completion_transport_allows_loopback_with_the_guarded_client(monke
     monkeypatch.setattr(custom_profiles, "_reject_private_dns_targets", lambda _: None)
     monkeypatch.setattr(custom_profiles, "proxy_applies", lambda _: False)
 
+    endpoints: list[str] = []
+
     def guarded_client(**kwargs):
-        assert kwargs.pop("allow_loopback") is True
+        endpoints.append(kwargs.pop("endpoint"))
         return actual_client(transport=httpx.MockTransport(handle), **kwargs)
 
     monkeypatch.setattr(custom_profiles, "public_only_async_client", guarded_client)
@@ -311,6 +318,7 @@ def test_real_completion_transport_allows_loopback_with_the_guarded_client(monke
             base_url="http://127.0.0.1:31415/v1", model="auto", api_key="synthetic-secret"
         )
     )
+    assert endpoints == ["http://127.0.0.1:31415/v1"]
     assert result["response_preview"] == "LOCAL_OK"
     assert str(seen[0].url) == "http://127.0.0.1:31415/v1/chat/completions"
 

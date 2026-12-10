@@ -10,6 +10,7 @@ import type {
   VolatilitySurfaceResponse,
 } from "@/lib/options";
 import type { SurfaceDiagnosticsRequest, SurfaceDiagnosticsResponse } from "@/lib/surfaceDiagnostics";
+import type { McpServerInput } from "@/lib/extensionsApi";
 
 const configuredTimeout = Number(import.meta.env.VITE_API_TIMEOUT_MS);
 const REQUEST_TIMEOUT_MS = Number.isFinite(configuredTimeout) && configuredTimeout > 0
@@ -631,17 +632,6 @@ export const api = {
     performRequest(`/api/research-lab/jobs/${encodeURIComponent(id)}/report?format=oos_equity_csv`, { headers: authHeaders() }, (response) => response.blob()),
   downloadResearchLabFoldSummary: (id: string): Promise<Blob> =>
     performRequest(`/api/research-lab/jobs/${encodeURIComponent(id)}/report?format=folds_csv`, { headers: authHeaders() }, (response) => response.blob()),
-  getPixelOffice: () => request<OfficeSnapshot>("/api/pixel-office"),
-  updatePixelOffice: (action: "create" | "assign" | "complete" | "rank", arguments_: Record<string, unknown>) =>
-    request<OfficeSnapshot>("/api/pixel-office/actions", { method: "POST", body: JSON.stringify({ action, arguments: arguments_ }) }),
-  getExtensions: () => request<ExtensionsResponse>("/api/extensions"),
-  upsertMcpServer: (name: string, payload: McpServerInput) =>
-    request<ExtensionsResponse>(`/api/extensions/mcp-servers/${encodeURIComponent(name)}`, {
-      method: "PUT",
-      body: JSON.stringify(payload),
-    }),
-  deleteMcpServer: (name: string) =>
-    request<ExtensionsResponse>(`/api/extensions/mcp-servers/${encodeURIComponent(name)}`, { method: "DELETE" }),
   resolveMcpSource: (source: string) =>
     request<McpServerDraft>("/api/extensions/mcp/resolve", {
       method: "POST",
@@ -2553,63 +2543,6 @@ export interface ToolTrailItem {
   timestamp?: number;
 }
 
-export interface ExtensionMcpServer {
-  name: string;
-  transport: "stdio" | "sse" | "streamableHttp";
-  command: string;
-  args: string[];
-  url: string;
-  enabled_tools: string[];
-  tool_timeout: number;
-  env_keys: string[];
-  header_keys: string[];
-  has_auth: boolean;
-}
-
-export interface ExtensionSkill {
-  name: string;
-  description: string;
-  category: string;
-  source: "bundled" | "user";
-}
-
-export interface ExtensionPlugin {
-  label: string;
-  profile_id: string;
-  connector: string;
-  auth_type: string;
-  directory: string;
-  credential_fields: { name: string; label: string; secret: boolean; required: boolean }[];
-}
-
-export interface ExtensionsResponse {
-  config_path: string;
-  writable: boolean;
-  config_error: string | null;
-  mcp_servers: ExtensionMcpServer[];
-  skills: ExtensionSkill[];
-  skills_directory: string;
-  plugins: ExtensionPlugin[];
-  plugin_errors: { directory: string; error: string }[];
-  plugin_directory: string;
-  mcp_plugin: {
-    command: string;
-    transport: "stdio";
-    config: Record<string, unknown>;
-  };
-}
-
-export interface McpServerInput {
-  transport: "stdio" | "sse" | "streamableHttp";
-  command: string;
-  args: string[];
-  url: string;
-  env: Record<string, string>;
-  headers: Record<string, string>;
-  enabled_tools: string[];
-  tool_timeout: number;
-}
-
 /** One server the quick-add resolver derived from a pasted link or command. */
 export interface McpServerDraft {
   name: string;
@@ -2634,12 +2567,6 @@ export interface McpProbeResult {
   tool_count: number;
   error: string;
   elapsed_ms: number;
-}
-
-export interface OfficeSnapshot {
-  mode: "manual_planning";
-  agents: { id: string; name: string; role: string; color: string; rank: "Operator" | "Senior" | "Lead"; load: number }[];
-  tasks: { id: string; title: string; description: string; priority: "low" | "normal" | "high"; assigned_to: string | null; status: "queued" | "assigned" | "completed"; result: string }[];
 }
 
 export interface PaperPosition { symbol: string; qty: number; avg_cost: number }

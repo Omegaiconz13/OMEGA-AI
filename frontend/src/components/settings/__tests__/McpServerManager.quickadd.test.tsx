@@ -1,7 +1,7 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { McpServerManager } from "../McpServerManager";
-import type { ExtensionsResponse } from "@/lib/api";
+import type { ExtensionsResponse } from "@/lib/extensionsApi";
 
 const apiMock = vi.hoisted(() => ({
   resolveMcpSource: vi.fn(),
@@ -11,6 +11,10 @@ const apiMock = vi.hoisted(() => ({
 }));
 
 vi.mock("@/lib/api", () => ({ api: apiMock }));
+vi.mock("@/lib/extensionsApi", () => ({
+  upsertMcpServer: (name: string, payload: unknown) => apiMock.upsertMcpServer(name, payload),
+  deleteMcpServer: (name: string) => apiMock.deleteMcpServer(name),
+}));
 
 const DATA: ExtensionsResponse = {
   config_path: "~/.omega-ai/config.json",

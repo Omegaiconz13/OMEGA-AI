@@ -3211,6 +3211,7 @@
     }
   },
   "journal": {
+    "badge": "Diário",
     "title": "Diário de trades",
     "subtitle": "Cada execução num só livro: round trips, métricas e um diário que o agente pode ler.",
     "importCta": "Importar CSV",

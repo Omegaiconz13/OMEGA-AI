@@ -171,13 +171,15 @@ def _guard_pool(
 
 
 def public_only_async_client(
-    *, allow_loopback: bool = False, **client_kwargs: Any
+    *, endpoint: str | None = None, **client_kwargs: Any
 ) -> httpx.AsyncClient:
     """Build an async client whose every direct connection is checked.
 
     Args:
-        allow_loopback: Permit explicit loopback endpoints while still refusing private, link-local
-            and metadata addresses.
+        endpoint: The provider URL this client will call. An explicitly loopback endpoint permits
+            loopback while private, link-local and metadata addresses stay refused; the allowance
+            is re-derived from the host actually dialled, so a public name that resolves to
+            loopback is still rejected.
         **client_kwargs: Extra keyword arguments for the async client, such as timeouts or redirect
             policy.
 
@@ -185,18 +187,17 @@ def public_only_async_client(
         The async client with its direct-connection transport guarded.
     """
     transport = httpx.AsyncHTTPTransport(proxy=None, trust_env=True)
-    _guard_pool(transport, allow_loopback=allow_loopback)
+    _guard_pool(transport, allow_loopback=is_loopback_url(endpoint or ""))
     return httpx.AsyncClient(transport=transport, **client_kwargs)
 
 
 def build_public_only_clients(
-    *, allow_loopback: bool = False, **client_kwargs: Any
+    *, endpoint: str | None = None, **client_kwargs: Any
 ) -> tuple[httpx.Client, httpx.AsyncClient]:
     """Build sync and async clients whose every direct connection is checked.
 
     Args:
-        allow_loopback: Permit explicit loopback endpoints while still refusing private, link-local
-            and metadata addresses.
+        endpoint: The provider URL these clients will call; see :func:`public_only_async_client`.
         **client_kwargs: Extra keyword arguments for both clients, such as timeouts or redirect
             policy.
 
@@ -204,8 +205,8 @@ def build_public_only_clients(
         A pair of guarded clients, synchronous first and asynchronous second.
     """
     sync_transport = httpx.HTTPTransport(proxy=None, trust_env=True)
-    _guard_pool(sync_transport, allow_loopback=allow_loopback)
+    _guard_pool(sync_transport, allow_loopback=is_loopback_url(endpoint or ""))
     return (
         httpx.Client(transport=sync_transport, **client_kwargs),
-        public_only_async_client(allow_loopback=allow_loopback, **client_kwargs),
+        public_only_async_client(endpoint=endpoint, **client_kwargs),
     )

@@ -3,10 +3,10 @@ import { ChevronDown, ChevronUp, Ellipsis, Search, X } from "lucide-react";
 import { Link, useLocation } from "react-router";
 import { useTranslation } from "react-i18next";
 import { cn } from "@/lib/utils";
-import { isNavigationActive, NAVIGATION_GROUPS } from "./navigation";
+import { isNavigationActive, MOBILE_PRIMARY_NAV_IDS, NAVIGATION_GROUPS } from "./navigation";
 
 /** These links live in the phone bottom bar, so the rail must not repeat them. */
-const MOBILE_BOTTOM_NAV_IDS = new Set(["agent", "charts", "portfolio"]);
+const MOBILE_BOTTOM_NAV_IDS = new Set<string>(MOBILE_PRIMARY_NAV_IDS);
 
 export function SidebarNavigation({
   collapsed,

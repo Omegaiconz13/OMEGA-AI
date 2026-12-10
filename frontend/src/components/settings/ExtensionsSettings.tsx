@@ -17,7 +17,7 @@ import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 import { toast } from "sonner";
 import { McpServerManager } from "@/components/settings/McpServerManager";
-import { api, type ExtensionsResponse } from "@/lib/api";
+import { getExtensions, type ExtensionsResponse } from "@/lib/extensionsApi";
 import { cn } from "@/lib/utils";
 
 type Tab = "mcp" | "skills" | "plugins" | "client";
@@ -288,7 +288,7 @@ export function ExtensionsSettings() {
     setLoading(true);
     setError(null);
     try {
-      setData(await api.getExtensions());
+      setData(await getExtensions());
     } catch (err) {
       setError(err instanceof Error ? err.message : String(err));
     } finally {

@@ -4,8 +4,8 @@
  * Accepts a flat execution CSV — the same shape the page exports — with
  * case-insensitive headers: symbol; side (buy/sell); quantity (qty, shares,
  * size); price (fill price); fee (commission, fees — optional); executedAt
- * (datetime, time, date, executed_at — ISO 8601). The LuxAlgo
- * `@luxalgo/journal-core` engine then pairs the fills into round trips.
+ * (datetime, time, date, executed_at — ISO 8601). The backend pairs the fills
+ * into round trips; this module only parses and serialises the CSV bridge.
  */
 
 import type { JournalExecutionInput } from "@/lib/journalApi";

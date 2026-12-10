@@ -3211,6 +3211,7 @@
     }
   },
   "journal": {
+    "badge": "Jurnal",
     "title": "Jurnal trading",
     "subtitle": "Setiap fill dalam satu buku: round trip, metrik, dan jurnal harian yang bisa dibaca agen.",
     "importCta": "Impor CSV",

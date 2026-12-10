@@ -1,26 +1,30 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
-  Database,
   Download,
   FileQuestion,
+  NotebookPen,
   Plus,
+  Sparkles,
   Trash2,
   Upload,
 } from "lucide-react";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { usePageMeta } from "@/hooks/usePageMeta";
-import { buildRoundTrips, computeOverview, type Execution as CoreExecution } from "@/lib/journal";
 import {
   addJournalExecutions,
   clearJournalExecutions,
   deleteJournalEntry,
   deleteJournalExecution,
+  getJournalSummary,
   listJournalEntries,
   listJournalExecutions,
   saveJournalEntry,
+  type JournalCurrencySummary,
   type JournalEntry,
   type JournalExecution,
+  type JournalRoundTrip,
+  type JournalSummary,
 } from "@/lib/journalApi";
 import { demoExecutions, executionsToCsv, parseExecutionsCsv } from "@/lib/journalCsv";
 import { cn } from "@/lib/utils";
@@ -32,12 +36,38 @@ const fmtPct = (v: number | null | undefined) =>
 const fmtNum = (v: number | null | undefined, digits = 2) =>
   v === null || v === undefined ? "—" : v.toFixed(digits);
 
+/** Shown while the journal holds only open positions, so no currency exists yet. */
+const EMPTY_REPORT: JournalCurrencySummary = {
+  closedTrades: 0,
+  netPnl: 0,
+  expectancy: null,
+  wins: 0,
+  losses: 0,
+  breakevens: 0,
+  winRate: null,
+  profitFactorIsInfinite: false,
+  profitFactor: null,
+  avgWin: null,
+  avgLoss: null,
+  largestWin: null,
+  largestLoss: null,
+  avgHoldDays: null,
+  maxDrawdown: 0,
+};
+
+/** A paired trip carries P&L, not a status label; the label is purely presentational. */
+const statusOf = (trip: JournalRoundTrip) =>
+  trip.pnl > 0 ? "win" : trip.pnl < 0 ? "loss" : "breakeven";
+
 export function Journal() {
   const { t } = useTranslation();
   usePageMeta("Trade journal", "Every fill in one ledger: round trips, metrics and a daily journal the agent can read.");
 
   const [executions, setExecutions] = useState<JournalExecution[]>([]);
   const [entries, setEntries] = useState<JournalEntry[]>([]);
+  // Pairing, metrics and the equity curve all come from one server summary.
+  // Recomputing them here would let the page and the agent drift apart.
+  const [summary, setSummary] = useState<JournalSummary | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -54,9 +84,14 @@ export function Journal() {
     setLoading(true);
     setError(null);
     try {
-      const [rows, notes] = await Promise.all([listJournalExecutions(), listJournalEntries()]);
+      const [rows, notes, totals] = await Promise.all([
+        listJournalExecutions(),
+        listJournalEntries(),
+        getJournalSummary(),
+      ]);
       setExecutions(rows);
       setEntries(notes);
+      setSummary(totals);
     } catch (err) {
       setError(err instanceof Error ? err.message : t("journal.loadError"));
     } finally {
@@ -66,29 +101,12 @@ export function Journal() {
 
   useEffect(() => { void load(); }, []);
 
-  const trades = useMemo(() => buildRoundTrips(
-    executions.map((r): CoreExecution => ({
-      id: r.id,
-      accountId: r.account_id,
-      symbol: r.symbol,
-      side: r.side,
-      quantity: r.quantity,
-      price: r.price,
-      fee: r.fee,
-      executedAt: r.executed_at,
-      assetClass: (r.asset_class as CoreExecution["assetClass"]) ?? undefined,
-      source: r.source as CoreExecution["source"],
-    })),
-  ), [executions]);
-
-  const overview = useMemo(() => computeOverview(trades), [trades]);
-  const m = overview.metrics;
-  const closedSorted = useMemo(
-    () => [...trades].filter((tr) => tr.status !== "open")
-      .sort((a, b) => Date.parse(b.closedAt ?? "") - Date.parse(a.closedAt ?? "")),
-    [trades],
-  );
-  const openTrades = useMemo(() => trades.filter((tr) => tr.status === "open"), [trades]);
+  const openTrips = summary?.openPositions.length ?? 0;
+  const closedTrips = summary?.closedTrades ?? 0;
+  const currency = summary ? Object.keys(summary.currencies)[0] ?? "USD" : "USD";
+  const report = summary?.currencies[currency] ?? EMPTY_REPORT;
+  const trips = summary?.roundTrips ?? [];
+  const equity = summary?.equity ?? [];
 
   async function run(action: () => Promise<void>) {
     setBusy(true);
@@ -159,8 +177,8 @@ export function Journal() {
   });
 
   const statusTone: Record<string, string> = {
-    win: "text-success",
-    loss: "text-danger",
+    win: "text-emerald-500",
+    loss: "text-red-500",
     breakeven: "text-muted-foreground",
     open: "text-sky-500",
   };
@@ -169,18 +187,19 @@ export function Journal() {
     <div className="min-h-screen p-4 sm:p-6 lg:p-8">
       <div className="mx-auto flex w-full max-w-6xl flex-col gap-6">
         <PageHeader
+          badge={<><NotebookPen className="h-3.5 w-3.5" aria-hidden="true" />{t("journal.badge")}</>}
           title={t("journal.title")}
           description={t("journal.subtitle")}
           actions={
             <>
-              <button type="button" className="inline-flex h-9 items-center gap-1.5 rounded-md border border-border/70 bg-card px-3 text-[13px] text-muted-foreground hover:bg-muted hover:text-foreground disabled:opacity-50" disabled={busy || executions.length === 0} onClick={onExport}>
+              <button type="button" className="inline-flex h-9 items-center gap-1.5 rounded-md border border-border/70 bg-card px-3 text-[13px] hover:bg-muted disabled:opacity-50" disabled={busy || executions.length === 0} onClick={onExport}>
                 <Download className="h-3.5 w-3.5" aria-hidden="true" />{t("journal.exportCta")}
               </button>
-              <button type="button" className="inline-flex h-9 items-center gap-1.5 rounded-md border border-border/70 bg-card px-3 text-[13px] text-muted-foreground hover:bg-muted hover:text-foreground disabled:opacity-50" disabled={busy} onClick={() => fileRef.current?.click()}>
+              <button type="button" className="inline-flex h-9 items-center gap-1.5 rounded-md border border-border/70 bg-card px-3 text-[13px] hover:bg-muted disabled:opacity-50" disabled={busy} onClick={() => fileRef.current?.click()}>
                 <Upload className="h-3.5 w-3.5" aria-hidden="true" />{t("journal.importCta")}
               </button>
-              <button type="button" className="inline-flex h-9 items-center gap-1.5 rounded-md px-3 text-[13px] text-muted-foreground hover:bg-muted hover:text-foreground disabled:opacity-50" disabled={busy} onClick={onDemo}>
-                <Database className="h-3.5 w-3.5" aria-hidden="true" />{t("journal.demoCta")}
+              <button type="button" className="inline-flex h-9 items-center gap-1.5 rounded-md bg-primary px-3 text-[13px] font-medium text-primary-foreground hover:bg-primary/90 disabled:opacity-50" disabled={busy} onClick={onDemo}>
+                <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />{t("journal.demoCta")}
               </button>
             </>
           }
@@ -208,48 +227,50 @@ export function Journal() {
           <>
             {/* Metrics */}
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
-              <Metric label={t("journal.metricNetPnl")} value={fmtMoney(m.netPnl)} tone={m.netPnl > 0 ? "text-success" : m.netPnl < 0 ? "text-danger" : undefined} />
-              <Metric label={t("journal.metricWinRate")} value={fmtPct(m.winRate)} />
-              <Metric label={t("journal.metricProfitFactor")} value={m.profitFactorIsInfinite ? "∞" : fmtNum(m.profitFactor)} />
-              <Metric label={t("journal.metricExpectancy")} value={m.expectancy === null ? "—" : fmtMoney(m.expectancy)} />
-              <Metric label={t("journal.metricMaxDd")} value={fmtMoney(-m.maxDrawdown)} tone={m.maxDrawdown > 0 ? "text-danger" : undefined} />
-              <Metric label={t("journal.metricTrades")} value={`${m.closedTrades} / ${m.totalTrades}`} />
+              <Metric label={t("journal.metricNetPnl")} value={fmtMoney(report.netPnl, currency)} tone={report.netPnl > 0 ? "text-emerald-500" : report.netPnl < 0 ? "text-red-500" : undefined} />
+              <Metric label={t("journal.metricWinRate")} value={fmtPct(report.winRate)} />
+              <Metric label={t("journal.metricProfitFactor")} value={report.profitFactorIsInfinite ? "∞" : fmtNum(report.profitFactor)} />
+              <Metric label={t("journal.metricExpectancy")} value={report.expectancy === null ? "—" : fmtMoney(report.expectancy, currency)} />
+              <Metric label={t("journal.metricMaxDd")} value={fmtMoney(-report.maxDrawdown, currency)} tone={report.maxDrawdown > 0 ? "text-red-500" : undefined} />
+              <Metric label={t("journal.metricTrades")} value={`${closedTrips} / ${closedTrips + openTrips}`} />
             </div>
 
             {/* Equity curve */}
             <section className="rounded-xl border border-border/60 bg-card p-4">
               <h2 className="text-[13px] font-medium text-muted-foreground">{t("journal.equityTitle")}</h2>
-              <EquityCurve points={overview.equity} />
+              <EquityCurve points={equity} />
             </section>
 
             {/* Round trips */}
             <section className="rounded-xl border border-border/60 bg-card">
               <header className="flex items-center justify-between border-b border-border/60 px-4 py-3">
                 <h2 className="text-sm font-medium">{t("journal.roundTripsTitle")}</h2>
-                <span className="text-xs text-muted-foreground">{closedSorted.length} / {trades.length}</span>
+                <span className="text-xs text-muted-foreground">{closedTrips} / {closedTrips + openTrips}</span>
               </header>
               <Table
-                numeric={[2, 3, 4, 7, 8]}
                 head={[t("journal.colSymbol"), t("journal.colSide"), t("journal.colQty"), t("journal.colEntry"), t("journal.colExit"), t("journal.colDate"), t("journal.colHold"), t("journal.colNet"), t("journal.colReturn"), t("journal.colStatus")]}
               >
-                {closedSorted.slice(0, 30).map((tr) => (
-                  <tr key={tr.key} className="border-t border-border/40">
-                    <Td mono>{tr.symbol}</Td>
-                    <Td>{tr.direction}</Td>
-                    <Td mono end>{fmtNum(tr.quantity, 0)}</Td>
-                    <Td mono end>{fmtNum(tr.avgEntry)}</Td>
-                    <Td mono end>{tr.avgExit === undefined ? "—" : fmtNum(tr.avgExit)}</Td>
-                    <Td mono>{(tr.closedAt ?? "").slice(0, 10)}</Td>
-                    <Td mono>{tr.durationMs === undefined ? "—" : `${Math.round(tr.durationMs / 86400000)}d`}</Td>
-                    <Td mono end tone={tr.netPnl > 0 ? "text-success" : tr.netPnl < 0 ? "text-danger" : undefined}>{fmtMoney(tr.netPnl)}</Td>
-                    <Td mono end>{fmtPct(tr.avgEntry && tr.quantity ? tr.netPnl / (tr.avgEntry * tr.quantity) : null)}</Td>
-                    <Td><span className={cn("text-xs font-medium", statusTone[tr.status])}>{t(`journal.status_${tr.status}`)}</span></Td>
-                  </tr>
-                ))}
+                {trips.slice(0, 30).map((trip, index) => {
+                  const status = statusOf(trip);
+                  return (
+                    <tr key={`${trip.symbol}-${trip.side}-${trip.sellAt}-${index}`} className="border-t border-border/40">
+                      <Td mono>{trip.symbol}</Td>
+                      <Td>{trip.side}</Td>
+                      <Td mono>{fmtNum(trip.qty, 0)}</Td>
+                      <Td mono>{fmtNum(trip.buyPrice)}</Td>
+                      <Td mono>{fmtNum(trip.sellPrice)}</Td>
+                      <Td mono>{trip.sellAt.slice(0, 10)}</Td>
+                      <Td mono>{`${Math.round(trip.holdDays)}d`}</Td>
+                      <Td mono tone={trip.pnl > 0 ? "text-emerald-500" : trip.pnl < 0 ? "text-red-500" : undefined}>{fmtMoney(trip.pnl, trip.currency ?? "USD")}</Td>
+                      <Td mono>{fmtPct(trip.pnlPct)}</Td>
+                      <Td><span className={cn("text-xs font-medium", statusTone[status])}>{t(`journal.status_${status}`)}</span></Td>
+                    </tr>
+                  );
+                })}
               </Table>
-              {openTrades.length > 0 && (
+              {openTrips > 0 && (
                 <p className="border-t border-border/40 px-4 py-2.5 text-xs text-muted-foreground">
-                  {t("journal.openNote", { count: openTrades.length })}
+                  {t("journal.openNote", { count: openTrips })}
                 </p>
               )}
             </section>
@@ -264,7 +285,6 @@ export function Journal() {
               </header>
               <AddFillForm form={form} setForm={setForm} onSubmit={onAddFill} busy={busy} />
               <Table
-                numeric={[3, 4, 5]}
                 head={[t("journal.colTime"), t("journal.colSymbol"), t("journal.colSide"), t("journal.colQty"), t("journal.colPrice"), t("journal.colFee"), t("journal.colSource"), ""]}
               >
                 {[...executions].sort((a, b) => b.executed_at.localeCompare(a.executed_at)).slice(0, 40).map((r) => (
@@ -272,9 +292,9 @@ export function Journal() {
                     <Td mono>{r.executed_at.slice(0, 16).replace("T", " ")}</Td>
                     <Td mono>{r.symbol}</Td>
                     <Td>{t(`journal.${r.side}`)}</Td>
-                    <Td mono end>{fmtNum(r.quantity, 0)}</Td>
-                    <Td mono end>{fmtNum(r.price)}</Td>
-                    <Td mono end>{fmtNum(r.fee)}</Td>
+                    <Td mono>{fmtNum(r.quantity, 0)}</Td>
+                    <Td mono>{fmtNum(r.price)}</Td>
+                    <Td mono>{fmtNum(r.fee)}</Td>
                     <Td><span className="text-xs text-muted-foreground">{r.source}</span></Td>
                     <Td>
                       <button
@@ -345,16 +365,14 @@ export function Journal() {
 function EmptyState({ onDemo, busy }: { onDemo: () => void; busy: boolean }) {
   const { t } = useTranslation();
   return (
-    <div className="flex flex-col items-center gap-5 rounded-xl border border-border/60 bg-card px-6 py-16 text-center">
-      <span className="grid size-11 place-items-center rounded-full border border-border/60 bg-background">
-        <FileQuestion className="h-5 w-5 text-muted-foreground" aria-hidden="true" />
-      </span>
+    <div className="flex flex-col items-center gap-4 rounded-xl border border-dashed border-border/70 py-20 text-center">
+      <FileQuestion className="h-8 w-8 text-muted-foreground" aria-hidden="true" />
       <div>
         <h2 className="text-base font-medium">{t("journal.emptyTitle")}</h2>
-        <p className="mx-auto mt-1.5 max-w-md text-sm leading-relaxed text-muted-foreground">{t("journal.emptyBody")}</p>
+        <p className="mx-auto mt-1.5 max-w-md text-sm text-muted-foreground">{t("journal.emptyBody")}</p>
       </div>
-      <button type="button" className="inline-flex h-10 items-center gap-1.5 rounded-md bg-primary px-4 text-[13px] font-medium text-primary-foreground hover:bg-primary/90 disabled:opacity-50" disabled={busy} onClick={onDemo}>
-        <Database className="h-3.5 w-3.5" aria-hidden="true" />{t("journal.demoCta")}
+      <button type="button" className="inline-flex h-9 items-center gap-1.5 rounded-md bg-primary px-3 text-[13px] font-medium text-primary-foreground hover:bg-primary/90 disabled:opacity-50" disabled={busy} onClick={onDemo}>
+        <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />{t("journal.demoCta")}
       </button>
     </div>
   );
@@ -393,15 +411,13 @@ function EquityCurve({ points }: { points: { t: string; cumNetPnl: number }[] })
   );
 }
 
-function Table({ head, numeric = [], children }: { head: string[]; numeric?: number[]; children: React.ReactNode }) {
+function Table({ head, children }: { head: string[]; children: React.ReactNode }) {
   return (
     <div className="overflow-x-auto">
       <table className="w-full text-[13px]">
         <thead>
-          <tr className="text-[11.5px] text-muted-foreground">
-            {head.map((h, i) => (
-              <th key={i} className={cn("px-4 py-2 font-medium", numeric.includes(i) ? "text-end" : "text-start")}>{h}</th>
-            ))}
+          <tr className="text-start text-[11.5px] text-muted-foreground">
+            {head.map((h, i) => <th key={i} className="px-4 py-2 text-start font-medium">{h}</th>)}
           </tr>
         </thead>
         <tbody>{children}</tbody>
@@ -410,8 +426,8 @@ function Table({ head, numeric = [], children }: { head: string[]; numeric?: num
   );
 }
 
-function Td({ children, mono, end, tone, className }: { children: React.ReactNode; mono?: boolean; end?: boolean; tone?: string; className?: string }) {
-  return <td className={cn("px-4 py-2 align-middle", mono && "font-mono text-[12.5px] tabular-nums", end && "text-end", tone, className)}>{children}</td>;
+function Td({ children, mono, tone, className }: { children: React.ReactNode; mono?: boolean; tone?: string; className?: string }) {
+  return <td className={cn("px-4 py-2 align-middle", mono && "font-mono text-[12.5px]", tone, className)}>{children}</td>;
 }
 
 function AddFillForm({ form, setForm, onSubmit, busy }: {
