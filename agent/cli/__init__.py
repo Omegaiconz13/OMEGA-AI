@@ -1,4 +1,4 @@
-"""Vibe-Trading console entry point."""
+"""Omega AI console entry point."""
 from __future__ import annotations
 
 import sys

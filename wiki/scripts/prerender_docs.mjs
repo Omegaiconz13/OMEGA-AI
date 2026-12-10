@@ -14,8 +14,8 @@ import { DOCS_SITE as SITE, buildDocMetadata, serializeStructuredData } from "..
 const TEMPLATE = readFileSync(new URL("../docs/index.html", import.meta.url), "utf8");
 
 const LANGS = {
-  en: { segment: "latest", htmlLang: "en", siteTitle: "Vibe-Trading Docs", previous: "Previous", next: "Next", navLabel: "Documentation navigation", onThisPage: "On this page" },
-  zh: { segment: "zh", htmlLang: "zh-CN", siteTitle: "Vibe-Trading 文档", previous: "上一页", next: "下一页", navLabel: "文档导航", onThisPage: "本页内容" },
+  en: { segment: "latest", htmlLang: "en", siteTitle: "Omega AI Docs", previous: "Previous", next: "Next", navLabel: "Documentation navigation", onThisPage: "On this page" },
+  zh: { segment: "zh", htmlLang: "zh-CN", siteTitle: "Omega AI 文档", previous: "上一页", next: "下一页", navLabel: "文档导航", onThisPage: "本页内容" },
 };
 const STRUCTURE = { en: EN, zh: ZH };
 

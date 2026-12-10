@@ -45,7 +45,6 @@
       "send": "Send",
       "thinking": "Nineth is working…",
       "runFailed": "Nineth could not complete that request.",
-      "disclaimer": "Nineth can make mistakes. Check important results before you trade.",
       "openFull": "Open full chat",
       "sessionTitle": "Nineth — charts",
       "suggestion1": "Backtest a 20-day breakout on BTCUSDT with a 1R stop",
@@ -116,6 +115,40 @@
       "noReplayData": "Chart data is not ready for replay.",
       "panelTabs": "Chart tools",
       "customScript": "Custom Pine script"
+    },
+    "studio": {
+      "addToChart": "Add to chart",
+      "chartScripts": "On this chart",
+      "chartTab": "On chart",
+      "delete": "Delete script",
+      "duplicate": "Duplicate script",
+      "equity": "Equity",
+      "flat": "Flat",
+      "hide": "Hide",
+      "hideScript": "Hide script",
+      "indicator": "Indicator",
+      "netPnl": "Net P&L",
+      "newScript": "New script",
+      "noChartScripts": "No Pine scripts on this chart yet. Run one from the editor or add one from the library.",
+      "openInEditor": "Open in editor",
+      "openPnl": "Open P&L",
+      "planTab": "Trade plan",
+      "position": "Position",
+      "removeFromChart": "Remove from chart",
+      "removeScript": "Remove script",
+      "save": "Save",
+      "saved": "Saved",
+      "scriptDeclaration": "The script needs an indicator() or strategy() declaration.",
+      "scriptEmpty": "Write a script first.",
+      "scriptImports": "Imports are not available in this studio: {{libraries}}",
+      "scriptLabel": "Script",
+      "show": "Show",
+      "showScript": "Show script",
+      "strategy": "Strategy",
+      "unsavedChanges": "Unsaved changes",
+      "unsavedScript": "Unsaved script",
+      "updateScript": "Update",
+      "created": "Created a new script"
     }
   },
   "navigation": {
@@ -684,7 +717,7 @@
     "clearApiKey": "Clear saved API key",
     "channels": {
       "title": "IM Channels",
-      "description": "Connect chat adapters to the same Vibe-Trading session runtime used by the Web UI and CLI.",
+      "description": "Connect chat adapters to the same Omega AI session runtime used by the Web UI and CLI.",
       "runtime": "Runtime",
       "running": "Running",
       "stopped": "Stopped",
@@ -974,7 +1007,7 @@
           },
           "token_issue_secret": {
             "label": "Token issue secret",
-            "help": "Bearer secret the token-issue route requires (Authorization: Bearer or X-Vibe-Trading-Auth). Stored server-side and never sent back to the browser."
+            "help": "Bearer secret the token-issue route requires (Authorization: Bearer or X-Omega-AI-Auth). Stored server-side and never sent back to the browser."
           },
           "token_ttl_s": {
             "label": "Issued token TTL (s)",
@@ -1197,7 +1230,7 @@
           "step3": "Fill in the IMAP and SMTP credentials above, set From address, and add your own address to Allowed senders.",
           "step4": "Click Test connection — it probes the IMAP login, the mailbox folder, and the SMTP login.",
           "step5": "Tick Consent granted, then enable the channel; automatic replies then reach senders whose mail passes the DKIM/SPF checks.",
-          "docsLabel": "Open the Vibe-Trading docs"
+          "docsLabel": "Open the Omega AI docs"
         },
         "websocket": {
           "title": "WebSocket setup guide",
@@ -1207,7 +1240,7 @@
           "step3": "Connect clients with ws://host:port/path?client_id=...&token=...",
           "step4": "Saving while the channel is running hot-swaps the server: connected clients (including this Web UI chat) briefly disconnect and reconnect.",
           "step5": "Click Test connection — it validates the SSL certificate/key material and the address availability.",
-          "docsLabel": "Open the Vibe-Trading docs"
+          "docsLabel": "Open the Omega AI docs"
         },
         "feishu": {
           "title": "Feishu / Lark bot setup",
@@ -2476,6 +2509,7 @@
       "fxFresh": "USD/CNY {{rate}} · reference rate",
       "fxCached": "USD/CNY {{rate}} · cached rate",
       "manageAccounts": "Manage accounts",
+      "export": "Export",
       "exportCsv": "Export CSV",
       "refreshAll": "Refresh all",
       "refreshing": "Refreshing",
@@ -3055,7 +3089,17 @@
     "marketOpen": "Open on TradingView",
     "marketAttribution": "Chart by TradingView",
     "marketDelayed": "Market data may be delayed.",
-    "marketPrivacy": "Market widgets are on by default. While they are enabled, TradingView loads the iframes and may set its own cookies; choose essential-only to remove the iframes and stop the third-party requests. You can change this at any time in the cookie controls.",
+    "marketEyebrow": "Market",
+    "marketCoverage": "Indices · Forex · Crypto",
+    "marketTapeTitle": "TradingView ticker tape",
+    "marketChartTitle": "TradingView S&P 500 ETF chart",
+    "marketOverviewTitle": "TradingView market overview",
+    "marketOffBadge": "Essential only",
+    "marketOffTitle": "Market widgets are off on this device.",
+    "marketOffBody": "This device is set to essential-only, so the TradingView tape and chart are not requested. Turning them back on loads the live iframes and lets TradingView set its own cookies.",
+    "marketOffEnable": "Turn market widgets on",
+    "marketOffPolicy": "Read the cookie policy",
+    "marketOffFootnote": "Charting by TradingView · delayed data",
     "audienceEyebrow": "Who it's for",
     "sectionAudience": "Built for the way people actually work",
     "audience1Title": "The swing trader",
@@ -3067,6 +3111,8 @@
     "accessEyebrow": "Access",
     "sectionAccess": "Free, open, and yours",
     "accessNote": "No seat licences and no key required to start.",
+    "accessPull": "Your keys. Your workspace. Your call.",
+    "accessPullBody": "No seat licence, no account, and no broker order without your explicit approval. The desk is software you control, not a service that controls you.",
     "access1Title": "Open source",
     "access1Body": "MIT licensed. The agent, the backtester, the charts and the strategy store all live in one repository you can read today.",
     "access2Title": "Bring your own keys",
@@ -3165,8 +3211,7 @@
     }
   },
   "journal": {
-    "badge": "Workspace",
-    "title": "Trade journal",
+    "title": "Journal",
     "subtitle": "Every fill in one ledger: round trips, metrics and a daily journal the agent can read.",
     "importCta": "Import CSV",
     "exportCta": "Export CSV",

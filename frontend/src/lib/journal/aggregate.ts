@@ -4,10 +4,12 @@ import { WEEKDAYS, dayKeyOf, hourOf, weekdayOf } from "./time";
 
 export interface BucketStats {
   key: string;
+  /** Closed trades in the bucket — the same basis as every other field here. */
   trades: number;
   netPnl: number;
   winRate: number | null;
   profitFactor: number | null;
+  /** Traded quantity of closed trades only. */
   volume: number;
 }
 
@@ -20,9 +22,9 @@ const bucketStats = (key: string, trades: AnnotatedTrade[]): BucketStats => {
     loss = 0,
     volume = 0;
   for (const trade of trades) {
-    volume += trade.quantity;
     if (trade.status === "open") continue;
     closed++;
+    volume += trade.quantity;
     if (trade.status === "win") wins++;
     netPnl += trade.netPnl;
     profit += Math.max(0, trade.netPnl);
@@ -30,7 +32,7 @@ const bucketStats = (key: string, trades: AnnotatedTrade[]): BucketStats => {
   }
   return {
     key,
-    trades: trades.length,
+    trades: closed,
     netPnl,
     winRate: closed ? wins / closed : null,
     profitFactor: loss > 0 ? profit / loss : null,

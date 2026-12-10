@@ -2,7 +2,7 @@
 
 ## 🏛 Ecosystem
 
-Vibe-Trading is part of the **[HKUDS](https://github.com/HKUDS)** agent ecosystem:
+Omega AI is part of the **[HKUDS](https://github.com/HKUDS)** agent ecosystem:
 
 <table>
   <tr>
@@ -63,7 +63,7 @@ Want to contribute something bigger? Check the [Roadmap](#-roadmap) above and op
 
 ## Contributors
 
-Thanks to everyone who has contributed to Vibe-Trading!
+Thanks to everyone who has contributed to Omega AI!
 
 Recent v0.1.20 cycle contributors and credits:
 

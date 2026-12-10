@@ -3,13 +3,13 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Vibe-Trading Beginner’s Guide | Vibe-Trading Wiki</title>
-  <meta name="description" content="A Vibe-Trading beginner’s guide for readers without a finance background: what factors, strategies, backtests, multi-market data sources, broker connectors and Shadow Account are.">
+  <title>Omega AI Beginner’s Guide | Omega AI Wiki</title>
+  <meta name="description" content="A Omega AI beginner’s guide for readers without a finance background: what factors, strategies, backtests, multi-market data sources, broker connectors and Shadow Account are.">
   <meta name="robots" content="index, follow, max-image-preview:large">
   <meta property="og:type" content="article">
-  <meta property="og:site_name" content="Vibe-Trading Wiki">
-  <meta property="og:title" content="Vibe-Trading Beginner’s Guide">
-  <meta property="og:description" content="From finance jargon to hands-on use: helps readers without a finance background understand Vibe-Trading and start using it.">
+  <meta property="og:site_name" content="Omega AI Wiki">
+  <meta property="og:title" content="Omega AI Beginner’s Guide">
+  <meta property="og:description" content="From finance jargon to hands-on use: helps readers without a finance background understand Omega AI and start using it.">
   <meta property="og:image" content="https://vibetrading.wiki/assets/icon.png">
   <meta property="og:url" content="https://vibetrading.wiki/tutorials/vibe-trading-beginner">
   <link rel="canonical" href="https://vibetrading.wiki/tutorials/vibe-trading-beginner">
@@ -295,9 +295,9 @@
   <!-- site-header:start -->
   <header class="site-header" id="site-header">
     <div class="site-header__inner">
-      <a class="brand" href="/home/" aria-label="Vibe-Trading home" data-i18n-attr="aria-label=header.homeLabel">
+      <a class="brand" href="/home/" aria-label="Omega AI home" data-i18n-attr="aria-label=header.homeLabel">
         <img class="brand__mark" src="/assets/icon.png" alt="" width="40" height="40">
-        <span class="brand__text">Vibe-Trading</span>
+        <span class="brand__text">Omega AI</span>
       </a>
       <nav class="site-nav" aria-label="Primary" data-i18n-attr="aria-label=header.navLabel">
         <a href="/home/" data-nav="home" data-i18n="nav.home">Home</a>
@@ -324,8 +324,8 @@
   <main class="tutorial">
     <header>
       <p class="eyebrow">Tutorial · Beginner Guide</p>
-      <h1>From finance jargon to hands-on use: understanding Vibe-Trading</h1>
-      <p class="lede">This guide is for readers with no finance training and little trading experience. It does not teach you a “can’t-lose strategy”. Instead, it explains what factors, strategies, backtests, data sources, broker connectors and Shadow Account are in Vibe-Trading, and how to start using them in a safe order.</p>
+      <h1>From finance jargon to hands-on use: understanding Omega AI</h1>
+      <p class="lede">This guide is for readers with no finance training and little trading experience. It does not teach you a “can’t-lose strategy”. Instead, it explains what factors, strategies, backtests, data sources, broker connectors and Shadow Account are in Omega AI, and how to start using them in a safe order.</p>
       <div class="meta-list" aria-label="Guide scope">
         <span>Multi-market</span>
         <span>Data sources</span>
@@ -353,9 +353,9 @@
 
     <section id="mental-model">
       <h2>1. Start with a map of the project</h2>
-      <p>To begin with, think of Vibe-Trading as a workbench for trading research. You ask a question in plain language, and the project breaks it into steps: reading data, computing factors, writing a strategy, backtesting, reporting and connecting to accounts. It is not a broker and it never holds your money. Its real value is that every research step can be run, checked again later, and kept.</p>
+      <p>To begin with, think of Omega AI as a workbench for trading research. You ask a question in plain language, and the project breaks it into steps: reading data, computing factors, writing a strategy, backtesting, reporting and connecting to accounts. It is not a broker and it never holds your money. Its real value is that every research step can be run, checked again later, and kept.</p>
 
-      <div class="workflow-flow" aria-label="Vibe-Trading workflow">
+      <div class="workflow-flow" aria-label="Omega AI workflow">
         <div class="flow-step">
           <span>01 Prompt</span>
           <p>You ask a question, for example “backtest a momentum strategy on a set of large-cap stocks”.</p>
@@ -520,7 +520,7 @@
 
     <section id="factors">
       <h2>3. Factors and the Alpha Zoo</h2>
-      <p>Factors are the part of Vibe-Trading that most often confuses readers without a finance background. Think of a factor as a “ranking formula”: every day it gives each of many stocks a score, and then you check whether the high-scoring group went on to do better.</p>
+      <p>Factors are the part of Omega AI that most often confuses readers without a finance background. Think of a factor as a “ranking formula”: every day it gives each of many stocks a score, and then you check whether the high-scoring group went on to do better.</p>
 
       <div class="callout">
         <p>Important: a factor is not a strategy. A factor only answers “which instrument scores higher”. A strategy also has to answer how much to buy, when to buy, when to sell, what the trading costs are, whether concentrated positions are allowed, and whether the orders could actually be filled.</p>
@@ -586,7 +586,7 @@ vibe-trading alpha bench --zoo academic --universe sp500 --period 2020-2025 --to
       <h2>4. Strategies and the Signal Engine</h2>
       <p>A strategy turns a research idea into rules that can be executed. A very simple strategy might be: “Hold when the 20-day moving average is above the 60-day moving average; otherwise stay out of the market.” A multi-factor strategy might be: “Within a pool of stocks, combine momentum, quality and volatility into one score, buy the top 20, and rebalance once a month.”</p>
 
-      <p>In Vibe-Trading, a strategy usually ends up as a run dir:</p>
+      <p>In Omega AI, a strategy usually ends up as a run dir:</p>
       <pre><code>my_run/
   config.json
   code/
@@ -723,14 +723,14 @@ vibe-trading connector list</code></pre>
       </ul>
 
       <div class="callout warning">
-        <p>Neither this guide nor Vibe-Trading is investment advice. Any real trade should first go through your own judgement, your broker’s confirmation, testing on a paper account, and risk control.</p>
+        <p>Neither this guide nor Omega AI is investment advice. Any real trade should first go through your own judgement, your broker’s confirmation, testing on a paper account, and risk control.</p>
       </div>
     </section>
   </main>
 
   <!-- site-footer:start -->
   <footer class="site-footer">
-    <span class="site-footer__name">Vibe-Trading Wiki</span>
+    <span class="site-footer__name">Omega AI Wiki</span>
     <a href="/docs/" data-i18n="nav.docs">Docs</a>
     <a href="/tutorials/" data-i18n="nav.tutorials">Tutorials</a>
     <a href="/alpha-library/" data-i18n="nav.alpha">Alpha Library</a>

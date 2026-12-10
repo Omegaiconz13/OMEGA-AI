@@ -55,7 +55,7 @@ async function run() {
     for (const [name, secret] of Object.entries(expected)) {
       assert.ok(!encryptedFile.includes(secret), "encrypted file contains a plaintext secret");
       assert.ok(!migratedDotenv.includes(secret), "dotenv contains a migrated secret");
-      assert.ok(migratedDotenv.includes(`# ${name} is stored by Vibe-Trading Desktop`));
+      assert.ok(migratedDotenv.includes(`# ${name} is stored by Omega AI Desktop`));
     }
     assert.match(migratedDotenv, /ANTHROPIC_API_KEY=sk-xxx/u);
     assert.match(migratedDotenv, /NON_SECRET_SETTING=preserved/u);

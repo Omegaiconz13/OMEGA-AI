@@ -80,7 +80,7 @@ export function ModelPicker({
           onClick={openList}
           onFocus={openList}
           onKeyDown={onKeyDown}
-          className="w-full rounded-md border bg-background py-2 pl-3 pr-10 text-sm outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/20"
+          className="w-full rounded-md border bg-background py-2 pl-3 pr-10 text-sm outline-none transition focus:border-brand focus:ring-2 focus:ring-brand/20"
           role="combobox"
           aria-label={ariaLabel}
           aria-expanded={open}
@@ -92,7 +92,7 @@ export function ModelPicker({
         <button
           type="button"
           onClick={() => open ? setOpen(false) : openList()}
-          className="absolute inset-y-0 right-0 inline-flex w-11 items-center justify-center md:w-10 rounded-r-md text-muted-foreground transition hover:bg-muted/70 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary/40"
+          className="absolute inset-y-0 right-0 inline-flex w-11 items-center justify-center md:w-10 rounded-r-md text-muted-foreground transition hover:bg-muted/70 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand/40"
           aria-label={optionsAriaLabel}
           aria-expanded={open}
           aria-controls={listId}
@@ -128,7 +128,7 @@ export function ModelPicker({
                 <span className="min-w-0 flex-1 whitespace-normal break-words font-medium">
                   {labels[model] ? <>{labels[model]} <span className="text-xs font-normal text-muted-foreground">({model})</span></> : model}
                 </span>
-                <Check className={`h-4 w-4 shrink-0 text-primary ${selected ? "opacity-100" : "opacity-0"}`} />
+                <Check className={`h-4 w-4 shrink-0 text-brand ${selected ? "opacity-100" : "opacity-0"}`} />
               </button>
             );
           })}

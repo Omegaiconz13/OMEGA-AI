@@ -101,9 +101,24 @@ export function Cookies() {
             <caption className="sr-only">Browser storage used by the application</caption>
             <thead>
               <tr className="border-b border-landing-line text-start">
-                <th scope="col" className="py-2 pe-4 text-start font-medium text-landing-fg">What</th>
-                <th scope="col" className="py-2 pe-4 text-start font-medium text-landing-fg">Purpose</th>
-                <th scope="col" className="py-2 text-start font-medium text-landing-fg">Type</th>
+                <th
+                  scope="col"
+                  className="py-2 pe-4 text-start font-mono text-[10px] font-normal uppercase tracking-[0.14em] text-landing-faint"
+                >
+                  What
+                </th>
+                <th
+                  scope="col"
+                  className="py-2 pe-4 text-start font-mono text-[10px] font-normal uppercase tracking-[0.14em] text-landing-faint"
+                >
+                  Purpose
+                </th>
+                <th
+                  scope="col"
+                  className="py-2 text-start font-mono text-[10px] font-normal uppercase tracking-[0.14em] text-landing-faint"
+                >
+                  Type
+                </th>
               </tr>
             </thead>
             <tbody className="text-landing-muted">

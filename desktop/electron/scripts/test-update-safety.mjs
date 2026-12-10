@@ -43,7 +43,7 @@ const validSignature = () => ({
   status: "Valid",
   productVersion: candidate.version,
   artifactSha256: fixtureHash,
-  signerSubject: "CN=Vibe-Trading Test Publisher",
+  signerSubject: "CN=Omega AI Test Publisher",
   certificateSha256: publisher,
 });
 

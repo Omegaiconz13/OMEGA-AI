@@ -37,7 +37,7 @@ The configured provider is used by CLI, API, Web, and agent runs alike.
 
 ### GitHub Copilot SDK provider
 
-The official GitHub Copilot SDK ships as an optional extra, so install it alongside Vibe-Trading with `pip install "vibe-trading-ai[copilot]"`; installing the Copilot CLI is optional. Authenticate with any one of these supported methods:
+The official GitHub Copilot SDK ships as an optional extra, so install it alongside Omega AI with `pip install "vibe-trading-ai[copilot]"`; installing the Copilot CLI is optional. Authenticate with any one of these supported methods:
 
 ```bash
 gh auth login                         # use GitHub CLI credentials
@@ -53,19 +53,19 @@ LANGCHAIN_MODEL_NAME=claude-sonnet-5
 # COPILOT_GITHUB_TOKEN=gho_xxx         # optional; recommended for Docker/CI
 ```
 
-Start Vibe-Trading normally. Its preflight reports whether the SDK can authenticate:
+Start Omega AI normally. Its preflight reports whether the SDK can authenticate:
 
 ```bash
 vibe-trading
 ```
 
-Authentication priority is `COPILOT_GITHUB_TOKEN`, `GH_TOKEN`, `GITHUB_TOKEN`, stored Copilot CLI credentials, then `gh` credentials. Vibe-Trading does not copy or persist SDK credentials. Host keychain credentials are not automatically available inside Docker, so containers should receive `COPILOT_GITHUB_TOKEN`.
+Authentication priority is `COPILOT_GITHUB_TOKEN`, `GH_TOKEN`, `GITHUB_TOKEN`, stored Copilot CLI credentials, then `gh` credentials. Omega AI does not copy or persist SDK credentials. Host keychain credentials are not automatically available inside Docker, so containers should receive `COPILOT_GITHUB_TOKEN`.
 
 ### Claude Code CLI provider
 
-The `claude-cli` provider uses the [Claude Code](https://claude.com/claude-code) CLI you already have installed and logged in. Each agent step runs one headless `claude -p` process that only chooses the next step — call these tools, or give the final answer. Vibe-Trading runs the tools itself, so the evidence ledger, grounding checks and swarm deliverable checks behave exactly as with an API provider. It does not read `ANTHROPIC_API_KEY`. Native CLI tools stay disabled. If the model tries one, Vibe-Trading feeds the refusal back and asks for a host tool call instead of accepting a claim that the tools are unavailable.
+The `claude-cli` provider uses the [Claude Code](https://claude.com/claude-code) CLI you already have installed and logged in. Each agent step runs one headless `claude -p` process that only chooses the next step — call these tools, or give the final answer. Omega AI runs the tools itself, so the evidence ledger, grounding checks and swarm deliverable checks behave exactly as with an API provider. It does not read `ANTHROPIC_API_KEY`. Native CLI tools stay disabled. If the model tries one, Omega AI feeds the refusal back and asks for a host tool call instead of accepting a claim that the tools are unavailable.
 
-Log in once with Claude Code, then check that Vibe-Trading can see the login:
+Log in once with Claude Code, then check that Omega AI can see the login:
 
 ```bash
 claude auth login
@@ -96,7 +96,7 @@ LANGCHAIN_MODEL_NAME=claude-opus-5-5
 
 ```bash
 git clone https://github.com/HKUDS/Vibe-Trading.git
-cd Vibe-Trading
+cd Omega AI
 cp agent/.env.example agent/.env
 # Edit agent/.env — uncomment your LLM provider and set API key
 docker compose up --build
@@ -126,7 +126,7 @@ Your data survives updates: persistent memory, the cross-session search index, u
 
 ```bash
 git clone https://github.com/HKUDS/Vibe-Trading.git
-cd Vibe-Trading
+cd Omega AI
 python -m venv .venv
 
 # Activate
@@ -224,7 +224,7 @@ other allowed folders. Generated downloads are staged under
 
 ### 🎯 Recommended Models
 
-Vibe-Trading is a tool-heavy agent — skills, backtests, memory, and swarms all flow through tool calls. Model choice directly decides whether the agent *uses* its tools or fabricates answers from training data.
+Omega AI is a tool-heavy agent — skills, backtests, memory, and swarms all flow through tool calls. Model choice directly decides whether the agent *uses* its tools or fabricates answers from training data.
 
 | Tier | Examples | When to use |
 |------|----------|-------------|

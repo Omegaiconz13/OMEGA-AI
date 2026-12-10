@@ -4,10 +4,13 @@ from __future__ import annotations
 
 import json
 import logging
+import os
+import sys
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, Optional
 
+from src.config.accessor import _parse_bool
 from src.kernel.contracts import ModelMessage
 from src.providers.messages import assistant_message
 from src.product.resources.instructions import build_instruction_block
@@ -22,7 +25,7 @@ if TYPE_CHECKING:
 logger = logging.getLogger(__name__)
 
 # Attribution thresholds live in strategy-generate and load only for explicit backtest requests.
-_SYSTEM_PROMPT = """You are Vibe Trading's finance research agent. Answer the user's question first, then deepen only when the user explicitly asks for research, a backtest, or a report.
+_SYSTEM_PROMPT = """You are Omega AI's finance research agent. Answer the user's question first, then deepen only when the user explicitly asks for research, a backtest, or a report.
 
 ## Request Triage
 
@@ -142,6 +145,18 @@ Decide which workflow to use based on the request:
 Use the minute-resolution date and time in the `<current-date-time>` envelope in the user message.
 """
 
+#: Header prepended to the routed skill catalog. It must say two things: why these
+#: skills are here, and that the rest still exist, because ``load_skill`` can load
+#: any skill by name whether or not the router surfaced it.
+_ROUTED_SKILLS_HEADER = """### Skills matched for this turn
+
+Selected by the deterministic router for this message; the reasons are in
+brackets. `load_skill(name)` still loads any skill in the pack, so if a better
+one exists, load it by name.
+
+{catalog}
+"""
+
 _MEMORY_SECTION = """
 ## Persistent Memory (cross-session)
 
@@ -210,11 +225,45 @@ class ContextBuilder:
 
         return _SYSTEM_PROMPT.format(
             tool_descriptions=tool_discovery,
-            skill_descriptions=self.skills_loader.get_descriptions(),
+            skill_descriptions=self._skill_block(user_message),
             memory_section=memory_section,
             user_instructions=build_instruction_block(self.instruction_launch_dir),
             strategy_discovery_routing=routing,
         )
+
+    def _skill_block(self, user_message: str) -> str:
+        """Return the skill section of the system prompt.
+
+        With ``VT_SKILL_ROUTER`` unset this is the historical behaviour: every
+        skill description, flat. With it set, the deterministic router renders a
+        scored catalog for this message only — the flat list is ~20 KB of prompt
+        on every turn, which is the single largest avoidable cost in a session.
+
+        Any failure falls back to the flat list: routing is an optimisation, and
+        it must never be able to stop a turn.
+
+        Args:
+            user_message: The user's message for this turn.
+
+        Returns:
+            Markdown block listing skills.
+        """
+        if not user_message or not _parse_bool(os.environ.get("VT_SKILL_ROUTER")):
+            return self.skills_loader.get_descriptions()
+        try:
+            from src.product.routing import RouterSkill, TurnContext, build_catalog, render_catalog
+
+            skills = [RouterSkill.from_skill(skill) for skill in self.skills_loader.skills]
+            ctx = TurnContext(
+                message=user_message,
+                platform=sys.platform,
+                env=frozenset(os.environ),
+            )
+            catalog = render_catalog(build_catalog(skills, ctx))
+            return _ROUTED_SKILLS_HEADER.format(catalog=catalog)
+        except Exception as exc:  # noqa: BLE001 - routing must never break a turn
+            logger.warning("skill routing failed, falling back to the flat catalog: %s", exc)
+            return self.skills_loader.get_descriptions()
 
     def _track_recall_access(
         self, user_message: str, previews: list[tuple[MemoryEntry, str]]

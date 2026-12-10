@@ -1,0 +1,225 @@
+<template>
+  <style>
+    @font-face {
+      font-family: "Gelasio";
+      src: url("assets/fonts/gelasio-400.woff2") format("woff2");
+      font-weight: 400;
+      font-display: block;
+    }
+    @font-face {
+      font-family: "Inter";
+      src: url("assets/fonts/inter-latin-400-normal.woff2") format("woff2");
+      font-weight: 400;
+      font-display: block;
+    }
+    @font-face {
+      font-family: "Inter";
+      src: url("assets/fonts/inter-latin-500-normal.woff2") format("woff2");
+      font-weight: 500;
+      font-display: block;
+    }
+    @font-face {
+      font-family: "JetBrains Mono";
+      src: url("assets/fonts/jetbrains-mono-latin-400-normal.woff2") format("woff2");
+      font-weight: 400;
+      font-display: block;
+    }
+
+    #flow {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      font-family: "Inter", sans-serif;
+      color: #eef4ee;
+      background: transparent;
+    }
+    #flow-stage {
+      position: absolute;
+      inset: 0;
+    }
+
+    #flow-label {
+      position: absolute;
+      left: 352px;
+      top: 92px;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 12.5px;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: #7f9184;
+    }
+    #flow-h2 {
+      position: absolute;
+      left: 352px;
+      top: 120px;
+      font-family: "Gelasio", Georgia, serif;
+      font-weight: 400;
+      font-size: 58px;
+      line-height: 1;
+      letter-spacing: -0.04em;
+      color: #eef4ee;
+    }
+    #flow-h2 .w {
+      display: inline-block;
+    }
+
+    #flow-rail {
+      position: absolute;
+      left: 352px;
+      top: 424px;
+      width: 1216px;
+      height: 1px;
+      background: rgba(238, 244, 238, 0.18);
+      transform-origin: left center;
+    }
+
+    .step {
+      position: absolute;
+      top: 388px;
+      width: 216px;
+    }
+    .step-node {
+      position: absolute;
+      left: 0;
+      top: 30px;
+      width: 11px;
+      height: 11px;
+      margin-left: -5px;
+      border-radius: 50%;
+      background: #7ee068;
+      box-shadow: 0 0 0 4px rgba(126, 224, 104, 0.14);
+    }
+    .step-num {
+      position: absolute;
+      left: 0;
+      top: 0;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 13px;
+      letter-spacing: 0.12em;
+      color: #7f9184;
+    }
+    .step-title {
+      margin-top: 66px;
+      font-size: 19px;
+      font-weight: 500;
+      letter-spacing: -0.01em;
+      color: #eef4ee;
+    }
+    .step-body {
+      margin-top: 10px;
+      font-size: 15px;
+      line-height: 1.5;
+      color: #9cab9f;
+      width: 200px;
+    }
+    .step-on .step-title {
+      color: #7ee068;
+    }
+
+    #flow-ring {
+      position: absolute;
+      left: 1516px;
+      top: 419px;
+      width: 16px;
+      height: 16px;
+      margin-left: -8px;
+      margin-top: -8px;
+      border-radius: 50%;
+      border: 1px solid rgba(126, 224, 104, 0.8);
+      opacity: 0;
+    }
+  </style>
+
+  <div id="flow" data-composition-id="flow" data-width="1920" data-height="1080">
+    <div id="flow-stage">
+      <div id="flow-label">02 / From question to evidence</div>
+      <h2 id="flow-h2"><span class="w">How</span> <span class="w">it</span> <span class="w">works</span></h2>
+
+      <div id="flow-rail"></div>
+      <div id="flow-ring"></div>
+
+      <div class="step" style="left: 352px">
+        <span class="step-node"></span>
+        <span class="step-num">01</span>
+        <div class="step-title">Plan</div>
+        <div class="step-body">Name the market, the date range and the benchmark. The agent turns the prompt into a research plan.</div>
+      </div>
+      <div class="step" style="left: 595px">
+        <span class="step-node"></span>
+        <span class="step-num">02</span>
+        <div class="step-title">Ground</div>
+        <div class="step-body">It fetches historical bars and checks the source and dates before interpreting anything.</div>
+      </div>
+      <div class="step" style="left: 838px">
+        <span class="step-node"></span>
+        <span class="step-num">03</span>
+        <div class="step-title">Execute</div>
+        <div class="step-body">The strategy code is written and the backtest runs; the run keeps the strategy, the trades and the equity curve.</div>
+      </div>
+      <div class="step" style="left: 1081px">
+        <span class="step-node"></span>
+        <span class="step-num">04</span>
+        <div class="step-title">Validate</div>
+        <div class="step-body">Compare against buy-and-hold. Inspect turnover, drawdown and validation warnings alongside the return.</div>
+      </div>
+      <div class="step" style="left: 1324px">
+        <span class="step-node"></span>
+        <span class="step-num">05</span>
+        <div class="step-title">Revisit</div>
+        <div class="step-body">Reopen the saved run, or save a dated conclusion with its evidence and revise it when the case changes.</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    const steps = gsap.utils.toArray(".step");
+
+    tl.fromTo(
+      "#flow-stage",
+      { opacity: 0, scale: 1.12, filter: "blur(14px)" },
+      { opacity: 1, scale: 1, filter: "blur(0px)", duration: 0.6, ease: "power3.out" },
+      0,
+    );
+
+    tl.fromTo("#flow-label", { opacity: 0, filter: "blur(6px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.4, ease: "power3.out" }, 0.22);
+    tl.fromTo(
+      "#flow-h2 .w",
+      { opacity: 0, filter: "blur(7px)", y: 10 },
+      { opacity: 1, filter: "blur(0px)", y: 0, duration: 0.45, stagger: 0.08, ease: "expo.out" },
+      0.3,
+    );
+
+    tl.fromTo("#flow-rail", { scaleX: 0 }, { scaleX: 1, duration: 0.95, ease: "power2.inOut" }, 0.78);
+
+    steps.forEach((step, i) => {
+      const at = 0.95 + i * 0.155;
+      tl.fromTo(step.querySelector(".step-node"), { scale: 0, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.34, ease: "back.out(2.2)" }, at);
+      tl.fromTo(step.querySelector(".step-num"), { opacity: 0 }, { opacity: 1, duration: 0.25, ease: "power2.out" }, at);
+      tl.fromTo(
+        step.querySelector(".step-title"),
+        { opacity: 0, y: 12, filter: "blur(5px)" },
+        { opacity: 1, y: 0, filter: "blur(0px)", duration: 0.42, ease: "power3.out" },
+        at + 0.1,
+      );
+      tl.fromTo(
+        step.querySelector(".step-body"),
+        { opacity: 0, y: 10 },
+        { opacity: 1, y: 0, duration: 0.42, ease: "power3.out" },
+        at + 0.22,
+      );
+    });
+
+    tl.to(steps[1].querySelector(".step-title"), { color: "#7ee068", duration: 0.3 }, 3.1);
+    tl.to(steps[1].querySelector(".step-title"), { color: "#eef4ee", duration: 0.3 }, 3.6);
+    tl.to(steps[3].querySelector(".step-title"), { color: "#7ee068", duration: 0.3 }, 3.9);
+    tl.to(steps[3].querySelector(".step-title"), { color: "#eef4ee", duration: 0.3 }, 4.4);
+
+    // the last node opens into the next world
+    tl.fromTo("#flow-ring", { opacity: 0, scale: 0.4 }, { opacity: 1, scale: 1, duration: 0.3, ease: "power2.out" }, 5.6);
+    tl.to("#flow-ring", { scale: 90, opacity: 0, duration: 0.55, ease: "power2.in" }, 5.95);
+    tl.to("#flow-stage", { opacity: 0, filter: "blur(8px)", duration: 0.4, ease: "power2.in" }, 5.95);
+
+    window.__timelines["flow"] = tl;
+  </script>
+</template>

@@ -37,6 +37,7 @@ vi.mock("@luxalgo/vela/plugin", () => ({
   registerSidePanel: vi.fn(),
   unregisterSidePanel: vi.fn(),
   registerWidgetAction: vi.fn(),
+  unregisterWidgetAction: vi.fn(),
 }));
 vi.mock("@luxalgo/vela-ui/icons", () => ({ registerIcon: vi.fn() }));
 vi.mock("../VelaWatchlistPanel", () => ({
@@ -76,6 +77,7 @@ describe("VelaChart workspace wrapper", () => {
       timeframe: "1D",
       live: true,
       persist: true,
+      sync: { crosshair: true, timeframe: true },
       sidebar: {
         top: ["panels"],
         bottom: ["objects", "dataWindow"],
@@ -87,6 +89,9 @@ describe("VelaChart workspace wrapper", () => {
       left: ["symbol", "compare", "timeframes", "style", "layout", "indicators", "undo-redo"],
       right: ["actions", "alerts", "panels", "screenshot", "fullscreen"],
     });
+    // Binance is registered first so bare crypto tickers route to the live venue.
+    expect(typeof ws.opts.providers.binance).toBe("function");
+    expect(ws.opts.providers.binance()).toBeInstanceOf(Object);
     expect(typeof ws.opts.providers.vibe).toBe("function");
     expect(ws.opts.providers.vibe()).toBeInstanceOf(Object);
     expect(typeof ws.opts.engines.pine).toBe("function");

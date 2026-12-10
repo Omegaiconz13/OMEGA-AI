@@ -21,7 +21,7 @@ export const DOCS_VERSIONS = [
 
 export const DOCS_UI = {
   en: {
-    siteTitle: "Vibe-Trading Docs",
+    siteTitle: "Omega AI Docs",
     search: "Search",
     searchPlaceholder: "Search docs",
     version: "Version",
@@ -32,7 +32,7 @@ export const DOCS_UI = {
     navLabel: "Documentation navigation"
   },
   zh: {
-    siteTitle: "Vibe-Trading 文档",
+    siteTitle: "Omega AI 文档",
     search: "搜索",
     searchPlaceholder: "搜索文档",
     version: "版本",

@@ -197,3 +197,29 @@ def test_generic_normalizer_accepts_builtin_connector_aliases(connector, raw, ex
         row["cost_price"],
         row["market_price"],
     ) == expected
+
+
+@pytest.mark.parametrize("value", ["NaN", "Infinity", "not-a-number"])
+def test_robinhood_unreadable_non_equity_value_fails_the_contract(value):
+    with pytest.raises(PortfolioContractError, match="unreadable decimal value"):
+        adapt_and_validate_payloads(
+            "robinhood", {"account": {"non_equity_values": {"options": value}}}, {"positions": []}
+        )
+
+
+def test_robinhood_reported_zero_non_equity_value_still_passes():
+    account, _ = adapt_and_validate_payloads(
+        "robinhood", {"account": {"non_equity_values": {"options": "0"}}}, {"positions": []}
+    )
+
+    assert account["account"]["non_equity_values"]["options"] == "0"
+
+
+@pytest.mark.parametrize("value", ["NaN", "Infinity", "not-a-number"])
+def test_okx_unreadable_equity_fails_the_contract(value):
+    with pytest.raises(PortfolioContractError, match="unreadable decimal value"):
+        adapt_and_validate_payloads(
+            "okx",
+            {"account": {"details": [{"currency": "BTC", "equity": value}]}},
+            {"positions": []},
+        )

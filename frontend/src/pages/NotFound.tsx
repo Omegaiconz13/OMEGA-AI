@@ -33,8 +33,8 @@ export function NotFound() {
 
       <main id="main" className="border-b border-landing-line">
         <div className="mx-auto w-full max-w-3xl px-5 py-24 sm:px-8 md:py-32">
-          <p className="font-mono text-[12px] text-landing-faint">404</p>
-          <h1 className="mt-5 text-[clamp(34px,5vw,60px)] font-normal leading-[1.02] tracking-[-0.05em]">
+          <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-landing-faint">404</p>
+          <h1 className="mt-5 font-serif text-[clamp(34px,5vw,60px)] font-normal leading-[1.02] tracking-[-0.045em]">
             This page is not here.
           </h1>
           <p className="mt-5 max-w-lg text-[16px] leading-relaxed text-landing-soft">

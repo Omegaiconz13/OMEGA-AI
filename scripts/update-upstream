@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Merge the latest Vibe-Trading release into the Omega AI branch.
+# Merge the latest Omega AI release into the Omega AI branch.
 #
 # The fork keeps its product work on a long-lived branch (omega-ai by default)
 # and treats upstream/main as read-only. This script refuses to run on a dirty

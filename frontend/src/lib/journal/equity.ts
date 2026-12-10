@@ -35,7 +35,13 @@ export const equityCurve = (trades: RoundTrip[]): EquityPoint[] => {
   });
 };
 
-/** Per-day realized stats, keyed "YYYY-MM-DD" in the given timezone. */
+/**
+ * Per-day realized stats, keyed "YYYY-MM-DD" in the given timezone.
+ *
+ * A position's whole realized P&L is booked to the day it returned to flat, so
+ * daily totals always sum to net P&L. Trades still open contribute nothing —
+ * use the round trips themselves (not this series) for open exposure.
+ */
 export const dailyStats = (trades: RoundTrip[], timeZone = "UTC"): DayStats[] => {
   const days = new Map<string, DayStats>();
   for (const trade of closedByCloseTime(trades)) {

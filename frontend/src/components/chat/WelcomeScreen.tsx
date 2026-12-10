@@ -261,7 +261,7 @@ export function WelcomeScreen({ onExample }: Props) {
 
   return (
     <div className="w-full px-4 pb-14 pt-10 text-start sm:pt-12">
-      <h1 className="font-serif text-[38px] font-normal leading-[1.08] tracking-[-0.025em] sm:text-[52px]">
+      <h1 className="text-[30px] font-semibold leading-[1.15] tracking-[-0.02em] sm:text-[38px]">
         {t(greetingKey as any)}
       </h1>
       <p className="mt-4 text-base leading-7 text-muted-foreground sm:text-lg">

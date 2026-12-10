@@ -14,7 +14,7 @@ import sys
 import urllib.request
 import uuid
 from datetime import date, datetime, timezone
-from decimal import Decimal, InvalidOperation
+from decimal import Decimal
 from typing import Any, Callable
 
 from src.portfolio.config import (
@@ -30,6 +30,7 @@ from src.portfolio.compatibility import (
 from src.portfolio.fx import FxQuote, Rates, build_rates, from_usd
 from src.portfolio.normalization import (
     STABLECOINS,
+    _decimal,
     account_balance_details,
     account_cash_usd,
     account_total_usd,
@@ -144,16 +145,6 @@ def _authorization_required(payload: dict[str, Any]) -> bool:
         for key in ("error", "error_code", "error_type")
     ).lower()
     return any(marker in message for marker in _AUTH_REQUIRED_MARKERS)
-
-
-def _decimal(value: Any, default: Decimal = Decimal("0")) -> Decimal:
-    try:
-        if value is None or value == "":
-            return default
-        result = Decimal(str(value))
-        return result if result.is_finite() else default
-    except (InvalidOperation, ValueError, TypeError):
-        return default
 
 
 def _number(value: Decimal) -> float:
@@ -1187,7 +1178,7 @@ class PortfolioService:
     def _fetch_fx() -> FxQuote:
         """Read Frankfurter v1's dated reference rates; no intraday FX claim."""
         url = "https://api.frankfurter.app/latest?from=USD&to=CNY,HKD,EUR"
-        request = urllib.request.Request(url, headers={"User-Agent": "Vibe-Trading/portfolio"})
+        request = urllib.request.Request(url, headers={"User-Agent": "Omega-AI/portfolio"})
         with urllib.request.urlopen(request, timeout=8) as response:  # noqa: S310 - fixed HTTPS host
             payload = json.load(response)
         if payload.get("base") != "USD" or payload.get("amount") != 1:

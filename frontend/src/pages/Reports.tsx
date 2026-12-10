@@ -94,7 +94,7 @@ export function Reports() {
               type="button"
               onClick={() => void loadReports("refresh")}
               disabled={refreshing}
-              className="inline-flex min-h-11 items-center gap-2 rounded-md border px-4 py-2 text-sm font-medium transition hover:bg-muted disabled:opacity-50 md:min-h-9"
+              className="inline-flex min-h-11 items-center gap-2 rounded-full border border-border/60 bg-card px-4 py-2 text-sm font-medium shadow-sm transition-[background-color,border-color,opacity] duration-150 ease-out hover:bg-muted disabled:opacity-50 md:min-h-9"
             >
               {refreshing ? <Loader2 className="h-4 w-4 animate-spin" /> : <RefreshCw className="h-4 w-4" />}
               {t("reports.refresh")}
@@ -102,7 +102,7 @@ export function Reports() {
           }
         />
 
-        <section className="grid gap-3 lg:grid-cols-[minmax(220px,1fr)_160px_150px_150px_170px]">
+        <section className="grid gap-3 rounded-xl border border-border/60 bg-card p-4 shadow-sm lg:grid-cols-[minmax(220px,1fr)_160px_150px_150px_170px]">
           <label className="relative block">
             <Search className="pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
             <input
@@ -110,13 +110,13 @@ export function Reports() {
               onChange={(event) => setQuery(event.target.value)}
               placeholder={t("reports.searchPlaceholder")}
               aria-label={t("alphaZoo.search")}
-              className="w-full rounded-md border bg-background py-2 ps-9 pe-3 text-sm outline-none transition focus:border-primary"
+              className="w-full rounded-lg border border-border/60 bg-background py-2 ps-9 pe-3 text-sm transition-[border-color] duration-150 ease-out focus:border-brand/60 focus:outline-none"
             />
           </label>
           <select
             value={statusFilter}
             onChange={(event) => setStatusFilter(event.target.value)}
-            className="rounded-md border bg-background px-3 py-2 text-sm"
+            className="rounded-lg border border-border/60 bg-background px-3 py-2 text-sm transition-[border-color] duration-150 ease-out focus:border-brand/60 focus:outline-none"
             aria-label={t("settings.status")}
           >
             {statusOptions.map((status) => (
@@ -129,20 +129,20 @@ export function Reports() {
             type="date"
             value={startDate}
             onChange={(event) => setStartDate(event.target.value)}
-            className="rounded-md border bg-background px-3 py-2 text-sm"
+            className="rounded-lg border border-border/60 bg-background px-3 py-2 text-sm transition-[border-color] duration-150 ease-out focus:border-brand/60 focus:outline-none"
             aria-label={t("reports.startDate")}
           />
           <input
             type="date"
             value={endDate}
             onChange={(event) => setEndDate(event.target.value)}
-            className="rounded-md border bg-background px-3 py-2 text-sm"
+            className="rounded-lg border border-border/60 bg-background px-3 py-2 text-sm transition-[border-color] duration-150 ease-out focus:border-brand/60 focus:outline-none"
             aria-label={t("reports.endDate")}
           />
           <select
             value={sortMode}
             onChange={(event) => setSortMode(event.target.value as SortMode)}
-            className="rounded-md border bg-background px-3 py-2 text-sm"
+            className="rounded-lg border border-border/60 bg-background px-3 py-2 text-sm transition-[border-color] duration-150 ease-out focus:border-brand/60 focus:outline-none"
             aria-label={t("reports.sort")}
           >
             <option value="created_desc">{t("reports.sortNewest")}</option>
@@ -152,21 +152,21 @@ export function Reports() {
           </select>
         </section>
 
-        <div className="text-sm text-muted-foreground">
+        <div className="font-mono text-[11px] uppercase tracking-[0.16em] text-muted-foreground tabular-nums">
           {t("reports.count", { shown: filtered.length, total: runs.length })}
         </div>
 
         {loading ? (
           <div className="grid gap-3">
             {[1, 2, 3, 4].map((item) => (
-              <div key={item} className="h-28 animate-pulse rounded-md border bg-muted/40" />
+              <div key={item} className="h-28 animate-pulse rounded-xl border border-border/60 bg-muted/20" />
             ))}
           </div>
         ) : null}
 
         {!loading && error ? (
-          <section className="rounded-md border border-warning/30 bg-warning/5 p-5">
-            <div className="flex items-center gap-2 font-medium text-warning">
+          <section className="rounded-xl border border-warning/30 bg-warning/5 p-5">
+            <div className="flex items-center gap-2 font-serif text-lg leading-tight tracking-[-0.01em] text-warning">
               <AlertTriangle className="h-5 w-5" />
               {t("reports.unavailable")}
             </div>
@@ -175,13 +175,13 @@ export function Reports() {
         ) : null}
 
         {!loading && !error && filtered.length === 0 ? (
-          <section className="rounded-md border border-dashed p-8 text-center">
-            <FileText className="mx-auto h-8 w-8 text-muted-foreground" />
-            <h2 className="mt-3 font-medium">{runs.length === 0 ? t("reports.emptyTitle") : t("reports.noMatchesTitle")}</h2>
+          <section className="rounded-xl border border-dashed border-border/60 p-8 text-center">
+            <FileText className="mx-auto h-8 w-8 text-muted-foreground" aria-hidden="true" />
+            <h2 className="mt-3 font-serif text-lg leading-tight tracking-[-0.01em]">{runs.length === 0 ? t("reports.emptyTitle") : t("reports.noMatchesTitle")}</h2>
             <p className="mt-1 text-sm text-muted-foreground">
               {runs.length === 0 ? t("reports.emptyBody") : t("reports.noMatchesBody")}
             </p>
-            {runs.length === 0 && <Link to="/agent/chat" className="mt-5 inline-flex min-h-11 items-center rounded-md bg-primary px-4 py-2 text-sm text-primary-foreground md:min-h-0">{t("navigation.startResearch")}</Link>}
+            {runs.length === 0 && <Link to="/agent/chat" className="mt-5 inline-flex min-h-11 items-center rounded-full bg-signal px-4 py-2 text-sm font-medium text-signal-foreground transition-[background-color,opacity] duration-150 ease-out hover:bg-signal-hover md:min-h-0">{t("navigation.startResearch")}</Link>}
           </section>
         ) : null}
 
@@ -200,12 +200,12 @@ export function Reports() {
 function ReportRow({ run }: { run: RunListItem }) {
   const { t } = useTranslation();
   return (
-    <article className="rounded-md border p-4 transition hover:border-primary/40 hover:bg-muted/30">
+    <article className="rounded-xl border border-border/60 bg-card p-4 shadow-sm transition-[border-color] duration-150 ease-out hover:border-brand/40">
       <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
         <div className="min-w-0 space-y-2">
           <div className="flex flex-wrap items-center gap-2">
             <StatusBadge status={run.status} />
-            <Link to={`/runs/${run.run_id}`} className="inline-flex min-h-11 items-center truncate font-mono text-sm font-medium hover:text-primary md:min-h-0">
+            <Link to={`/runs/${run.run_id}`} className="inline-flex min-h-11 items-center truncate font-mono text-sm font-medium transition-colors duration-150 ease-out hover:text-brand md:min-h-0">
               {run.run_id}
             </Link>
             <span className="text-xs text-muted-foreground">
@@ -215,12 +215,12 @@ function ReportRow({ run }: { run: RunListItem }) {
           <p className="line-clamp-2 text-sm text-muted-foreground">{run.prompt || t("reports.noPrompt")}</p>
           <div className="flex flex-wrap gap-1.5">
             {(run.codes || []).slice(0, 6).map((code) => (
-              <span key={code} className="rounded border px-2 py-0.5 font-mono text-xs text-muted-foreground">
+              <span key={code} className="rounded-md border border-border/60 px-2 py-0.5 font-mono text-xs text-muted-foreground">
                 {code}
               </span>
             ))}
             {run.start_date || run.end_date ? (
-              <span className="rounded border px-2 py-0.5 text-xs text-muted-foreground">
+              <span className="rounded-md border border-border/60 px-2 py-0.5 font-mono text-xs tabular-nums text-muted-foreground">
                 {run.start_date || "?"} {t("reports.to")} {run.end_date || "?"}
               </span>
             ) : null}
@@ -235,13 +235,13 @@ function ReportRow({ run }: { run: RunListItem }) {
           <div className="flex flex-wrap gap-2 lg:justify-end">
             <Link
               to={`/runs/${run.run_id}`}
-              className="inline-flex min-h-11 items-center gap-1.5 rounded-md bg-primary px-3 py-1.5 text-xs font-medium text-primary-foreground transition hover:opacity-90 md:min-h-0"
+              className="inline-flex min-h-11 items-center gap-1.5 rounded-full bg-signal px-3.5 py-1.5 text-xs font-medium text-signal-foreground transition-[background-color,opacity] duration-150 ease-out hover:bg-signal-hover md:min-h-0"
             >
               {t("reports.fullReport")} <ArrowRight className="h-3.5 w-3.5" />
             </Link>
             <Link
               to="/compare"
-              className="inline-flex min-h-11 items-center gap-1.5 rounded-md border px-3 py-1.5 text-xs font-medium transition hover:bg-muted md:min-h-0"
+              className="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-border/60 bg-card px-3.5 py-1.5 text-xs font-medium shadow-sm transition-[background-color,border-color] duration-150 ease-out hover:bg-muted md:min-h-0"
             >
               <GitCompare className="h-3.5 w-3.5" />
               {t("reports.compare")}
@@ -260,7 +260,7 @@ function StatusBadge({ status }: { status: string }) {
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1 rounded px-2 py-0.5 text-xs font-medium",
+        "inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 font-mono text-[10px] uppercase tracking-[0.12em]",
         ok ? "bg-success/10 text-success" : "bg-muted text-muted-foreground",
       )}
     >
@@ -272,9 +272,9 @@ function StatusBadge({ status }: { status: string }) {
 
 function MetricPill({ label, value }: { label: string; value: string }) {
   return (
-    <div className="rounded-md border px-3 py-1.5">
-      <div className="text-[11px] uppercase text-muted-foreground">{label}</div>
-      <div className="font-mono text-sm font-medium">{value}</div>
+    <div className="rounded-lg border border-border/60 bg-muted/30 px-3 py-1.5">
+      <div className="font-mono text-[10px] uppercase tracking-[0.14em] text-muted-foreground">{label}</div>
+      <div className="font-mono text-sm font-medium tabular-nums">{value}</div>
     </div>
   );
 }

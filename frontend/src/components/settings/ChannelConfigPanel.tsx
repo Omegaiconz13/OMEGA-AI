@@ -27,7 +27,7 @@ import {
 import { SITE } from "@/lib/site";
 
 const fieldClass =
-  "w-full rounded-md border bg-background px-3 py-2 text-sm outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/20 disabled:cursor-not-allowed disabled:opacity-60";
+  "w-full rounded-md border bg-background px-3 py-2 text-sm outline-none transition focus:border-brand focus:ring-2 focus:ring-brand/20 disabled:cursor-not-allowed disabled:opacity-60";
 const labelClass = "text-sm font-medium";
 const hintClass = "text-xs text-muted-foreground";
 
@@ -848,7 +848,7 @@ export function ChannelConfigPanel({
                 href={guide.docsUrl}
                 target="_blank"
                 rel="noreferrer"
-                className="mt-3 inline-flex items-center gap-1.5 text-xs text-primary transition hover:underline"
+                className="mt-3 inline-flex items-center gap-1.5 text-xs text-brand transition hover:underline"
               >
                 <ExternalLink className="h-3.5 w-3.5" />
                 {guide.docsLabel}

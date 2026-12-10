@@ -23,7 +23,10 @@ export interface TradeMetrics {
   /** Winning days / total trading days. */
   dayWinRate: number | null;
   tradingDays: number;
-  /** Gross profit / gross loss. Null with no closed trades; Infinity encoded as null + flag. */
+  /**
+   * Sum of winning trades' net P&L / sum of losing trades' net P&L (absolute).
+   * Null with no closed trades; an unbounded ratio is null plus the flag below.
+   */
   profitFactor: number | null;
   /** True when there are profits and zero losses (profit factor is unbounded). */
   profitFactorIsInfinite: boolean;
@@ -39,6 +42,7 @@ export interface TradeMetrics {
   maxLossStreak: number;
   /** Positive = current winning streak, negative = losing streak. */
   currentStreak: number;
+  /** Traded quantity across closed trades only, matching the P&L basis above. */
   totalVolume: number;
   avgDurationMs: number | null;
   maxDrawdown: number;
@@ -136,7 +140,7 @@ const metricsFromOverview = (
     maxWinStreak,
     maxLossStreak,
     currentStreak: run,
-    totalVolume: trades.reduce((total, t) => total + t.quantity, 0),
+    totalVolume: closed.reduce((total, t) => total + t.quantity, 0),
     avgDurationMs: mean(
       closed.map((t) => t.durationMs).filter((d): d is number => d !== undefined),
     ),

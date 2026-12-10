@@ -28,12 +28,12 @@ The backtest subprocess is still network-capable so loaders can fetch public or 
 
 ## Official channels & impersonation
 
-Vibe-Trading is an open-source finance **research** tool. We will **never** ask you to
+Omega AI is an open-source finance **research** tool. We will **never** ask you to
 "verify", connect, or sign with a crypto wallet to join our community, claim an airdrop, or
 unlock features — any such prompt is a scam.
 
 - Our only official Discord is **https://discord.gg/6TdQnT5xcF** (the HKUDS community server,
-  also linked from the README). Treat any other "Vibe-Trading" Discord as an impostor.
+  also linked from the README). Treat any other "Omega AI" Discord as an impostor.
 - If a Discord or website asks you to connect/sign a wallet for "verification", do not do it.
   If you already did, move your funds to a fresh wallet and revoke approvals (e.g. via
   [revoke.cash](https://revoke.cash)).

@@ -46,7 +46,7 @@ export function LandingFooter() {
         <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1fr]">
           <div>
             <Link to="/" aria-label="Omega AI home" className="flex items-center gap-2.5">
-              <BrandMark className="h-7 w-7" />
+              <BrandMark className="h-8 w-8" />
               <span className="text-[17px] font-medium tracking-[-0.035em]">Omega AI</span>
             </Link>
             <p className="mt-4 max-w-xs text-[14.5px] leading-relaxed text-landing-muted">

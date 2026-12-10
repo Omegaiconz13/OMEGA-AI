@@ -1,4 +1,4 @@
-"""Interactive CLI front door for Vibe-Trading."""
+"""Interactive CLI front door for Omega AI."""
 
 from __future__ import annotations
 
@@ -1093,7 +1093,7 @@ def _build_typer_app():  # type: ignore[no-untyped-def]
     app = typer.Typer(
         add_completion=False,
         no_args_is_help=False,
-        help="Vibe-Trading — natural-language finance research agent.",
+        help="Omega AI — natural-language finance research agent.",
         rich_markup_mode=None,
     )
 

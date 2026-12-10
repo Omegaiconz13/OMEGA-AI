@@ -37,7 +37,7 @@ let updatePolicy: DesktopUpdatePolicy;
 let desktopLocale: DesktopLocale = "en";
 let desktopMessages = getDesktopMessages(desktopLocale);
 const apiAuthKey = randomBytes(32).toString("base64url");
-const productName = "Vibe-Trading Desktop (Unofficial Community Build)";
+const productName = "Omega AI Desktop (Unofficial Community Build)";
 const testUserData = process.env.VIBE_TRADING_DESKTOP_TEST_USER_DATA;
 let credentialStore: SecureCredentialStore | undefined;
 

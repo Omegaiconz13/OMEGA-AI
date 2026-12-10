@@ -1,4 +1,4 @@
-# Vibe-Trading Wiki
+# Omega AI Wiki
 
 Static source for `https://vibetrading.wiki`.
 

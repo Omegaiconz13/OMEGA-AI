@@ -47,7 +47,7 @@ describe("Charts page", () => {
     const page = container.querySelector('[data-testid="charts-page"]');
     expect(page).not.toBeNull();
     expect(page).toHaveClass("flex-1", "min-h-0");
-    expect(hooks.props).toMatchObject({ symbol: "AAPL", interval: "1H" });
+    expect(hooks.props).toMatchObject({ symbol: "BTCUSDT", interval: "1H" });
   });
 
   it("reads symbol and interval from the URL, stripping the provider prefix", () => {
@@ -55,9 +55,9 @@ describe("Charts page", () => {
     expect(hooks.props).toMatchObject({ symbol: "MSFT", interval: "1H" });
   });
 
-  it("coerces an unknown interval to the 1H default and an empty symbol to AAPL", () => {
+  it("coerces an unknown interval to the 1H default and an empty symbol to BTCUSDT", () => {
     renderPage("/charts?symbol=&interval=2H");
-    expect(hooks.props).toMatchObject({ symbol: "AAPL", interval: "1H" });
+    expect(hooks.props).toMatchObject({ symbol: "BTCUSDT", interval: "1H" });
   });
 
   it("writes workspace market changes back into the URL without remapping", async () => {

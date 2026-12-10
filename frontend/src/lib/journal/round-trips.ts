@@ -55,7 +55,8 @@ const consumeLots = (cycle: OpenCycle, quantity: number, method: ProfitCalcMetho
     const totalNotional = sum(cycle.lots.map((lot) => lot.quantity * lot.price));
     const avgPrice = totalQty > 0 ? totalNotional / totalQty : 0;
     matchedNotional = avgPrice * quantity;
-    const scale = totalQty > 0 ? (totalQty - quantity) / totalQty : 0;
+    // Clamp: a caller asking for more than is open must not drive lots negative.
+    const scale = totalQty > 0 ? Math.max(0, totalQty - quantity) / totalQty : 0;
     cycle.lots = cycle.lots
       .map((lot) => ({ ...lot, quantity: lot.quantity * scale }))
       .filter((lot) => lot.quantity > FLAT_EPS);

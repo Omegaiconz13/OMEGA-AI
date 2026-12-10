@@ -34,7 +34,7 @@ def removed_provider_error(provider: str | None) -> str | None:
     if release is None:
         return None
     return (
-        f"LLM provider {name!r} was removed in Vibe-Trading {release}. To keep using its "
+        f"LLM provider {name!r} was removed in Omega AI {release}. To keep using its "
         "OpenAI-compatible endpoint, set LANGCHAIN_PROVIDER=openai with OPENAI_BASE_URL and "
         "OPENAI_API_KEY, or add it as a custom provider in Settings."
     )
@@ -187,7 +187,7 @@ def _package_version() -> str:
         return "dev"
 
 
-_VIBE_USER_AGENT = f"Vibe-Trading/{_package_version()}"
+_VIBE_USER_AGENT = f"Omega-AI/{_package_version()}"
 
 
 def _infer_from_model(model: str) -> str | None:

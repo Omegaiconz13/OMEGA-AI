@@ -10,15 +10,15 @@ export const DOCS_STRUCTURE = [
     pages: [
       {
         id: "getting-started/vibe-trading-overview",
-        title: "Vibe-Trading overview",
-        description: "What Vibe-Trading is, what it can do, and the boundary it keeps.",
-        lead: "Vibe-Trading is an open-source finance research agent. You ask in plain language; it fetches market data, runs backtests and analysis tools, and answers from those results, keeping the tool trail and run files behind each answer.",
+        title: "Omega AI overview",
+        description: "What Omega AI is, what it can do, and the boundary it keeps.",
+        lead: "Omega AI is an open-source finance research agent. You ask in plain language; it fetches market data, runs backtests and analysis tools, and answers from those results, keeping the tool trail and run files behind each answer.",
         sections: [
           {
             id: "what-it-is",
             title: "What it is",
             body: `
-              <p>Vibe-Trading connects an agent loop to finance tools: market-data loaders, strategy generation, backtest engines, document readers, trade-journal analysis, persistent memory and multi-agent research teams.</p>
+              <p>Omega AI connects an agent loop to finance tools: market-data loaders, strategy generation, backtest engines, document readers, trade-journal analysis, persistent memory and multi-agent research teams.</p>
               <p>You can reach the same agent from four places:</p>
               <ul>
                 <li><strong>Terminal</strong> — <code>vibe-trading</code> opens an interactive session; <code>vibe-trading run -p "…"</code> runs one prompt.</li>
@@ -60,7 +60,7 @@ export const DOCS_STRUCTURE = [
             id: "research-only",
             title: "Boundaries",
             body: `
-              <p>Vibe-Trading is built for research, simulation and backtesting. Live trading is opt-in and read-only by default: it runs only through a broker you authorize yourself, inside a mandate whose limits you set, and a kill switch halts it at once. Vibe-Trading holds no funds, runs no execution venue, and is not investment advice.</p>
+              <p>Omega AI is built for research, simulation and backtesting. Live trading is opt-in and read-only by default: it runs only through a broker you authorize yourself, inside a mandate whose limits you set, and a kill switch halts it at once. Omega AI holds no funds, runs no execution venue, and is not investment advice.</p>
             `
           }
         ]
@@ -97,13 +97,13 @@ vibe-trading</code></pre>
             body: `
               <p><strong>With Docker</strong> — no local Python or Node needed:</p>
               <pre><code>git clone https://github.com/HKUDS/Vibe-Trading.git
-cd Vibe-Trading
+cd Omega AI
 cp agent/.env.example agent/.env   # uncomment your provider, set the key
 docker compose up --build</code></pre>
               <p>Then open <code>http://127.0.0.1:8899</code>. Memory, sessions, runs and connector settings live in Docker volumes and survive <code>git pull &amp;&amp; docker compose up --build</code>.</p>
               <p><strong>From a source checkout</strong> — needs Node.js 22.22 or newer:</p>
               <pre><code>git clone https://github.com/HKUDS/Vibe-Trading.git
-cd Vibe-Trading
+cd Omega AI
 pip install -e .
 vibe-trading setup                 # install and build the front end
 vibe-trading serve --port 8899</code></pre>
@@ -138,7 +138,7 @@ vibe-trading --version</code></pre>
             id: "env",
             title: "Where settings are read from",
             body: `
-              <p>Vibe-Trading reads the first of these files that exists, and only that one:</p>
+              <p>Omega AI reads the first of these files that exists, and only that one:</p>
               <ol>
                 <li><code>~/.vibe-trading/.env</code> — written by <code>vibe-trading init</code></li>
                 <li><code>agent/.env</code> in a source checkout</li>
@@ -896,7 +896,7 @@ vibe-trading --max-iter 40 -p "prompt"</code></pre>
       {
         id: "reference/mcp-server",
         title: "MCP server",
-        description: "Give Claude Desktop, Cursor, OpenClaw and other MCP clients Vibe-Trading's tools.",
+        description: "Give Claude Desktop, Cursor, OpenClaw and other MCP clients Omega AI's tools.",
         lead: "vibe-trading-mcp runs as a stdio subprocess of your MCP client and exposes 86 tools. Research tools work without a model key; run_swarm needs one.",
         sections: [
           {

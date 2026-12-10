@@ -1,4 +1,4 @@
-"""Embeddable Python entry point to the Vibe-Trading agent kernel.
+"""Embeddable Python entry point to the Omega AI agent kernel.
 
 A thin, typed, async facade over the session service the HTTP API runs on::
 

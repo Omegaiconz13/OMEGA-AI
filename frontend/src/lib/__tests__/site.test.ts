@@ -27,6 +27,6 @@ describe("release identity", () => {
 
   it("names the fork, not upstream, in the copyright line", () => {
     expect(copyrightLine()).toContain("Omega AI");
-    expect(copyrightLine()).not.toContain("Vibe-Trading Contributors");
+    expect(copyrightLine()).not.toContain("Omega AI Contributors");
   });
 });

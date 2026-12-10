@@ -15,7 +15,7 @@ def serve(app: FastAPI, argv: list[str] | None, *, repo_root: Path) -> int:
     import uvicorn
     from src.api.spa import SPAStaticFiles
 
-    parser = argparse.ArgumentParser(description="Vibe-Trading Server")
+    parser = argparse.ArgumentParser(description="Omega AI Server")
     parser.add_argument("--port", type=int, default=8000, help="Listen port (default 8000)")
     parser.add_argument("--host", default="127.0.0.1", help="Bind address")
     parser.add_argument("--dev", action="store_true", help="Dev mode: spawn Vite on :5173")
@@ -55,7 +55,7 @@ def serve(app: FastAPI, argv: list[str] | None, *, repo_root: Path) -> int:
         print("[warn] Run: cd frontend && npm run build")
 
     print("=" * 50)
-    print("  Vibe-Trading Server")
+    print("  Omega AI Server")
     print(f"  http://127.0.0.1:{args.port}")
     print("=" * 50)
 

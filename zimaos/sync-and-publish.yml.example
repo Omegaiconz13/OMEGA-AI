@@ -1,6 +1,6 @@
 name: ZimaOS - Sync upstream and publish image
 
-# Fork-only workflow (incorpore/Vibe-Trading). It lives in its own file so that
+# Fork-only workflow (incorpore/Omega AI). It lives in its own file so that
 # merging HKUDS/Vibe-Trading never conflicts with it.
 #
 #   1. sync     - every 30 min, merge HKUDS/Vibe-Trading:main into this fork's

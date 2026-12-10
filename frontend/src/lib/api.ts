@@ -642,6 +642,16 @@ export const api = {
     }),
   deleteMcpServer: (name: string) =>
     request<ExtensionsResponse>(`/api/extensions/mcp-servers/${encodeURIComponent(name)}`, { method: "DELETE" }),
+  resolveMcpSource: (source: string) =>
+    request<McpServerDraft>("/api/extensions/mcp/resolve", {
+      method: "POST",
+      body: JSON.stringify({ source }),
+    }),
+  testMcpServer: (payload: McpServerInput) =>
+    request<McpProbeResult>("/api/extensions/mcp/test", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
   uploadFile,
   searchResearchArtifacts: (params: { query?: string; subject?: string; universe?: string; hypothesis_id?: string; goal_id?: string; session_id?: string; run_id?: string; limit?: number } = {}) => {
     const search = new URLSearchParams();
@@ -2598,6 +2608,32 @@ export interface McpServerInput {
   headers: Record<string, string>;
   enabled_tools: string[];
   tool_timeout: number;
+}
+
+/** One server the quick-add resolver derived from a pasted link or command. */
+export interface McpServerDraft {
+  name: string;
+  transport: "stdio" | "sse" | "streamableHttp";
+  command: string;
+  args: string[];
+  url: string;
+  env_keys: string[];
+  header_keys: string[];
+  tool_timeout: number;
+  notes: string[];
+  source_kind: "json" | "command" | "url" | "github";
+  source: string;
+  repo_url: string;
+  alternatives?: McpServerDraft[];
+}
+
+/** Result of starting a draft server once to list its tools. */
+export interface McpProbeResult {
+  ok: boolean;
+  tools: { name: string; description: string }[];
+  tool_count: number;
+  error: string;
+  elapsed_ms: number;
 }
 
 export interface OfficeSnapshot {

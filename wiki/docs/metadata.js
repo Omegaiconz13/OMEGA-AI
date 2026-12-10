@@ -16,7 +16,7 @@ export function buildDocMetadata(page, language) {
       inLanguage: language.htmlLang,
       url: canonical,
       mainEntityOfPage: { "@type": "WebPage", "@id": canonical },
-      isPartOf: { "@type": "WebSite", name: "Vibe-Trading Wiki", url: `${DOCS_SITE}/home/` },
+      isPartOf: { "@type": "WebSite", name: "Omega AI Wiki", url: `${DOCS_SITE}/home/` },
       publisher: { "@type": "Organization", name: "Vibe-Trading", url: "https://github.com/HKUDS/Vibe-Trading" },
     },
   };

@@ -283,7 +283,7 @@ export function CandlestickChart({ data, markers, indicators, height = 500 }: Pr
         {/* Time range */}
         <div className="flex gap-0.5">
           {(["1M", "3M", "6M", "1Y", "ALL"] as const).map((r) => (
-            <button key={r} onClick={() => setRange(r)} className={cn("px-1.5 py-0.5 rounded text-[10px] font-mono transition-colors", range === r ? "bg-primary/15 text-primary font-medium" : "text-muted-foreground/80 hover:text-muted-foreground")}>{r}</button>
+            <button key={r} onClick={() => setRange(r)} className={cn("px-1.5 py-0.5 rounded text-[10px] font-mono transition-colors", range === r ? "bg-brand/15 text-brand font-medium" : "text-muted-foreground/80 hover:text-muted-foreground")}>{r}</button>
           ))}
         </div>
 
@@ -324,7 +324,7 @@ export function CandlestickChart({ data, markers, indicators, height = 500 }: Pr
         {/* Sub-chart selector */}
         <div className="flex gap-0.5">
           {(["vol", "macd", "rsi", "kdj"] as const).map((id) => (
-            <button key={id} onClick={() => setSub(id)} className={cn("px-1.5 py-0.5 rounded text-[10px] font-mono uppercase transition-colors", sub === id ? "bg-primary/15 text-primary font-medium" : "text-muted-foreground/80 hover:text-muted-foreground")}>{id}</button>
+            <button key={id} onClick={() => setSub(id)} className={cn("px-1.5 py-0.5 rounded text-[10px] font-mono uppercase transition-colors", sub === id ? "bg-brand/15 text-brand font-medium" : "text-muted-foreground/80 hover:text-muted-foreground")}>{id}</button>
           ))}
         </div>
       </div>

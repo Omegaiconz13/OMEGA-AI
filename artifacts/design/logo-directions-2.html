@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Omega AI &mdash; seven marks, past the letter</title>
+<style>
+  :root { --bg:#000; --panel:#0a1310; --panel2:#0f1a13; --line:rgba(126,224,104,.17);
+    --fg:#eef4ee; --soft:#c2cfc4; --muted:#88978b; --leaf:#7ee068; --red:#e50914; }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.6 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:1180px;margin:0 auto;padding:60px 28px 100px}
+  header.top{border-bottom:1px solid var(--line);padding-bottom:30px;margin-bottom:44px}
+  .kicker{font:500 11.5px/1 ui-monospace,"JetBrains Mono",monospace;letter-spacing:.15em;text-transform:uppercase;color:var(--leaf);margin:0 0 16px}
+  h1{font:600 clamp(30px,4.4vw,46px)/1.05 Inter,system-ui,sans-serif;letter-spacing:-.035em;margin:0 0 16px;max-width:20ch}
+  .lede{color:var(--soft);max-width:68ch;margin:0 0 12px}
+  .lede strong{color:var(--fg);font-weight:600}
+  .meta{display:flex;gap:22px;flex-wrap:wrap;margin-top:22px;font:500 11.5px/1 ui-monospace,monospace;color:var(--muted);letter-spacing:.04em}
+  .meta span b{color:var(--leaf);font-weight:500}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(450px,1fr));gap:22px}
+  .opt{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:22px;position:relative;display:flex;flex-direction:column}
+  .opt.rec{border-color:rgba(126,224,104,.42)}
+  .opt-head{display:flex;align-items:baseline;gap:12px;margin-bottom:18px;flex-wrap:wrap}
+  .num{font:500 11.5px/1 ui-monospace,monospace;color:var(--leaf);letter-spacing:.08em}
+  .opt h2{font-size:20px;font-weight:600;letter-spacing:-.02em;margin:0;flex:0 0 auto}
+  .flag{font:500 10px/1 ui-monospace,monospace;letter-spacing:.12em;text-transform:uppercase;color:#04140a;background:var(--leaf);border-radius:4px;padding:4px 6px}
+  .file{font:400 11px/1 ui-monospace,monospace;color:var(--muted);margin-left:auto}
+  .stage{display:grid;grid-template-columns:1fr 124px;gap:12px}
+  .tile{display:grid;place-items:center;border-radius:12px}
+  .tile.dark{background:#000;border:1px solid rgba(255,255,255,.07);min-height:186px}
+  .tile.surface{background:var(--panel2);border:1px solid var(--line)}
+  .tile.dark .mark{width:126px;height:126px}
+  .tile.surface .mark{width:60px;height:60px}
+  .story{color:var(--soft);margin:18px 0 16px;max-width:54ch}
+  .facts{margin:0 0 16px;display:grid;gap:10px}
+  .facts div{display:grid;grid-template-columns:104px 1fr;gap:12px;align-items:center}
+  .facts dt{font:500 10.5px/1.3 ui-monospace,monospace;letter-spacing:.11em;text-transform:uppercase;color:var(--muted)}
+  .facts dd{margin:0;font-size:13.5px;color:var(--soft)}
+  .facts dd.risk{color:#d9c9a6}
+  .sizes{display:inline-flex;align-items:flex-end;gap:14px}
+  .sizes svg{display:block}
+  .lockup{display:inline-flex;align-items:center;gap:8px}
+  .lockup b{font-weight:600;font-size:16px;letter-spacing:-.025em;color:var(--fg)}
+  .lockup i{font-style:normal;font:500 10.5px/1 ui-monospace,monospace;letter-spacing:.14em;color:var(--leaf);border-left:1px solid var(--line);padding-left:8px}
+  .row-actions{margin-top:auto;padding-top:14px;border-top:1px solid var(--line)}
+  button{font:500 12px/1 Inter,system-ui,sans-serif;color:var(--soft);background:transparent;border:1px solid var(--line);border-radius:8px;padding:8px 12px;cursor:pointer}
+  button:hover{color:var(--fg);border-color:var(--leaf)}
+  button.done{color:var(--leaf);border-color:var(--leaf)}
+  footer{margin-top:46px;border-top:1px solid var(--line);padding-top:26px;color:var(--muted)}
+  footer h3{font-size:15px;font-weight:600;color:var(--fg);margin:0 0 10px;letter-spacing:-.01em}
+  footer p{margin:0 0 12px;max-width:78ch}
+  footer b{color:var(--leaf);font-weight:600}
+  footer em{color:var(--soft);font-style:normal}
+  @media (max-width:540px){.wrap{padding:36px 16px 66px}.grid{grid-template-columns:1fr}.stage{grid-template-columns:1fr}.tile.surface{min-height:92px}.facts div{grid-template-columns:1fr;gap:2px}}
+</style></head><body><div class="wrap">
+  <header class="top">
+    <p class="kicker">Omega AI &middot; mark directions &middot; take two</p>
+    <h1>Seven marks that don't need the letter.</h1>
+    <p class="lede">The omega was one idea and it had a ceiling: it is a Greek letter everyone already owns. These are drawn from what the product actually does &mdash; <strong>measure, decide, keep the record</strong> &mdash; on the same 32&nbsp;px grid, in the brand green with one red decision. Every file is real SVG you can ship.</p>
+    <p class="lede">Nothing here is a copy of an existing identity. What I did borrow, from current trading-AI identities, is the <strong>structure</strong>: one mark that scales down to 16&nbsp;px, one accent that means one thing, and a shape that can grow into charts, rules and report sections.</p>
+    <div class="meta"><span><b>Grid</b> 32 / 4 px margin</span><span><b>Ink</b> #7ee068</span><span><b>Decision</b> #e50914</span><span><b>Files</b> design/logos-v2/</span></div>
+  </header>
+  <main class="grid">
+      <article class="opt rec">
+        <header class="opt-head">
+          <span class="num">01</span><h2>Cut</h2>
+          <span class="flag">strong</span>
+          <code class="file">design/logos-v2/cut.svg</code>
+        </header>
+        <div class="stage">
+          <div class="tile dark"><svg class="mark" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="none" style="color:#7ee068"><path d="M16 3.6L27.6 15.1H4.4Z" fill="currentColor"/><path d="M4.4 16.9H27.6L16 28.4Z" fill="#e50914"/></svg></div>
+          <div class="tile surface"><svg class="mark" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="none" style="color:#7ee068"><path d="M16 3.6L27.6 15.1H4.4Z" fill="currentColor"/><path d="M4.4 16.9H27.6L16 28.4Z" fill="#e50914"/></svg></div>
+        </div>
+        <p class="story">A diamond, measured and sliced. Green is what held; red is the cut that decided. The mark states the product's whole method in one shape: you see the measurement and the decision at once.</p>
+        <dl class="facts">
+          <div><dt>Sizes</dt><dd><span class="sizes"><svg style="width:32px;height:32px" class="mark" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="none" style="color:#7ee068"><path d="M16 3.6L27.6 15.1H4.4Z" fill="currentColor"/><path d="M4.4 16.9H27.6L16 28.4Z" fill="#e50914"/></svg><svg style="width:24px;height:24px" class="mark" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="none" style="color:#7ee068"><path d="M16 3.6L27.6 15.1H4.4Z" fill="currentColor"/><path d="M4.4 16.9H27.6L16 28.4Z" fill="#e50914"/></svg><svg style="width:16px;height:16px" class="mark" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="none" style="color:#7ee068"><path d="M16 3.6L27.6 15.1H4.4Z" fill="currentColor"/><path d="M4.4 16.9H27.6L16 28.4Z" fill="#e50914"/></svg></span></dd></div>
+          <div><dt>Lockup</dt><dd><span class="lockup"><svg style="width:20px;height:20px" class="mark" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="none" style="color:#7ee068"><path d="M16 3.6L27.6 15.1H4.4Z" fill="currentColor"/><path d="M4.4 16.9H27.6L16 28.4Z" fill="#e50914"/></svg><b>Omega</b><i>AI</i></span></dd></div>
+          <div><dt>Risk</dt><dd class="risk">Two triangles can read as a play button if the gap widens &mdash; keep it 2&nbsp;px on the 32 grid.</dd></div>
+          <div><dt>In the system</dt><dd>The gap becomes a section rule in reports; the halves become the &ldquo;held / broke&rdquo; pair.</dd></div>
+        </dl>
+        <div class="row-actions"><button type="button" data-copy="&lt;svg xmlns=&quot;http://www.w3.org/2000/svg&quot; viewBox=&quot;0 0 32 32&quot; fill=&quot;none&quot; style=&quot;color:#7ee068&quot;&gt;&lt;path d=&quot;M16 3.6L27.6 15.1H4.4Z&quot; fill=&quot;currentColor&quot;/&gt;&lt;path d=&quot;M4.4 16.9H27.6L16 28.4Z&quot; fill=&quot;#e50914&quot;/&gt;&lt;/svg&gt;">Copy SVG</button></div>
+      </article>
+      <article class="opt rec">
+        <header class="opt-head">
+          <span class="num">02</span><h2>Spread</h2>
+          <span class="flag">strong</span>
+          <code class="file">design/logos-v2/spread.svg</code>
+        </header>
+        <div class="stage">
+          <div class="tile dark"><svg class="mark" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="none" style="color:#7ee068"><path d="M4.4 5.6V26.4L15 16Z" fill="currentColor"/><path d="M27.6 5.6V26.4L17 16Z" fill="#e50914"/></svg></div>
+          <div class="tile surface"><svg class="mark" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="none" style="color:#7ee068"><path d="M4.4 5.6V26.4L15 16Z" fill="currentColor"/><path d="M27.6 5.6V26.4L17 16Z" fill="#e50914"/></svg></div>
+        </div>
+        <p class="story">Bid on the left, ask on the right, and the gap between them is the desk: the only place the product ever exists. Two solid faces, one green, one red.</p>
+        <dl class="facts">
+          <div><dt>Sizes</dt><dd><span class="sizes"><svg style="width:32px;height:32px" class="mark" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="none" style="color:#7ee068"><path d="M4.4 5.6V26.4L15 16Z" fill="currentColor"/><path d="M27.6 5.6V26.4L17 16Z" fill="#e50914"/></svg><svg style="width:24px;height:24px" class="mark" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="none" style="color:#7ee068"><path d="M4.4 5.6V26.4L15 16Z" fill="currentColor"/><path d="M27.6 5.6V26.4L17 16Z" fill="#e50914"/></svg><svg style="width:16px;height:16px" class="mark" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="none" style="color:#7ee068"><path d="M4.4 5.6V26.4L15 16Z" fill="currentColor"/><path d="M27.6 5.6V26.4L17 16Z" fill="#e50914"/></svg></span></dd></div>
+          <div><dt>Lockup</dt><dd><span class="lockup"><svg style="width:20px;height:20px" class="mark" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="none" style="color:#7ee068"><path d="M4.4 5.6V26.4L15 16Z" fill="currentColor"/><path d="M27.6 5.6V26.4L17 16Z" fill="#e50914"/></svg><b>Omega</b><i>AI</i></span></dd></div>
+          <div><dt>Risk</dt><dd class="risk">At 16&nbsp;px the gap can close up and read as a fast-forward icon.</dd></div>
+          <div><dt>In the system</dt><dd>The two faces split into up/down states; the gap is the risk band in charts.</dd></div>
+        </dl>
+        <div class="row-actions"><button type="button" data-copy="&lt;svg xmlns=&quot;http://www.w3.org/2000/svg&quot; viewBox=&quot;0 0 32 32&quot; fill=&quot;none&quot; style=&quot;color:#7ee068&quot;&gt;&lt;path d=&quot;M4.4 5.6V26.4L15 16Z&quot; fill=&quot;currentColor&quot;/&gt;&lt;path d=&quot;M27.6 5.6V26.4L17 16Z&quot; fill=&quot;#e50914&quot;/&gt;&lt;/svg&gt;">Copy SVG</button></div>
+      </article>
+      <article class="opt">
+        <header class="opt-head">
+          <span class="num">03</span><h2>Offset</h2>
+          
+          <code class="file">design/logos-v2/offset.svg</code>
+        </header>
+        <div class="stage">
+          <div class="tile dark"><svg class="mark" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="none" style="color:#7ee068"><path d="M3.4 3.4H18.4V18.4H3.4Z" stroke="currentColor" stroke-width="3.2" stroke-linecap="square" stroke-linejoin="miter" fill="none"/><rect x="20.6" y="20.6" width="8.6" height="8.6" fill="#e50914"/></svg></div>
+          <div class="tile surface"><svg class="mark" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="none" style="color:#7ee068"><path d="M3.4 3.4H18.4V18.4H3.4Z" stroke="currentColor" stroke-width="3.2" stroke-linecap="square" stroke-linejoin="miter" fill="none"/><rect x="20.6" y="20.6" width="8.6" height="8.6" fill="#e50914"/></svg></div>
+        </div>
+        <p class="story">One square is an outline, one is solid, and they are offset: the real account and the paper one, the plan and the fill. What is only promised stays empty.</p>
+        <dl class="facts">
+          <div><dt>Sizes</dt><dd><span class="sizes"><svg style="width:32px;height:32px" class="mark" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="none" style="color:#7ee068"><path d="M3.4 3.4H18.4V18.4H3.4Z" stroke="currentColor" stroke-width="3.2" stroke-linecap="square" stroke-linejoin="miter" fill="none"/><rect x="20.6" y="20.6" width="8.6" height="8.6" fill="#e50914"/></svg><svg style="width:24px;height:24px" class="mark" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="none" style="color:#7ee068"><path d="M3.4 3.4H18.4V18.4H3.4Z" stroke="currentColor" stroke-width="3.2" stroke-linecap="square" stroke-linejoin="miter" fill="none"/><rect x="20.6" y="20.6" width="8.6" height="8.6" fill="#e50914"/></svg><svg style="width:16px;height:16px" class="mark" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="none" style="color:#7ee068"><path d="M3.4 3.4H18.4V18.4H3.4Z" stroke="currentColor" stroke-width="3.2" stroke-linecap="square" stroke-linejoin="miter" fill="none"/><rect x="20.6" y="20.6" width="8.6" height="8.6" fill="#e50914"/></svg></span></dd></div>
+          <div><dt>Lockup</dt><dd><span class="lockup"><svg style="width:20px;height:20px" class="mark" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="none" style="color:#7ee068"><path d="M3.4 3.4H18.4V18.4H3.4Z" stroke="currentColor" stroke-width="3.2" stroke-linecap="square" stroke-linejoin="miter" fill="none"/><rect x="20.6" y="20.6" width="8.6" height="8.6" fill="#e50914"/></svg><b>Omega</b><i>AI</i></span></dd></div>
+          <div><dt>Risk</dt><dd class="risk">The red square has to stay at least 4&nbsp;px at small sizes or the whole mark collapses into a dot.</dd></div>
+          <div><dt>In the system</dt><dd>Outline = provisional, solid = settled, used as a status pair across the app.</dd></div>
+        </dl>
+        <div class="row-actions"><button type="button" data-copy="&lt;svg xmlns=&quot;http://www.w3.org/2000/svg&quot; viewBox=&quot;0 0 32 32&quot; fill=&quot;none&quot; style=&quot;color:#7ee068&quot;&gt;&lt;path d=&quot;M3.4 3.4H18.4V18.4H3.4Z&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;3.2&quot; stroke-linecap=&quot;square&quot; stroke-linejoin=&quot;miter&quot; fill=&quot;none&quot;/&gt;&lt;rect x=&quot;20.6&quot; y=&quot;20.6&quot; width=&quot;8.6&quot; height=&quot;8.6&quot; fill=&quot;#e50914&quot;/&gt;&lt;/svg&gt;">Copy SVG</button></div>
+      </article>
+      <article class="opt">
+        <header class="opt-head">
+          <span class="num">04</span><h2>Fork</h2>
+          
+          <code class="file">design/logos-v2/fork.svg</code>
+        </header>
+        <div class="stage">
+          <div class="tile dark"><svg class="mark" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="none" style="color:#7ee068"><path d="M8 9.5L16 18.5L24 9.5M16 18.5V28" stroke="currentColor" stroke-width="4" stroke-linecap="square" stroke-linejoin="miter" fill="none"/><path d="M18.9 15.4L25.6 8.6" stroke="#e50914" stroke-width="4" stroke-linecap="butt" stroke-linejoin="miter" fill="none"/></svg></div>
+          <div class="tile surface"><svg class="mark" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="none" style="color:#7ee068"><path d="M8 9.5L16 18.5L24 9.5M16 18.5V28" stroke="currentColor" stroke-width="4" stroke-linecap="square" stroke-linejoin="miter" fill="none"/><path d="M18.9 15.4L25.6 8.6" stroke="#e50914" stroke-width="4" stroke-linecap="butt" stroke-linejoin="miter" fill="none"/></svg></div>
+        </div>
+        <p class="story">One question enters, two branches leave, and the branch that carried the decision is red. It is the moment before a trade in a single glyph.</p>
+        <dl class="facts">
+          <div><dt>Sizes</dt><dd><span class="sizes"><svg style="width:32px;height:32px" class="mark" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="none" style="color:#7ee068"><path d="M8 9.5L16 18.5L24 9.5M16 18.5V28" stroke="currentColor" stroke-width="4" stroke-linecap="square" stroke-linejoin="miter" fill="none"/><path d="M18.9 15.4L25.6 8.6" stroke="#e50914" stroke-width="4" stroke-linecap="butt" stroke-linejoin="miter" fill="none"/></svg><svg style="width:24px;height:24px" class="mark" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="none" style="color:#7ee068"><path d="M8 9.5L16 18.5L24 9.5M16 18.5V28" stroke="currentColor" stroke-width="4" stroke-linecap="square" stroke-linejoin="miter" fill="none"/><path d="M18.9 15.4L25.6 8.6" stroke="#e50914" stroke-width="4" stroke-linecap="butt" stroke-linejoin="miter" fill="none"/></svg><svg style="width:16px;height:16px" class="mark" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="none" style="color:#7ee068"><path d="M8 9.5L16 18.5L24 9.5M16 18.5V28" stroke="currentColor" stroke-width="4" stroke-linecap="square" stroke-linejoin="miter" fill="none"/><path d="M18.9 15.4L25.6 8.6" stroke="#e50914" stroke-width="4" stroke-linecap="butt" stroke-linejoin="miter" fill="none"/></svg></span></dd></div>
+          <div><dt>Lockup</dt><dd><span class="lockup"><svg style="width:20px;height:20px" class="mark" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="none" style="color:#7ee068"><path d="M8 9.5L16 18.5L24 9.5M16 18.5V28" stroke="currentColor" stroke-width="4" stroke-linecap="square" stroke-linejoin="miter" fill="none"/><path d="M18.9 15.4L25.6 8.6" stroke="#e50914" stroke-width="4" stroke-linecap="butt" stroke-linejoin="miter" fill="none"/></svg><b>Omega</b><i>AI</i></span></dd></div>
+          <div><dt>Risk</dt><dd class="risk">The red tip is a small element; below 20&nbsp;px it smears into the arm.</dd></div>
+          <div><dt>In the system</dt><dd>Branches annotate scenario diagrams and decision trees in the product.</dd></div>
+        </dl>
+        <div class="row-actions"><button type="button" data-copy="&lt;svg xmlns=&quot;http://www.w3.org/2000/svg&quot; viewBox=&quot;0 0 32 32&quot; fill=&quot;none&quot; style=&quot;color:#7ee068&quot;&gt;&lt;path d=&quot;M8 9.5L16 18.5L24 9.5M16 18.5V28&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;4&quot; stroke-linecap=&quot;square&quot; stroke-linejoin=&quot;miter&quot; fill=&quot;none&quot;/&gt;&lt;path d=&quot;M18.9 15.4L25.6 8.6&quot; stroke=&quot;#e50914&quot; stroke-width=&quot;4&quot; stroke-linecap=&quot;butt&quot; stroke-linejoin=&quot;miter&quot; fill=&quot;none&quot;/&gt;&lt;/svg&gt;">Copy SVG</button></div>
+      </article>
+      <article class="opt">
+        <header class="opt-head">
+          <span class="num">05</span><h2>Step</h2>
+          
+          <code class="file">design/logos-v2/step.svg</code>
+        </header>
+        <div class="stage">
+          <div class="tile dark"><svg class="mark" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="none" style="color:#7ee068"><path d="M6.5 26V18H15.2M14.4 18V10H25.4" stroke="currentColor" stroke-width="4.6" stroke-linecap="square" stroke-linejoin="miter" fill="none"/></svg></div>
+          <div class="tile surface"><svg class="mark" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="none" style="color:#7ee068"><path d="M6.5 26V18H15.2M14.4 18V10H25.4" stroke="currentColor" stroke-width="4.6" stroke-linecap="square" stroke-linejoin="miter" fill="none"/></svg></div>
+        </div>
+        <p class="story">Results stack: each step is something you can point at, and the top one is where the work stops. No accent at all &mdash; the shape carries it.</p>
+        <dl class="facts">
+          <div><dt>Sizes</dt><dd><span class="sizes"><svg style="width:32px;height:32px" class="mark" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="none" style="color:#7ee068"><path d="M6.5 26V18H15.2M14.4 18V10H25.4" stroke="currentColor" stroke-width="4.6" stroke-linecap="square" stroke-linejoin="miter" fill="none"/></svg><svg style="width:24px;height:24px" class="mark" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="none" style="color:#7ee068"><path d="M6.5 26V18H15.2M14.4 18V10H25.4" stroke="currentColor" stroke-width="4.6" stroke-linecap="square" stroke-linejoin="miter" fill="none"/></svg><svg style="width:16px;height:16px" class="mark" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="none" style="color:#7ee068"><path d="M6.5 26V18H15.2M14.4 18V10H25.4" stroke="currentColor" stroke-width="4.6" stroke-linecap="square" stroke-linejoin="miter" fill="none"/></svg></span></dd></div>
+          <div><dt>Lockup</dt><dd><span class="lockup"><svg style="width:20px;height:20px" class="mark" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="none" style="color:#7ee068"><path d="M6.5 26V18H15.2M14.4 18V10H25.4" stroke="currentColor" stroke-width="4.6" stroke-linecap="square" stroke-linejoin="miter" fill="none"/></svg><b>Omega</b><i>AI</i></span></dd></div>
+          <div><dt>Risk</dt><dd class="risk">The plainest mark here; it leans on the wordmark for character.</dd></div>
+          <div><dt>In the system</dt><dd>Steps become the numbered sections the landing page already uses.</dd></div>
+        </dl>
+        <div class="row-actions"><button type="button" data-copy="&lt;svg xmlns=&quot;http://www.w3.org/2000/svg&quot; viewBox=&quot;0 0 32 32&quot; fill=&quot;none&quot; style=&quot;color:#7ee068&quot;&gt;&lt;path d=&quot;M6.5 26V18H15.2M14.4 18V10H25.4&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;4.6&quot; stroke-linecap=&quot;square&quot; stroke-linejoin=&quot;miter&quot; fill=&quot;none&quot;/&gt;&lt;/svg&gt;">Copy SVG</button></div>
+      </article>
+      <article class="opt">
+        <header class="opt-head">
+          <span class="num">06</span><h2>Delta</h2>
+          
+          <code class="file">design/logos-v2/delta.svg</code>
+        </header>
+        <div class="stage">
+          <div class="tile dark"><svg class="mark" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="none" style="color:#7ee068"><path d="M16 4.6L5.4 27H26.6Z" stroke="currentColor" stroke-width="3.4" stroke-linecap="square" stroke-linejoin="miter" fill="none"/><rect x="11.9" y="18.4" width="8.2" height="3.2" fill="#e50914"/></svg></div>
+          <div class="tile surface"><svg class="mark" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="none" style="color:#7ee068"><path d="M16 4.6L5.4 27H26.6Z" stroke="currentColor" stroke-width="3.4" stroke-linecap="square" stroke-linejoin="miter" fill="none"/><rect x="11.9" y="18.4" width="8.2" height="3.2" fill="#e50914"/></svg></div>
+        </div>
+        <p class="story">Change, and the line it has to clear. A delta with a red threshold across it is the desk's core question: how much moved, and was it enough.</p>
+        <dl class="facts">
+          <div><dt>Sizes</dt><dd><span class="sizes"><svg style="width:32px;height:32px" class="mark" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="none" style="color:#7ee068"><path d="M16 4.6L5.4 27H26.6Z" stroke="currentColor" stroke-width="3.4" stroke-linecap="square" stroke-linejoin="miter" fill="none"/><rect x="11.9" y="18.4" width="8.2" height="3.2" fill="#e50914"/></svg><svg style="width:24px;height:24px" class="mark" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="none" style="color:#7ee068"><path d="M16 4.6L5.4 27H26.6Z" stroke="currentColor" stroke-width="3.4" stroke-linecap="square" stroke-linejoin="miter" fill="none"/><rect x="11.9" y="18.4" width="8.2" height="3.2" fill="#e50914"/></svg><svg style="width:16px;height:16px" class="mark" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="none" style="color:#7ee068"><path d="M16 4.6L5.4 27H26.6Z" stroke="currentColor" stroke-width="3.4" stroke-linecap="square" stroke-linejoin="miter" fill="none"/><rect x="11.9" y="18.4" width="8.2" height="3.2" fill="#e50914"/></svg></span></dd></div>
+          <div><dt>Lockup</dt><dd><span class="lockup"><svg style="width:20px;height:20px" class="mark" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="none" style="color:#7ee068"><path d="M16 4.6L5.4 27H26.6Z" stroke="currentColor" stroke-width="3.4" stroke-linecap="square" stroke-linejoin="miter" fill="none"/><rect x="11.9" y="18.4" width="8.2" height="3.2" fill="#e50914"/></svg><b>Omega</b><i>AI</i></span></dd></div>
+          <div><dt>Risk</dt><dd class="risk">It reads as the letter A, which is either a bonus or a confusion depending on the lockup.</dd></div>
+          <div><dt>In the system</dt><dd>The bar doubles as a target marker on charts and report headers.</dd></div>
+        </dl>
+        <div class="row-actions"><button type="button" data-copy="&lt;svg xmlns=&quot;http://www.w3.org/2000/svg&quot; viewBox=&quot;0 0 32 32&quot; fill=&quot;none&quot; style=&quot;color:#7ee068&quot;&gt;&lt;path d=&quot;M16 4.6L5.4 27H26.6Z&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;3.4&quot; stroke-linecap=&quot;square&quot; stroke-linejoin=&quot;miter&quot; fill=&quot;none&quot;/&gt;&lt;rect x=&quot;11.9&quot; y=&quot;18.4&quot; width=&quot;8.2&quot; height=&quot;3.2&quot; fill=&quot;#e50914&quot;/&gt;&lt;/svg&gt;">Copy SVG</button></div>
+      </article>
+      <article class="opt">
+        <header class="opt-head">
+          <span class="num">07</span><h2>Frame</h2>
+          
+          <code class="file">design/logos-v2/frame.svg</code>
+        </header>
+        <div class="stage">
+          <div class="tile dark"><svg class="mark" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="none" style="color:#7ee068"><path d="M4 13.4V4H13.4" stroke="currentColor" stroke-width="3.6" stroke-linecap="butt" stroke-linejoin="miter" fill="none"/><path d="M28 18.6V28H18.6" stroke="#e50914" stroke-width="3.6" stroke-linecap="butt" stroke-linejoin="miter" fill="none"/></svg></div>
+          <div class="tile surface"><svg class="mark" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="none" style="color:#7ee068"><path d="M4 13.4V4H13.4" stroke="currentColor" stroke-width="3.6" stroke-linecap="butt" stroke-linejoin="miter" fill="none"/><path d="M28 18.6V28H18.6" stroke="#e50914" stroke-width="3.6" stroke-linecap="butt" stroke-linejoin="miter" fill="none"/></svg></div>
+        </div>
+        <p class="story">Two corners measure the same field from opposite sides; one is settled in red, one is still open. The open frame is the point &mdash; the desk never claims the last corner.</p>
+        <dl class="facts">
+          <div><dt>Sizes</dt><dd><span class="sizes"><svg style="width:32px;height:32px" class="mark" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="none" style="color:#7ee068"><path d="M4 13.4V4H13.4" stroke="currentColor" stroke-width="3.6" stroke-linecap="butt" stroke-linejoin="miter" fill="none"/><path d="M28 18.6V28H18.6" stroke="#e50914" stroke-width="3.6" stroke-linecap="butt" stroke-linejoin="miter" fill="none"/></svg><svg style="width:24px;height:24px" class="mark" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="none" style="color:#7ee068"><path d="M4 13.4V4H13.4" stroke="currentColor" stroke-width="3.6" stroke-linecap="butt" stroke-linejoin="miter" fill="none"/><path d="M28 18.6V28H18.6" stroke="#e50914" stroke-width="3.6" stroke-linecap="butt" stroke-linejoin="miter" fill="none"/></svg><svg style="width:16px;height:16px" class="mark" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="none" style="color:#7ee068"><path d="M4 13.4V4H13.4" stroke="currentColor" stroke-width="3.6" stroke-linecap="butt" stroke-linejoin="miter" fill="none"/><path d="M28 18.6V28H18.6" stroke="#e50914" stroke-width="3.6" stroke-linecap="butt" stroke-linejoin="miter" fill="none"/></svg></span></dd></div>
+          <div><dt>Lockup</dt><dd><span class="lockup"><svg style="width:20px;height:20px" class="mark" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="none" style="color:#7ee068"><path d="M4 13.4V4H13.4" stroke="currentColor" stroke-width="3.6" stroke-linecap="butt" stroke-linejoin="miter" fill="none"/><path d="M28 18.6V28H18.6" stroke="#e50914" stroke-width="3.6" stroke-linecap="butt" stroke-linejoin="miter" fill="none"/></svg><b>Omega</b><i>AI</i></span></dd></div>
+          <div><dt>Risk</dt><dd class="risk">Corner brackets are common in UI as crop and full-screen icons.</dd></div>
+          <div><dt>In the system</dt><dd>Corners frame charts, tables and report pages as the brand's device.</dd></div>
+        </dl>
+        <div class="row-actions"><button type="button" data-copy="&lt;svg xmlns=&quot;http://www.w3.org/2000/svg&quot; viewBox=&quot;0 0 32 32&quot; fill=&quot;none&quot; style=&quot;color:#7ee068&quot;&gt;&lt;path d=&quot;M4 13.4V4H13.4&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;3.6&quot; stroke-linecap=&quot;butt&quot; stroke-linejoin=&quot;miter&quot; fill=&quot;none&quot;/&gt;&lt;path d=&quot;M28 18.6V28H18.6&quot; stroke=&quot;#e50914&quot; stroke-width=&quot;3.6&quot; stroke-linecap=&quot;butt&quot; stroke-linejoin=&quot;miter&quot; fill=&quot;none&quot;/&gt;&lt;/svg&gt;">Copy SVG</button></div>
+      </article></main>
+  <footer>
+    <h3>How to pick</h3>
+    <p>Look at the 16&nbsp;px glyph in each card and nothing else for ten seconds. A mark that still says something at that size is the one that survives a browser tab, a menu row and a phone notification.</p>
+    <p><b>My pick: Cut</b> &mdash; it is the only one that is unmistakable at every size, needs no explanation, and gives the product a metaphor it can keep using (the measurement, and the cut that ends it). <b>Spread</b> is the sharper, more trading-native idea and would be the bold choice; <b>Offset</b> is the most honest about paper trading.</p>
+    <p><em>Next step:</em> tell me a number and I will wire it into <strong>BrandMark</strong>, the favicon, the PWA and Apple icons, and write the mark's rules (clear space, minimum size, monochrome) into DESIGN.md.</p>
+  </footer>
+</div>
+<script>
+document.querySelectorAll('button[data-copy]').forEach(function(b){b.addEventListener('click',async function(){try{await navigator.clipboard.writeText(b.getAttribute('data-copy'));b.textContent='Copied';b.classList.add('done');setTimeout(function(){b.textContent='Copy SVG';b.classList.remove('done')},1400)}catch(e){b.textContent='Copy failed'}})});
+</script></body></html>

@@ -72,7 +72,7 @@ export function SiteTools() {
           onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
           aria-label="Back to top"
           title="Back to top"
-          className="fixed bottom-[calc(5rem+env(safe-area-inset-bottom))] end-5 z-[65] grid h-11 w-11 place-items-center rounded-full border border-landing-line-strong bg-landing-panel text-landing-soft shadow-[0_12px_40px_rgb(0_0_0/0.45)] transition-colors hover:border-landing-leaf/60 hover:text-landing-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-landing-leaf/60"
+          className="fixed bottom-[calc(5rem+env(safe-area-inset-bottom))] end-5 z-[65] grid h-11 w-11 place-items-center rounded-full border border-landing-line-strong bg-landing-panel text-landing-soft shadow-[0_8px_24px_rgb(0_0_0/0.35)] transition-colors hover:border-landing-leaf/60 hover:text-landing-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-landing-leaf/60"
         >
           <ArrowUp className="h-4 w-4" aria-hidden="true" />
         </button>
@@ -82,7 +82,7 @@ export function SiteTools() {
         type="button"
         onClick={() => setContactOpen(true)}
         aria-label="Contact support"
-        className="fixed bottom-[calc(1.25rem+env(safe-area-inset-bottom))] end-5 z-[65] inline-flex h-12 items-center justify-center gap-2 rounded-full border border-landing-line-strong bg-landing-panel px-4 text-[13px] font-medium text-landing-fg shadow-[0_12px_40px_rgb(0_0_0/0.45)] transition-colors hover:border-landing-leaf/60 hover:bg-landing-panel-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-landing-leaf/60"
+        className="fixed bottom-[calc(1.25rem+env(safe-area-inset-bottom))] end-5 z-[65] inline-flex h-11 items-center justify-center gap-2 rounded-full border border-landing-line-strong bg-landing-panel px-4 text-[13px] font-medium text-landing-fg shadow-[0_8px_24px_rgb(0_0_0/0.35)] transition-colors hover:border-landing-leaf/60 hover:bg-landing-panel-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-landing-leaf/60"
       >
         <MessageSquare className="h-4 w-4 text-landing-leaf-text" aria-hidden="true" />
         <span className="max-sm:sr-only">Contact</span>

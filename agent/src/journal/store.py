@@ -7,12 +7,17 @@ journal's two fact types:
   the agent tool reads. Rows are never mutated by analytics.
 - ``entries``: dated free-text journal notes the user writes and the agent
   can read back for reflection.
+- ``trade_annotations``: per-round-trip review data (tags, mistakes,
+  playbook, notes, rating, stop/target, reviewed flag). The key is the
+  paired trade's stable ``RoundTrip.key`` so annotations survive reloads
+  and stay anchored to the same fill history.
 
 Storage only; pairing and metrics live in :mod:`src.journal.analysis`.
 """
 
 from __future__ import annotations
 
+import json
 import sqlite3
 import threading
 import uuid
@@ -41,6 +46,18 @@ CREATE INDEX IF NOT EXISTS idx_executions_time ON executions (executed_at);
 CREATE TABLE IF NOT EXISTS entries (
     date TEXT PRIMARY KEY,
     body TEXT NOT NULL,
+    updated_at TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS trade_annotations (
+    trade_key TEXT PRIMARY KEY,
+    tags TEXT NOT NULL DEFAULT '[]',
+    mistakes TEXT NOT NULL DEFAULT '[]',
+    playbook TEXT,
+    notes TEXT,
+    rating INTEGER,
+    stop_loss REAL,
+    profit_target REAL,
+    reviewed INTEGER NOT NULL DEFAULT 0,
     updated_at TEXT NOT NULL
 );
 """
@@ -154,6 +171,124 @@ class JournalStore:
             cur = self._conn.execute("DELETE FROM entries WHERE date = ?", (date,))
             self._conn.commit()
             return cur.rowcount > 0
+
+    # -- annotations ------------------------------------------------------
+
+    def list_annotations(self) -> list[dict[str, Any]]:
+        """Every stored annotation, newest update first."""
+        with self._lock:
+            cur = self._conn.execute(
+                "SELECT * FROM trade_annotations ORDER BY updated_at DESC"
+            )
+            return [_annotation_row(r) for r in cur.fetchall()]
+
+    def upsert_annotation(self, item: dict[str, Any]) -> dict[str, Any]:
+        """Create or replace one round trip's annotation.
+
+        Validation mirrors the HTTP layer but stays authoritative here so the
+        agent tool cannot persist out-of-range values either.
+        """
+        trade_key = str(item.get("tradeKey") or item.get("trade_key") or "").strip()
+        if not trade_key:
+            raise ValueError("tradeKey must be non-empty")
+        tags = _string_list(item.get("tags"))
+        mistakes = _string_list(item.get("mistakes"))
+        rating = item.get("rating")
+        if rating is not None:
+            rating = int(rating)
+            if rating < 0 or rating > 5:
+                raise ValueError("rating must be between 0 and 5")
+        stop_loss = item.get("stopLoss", item.get("stop_loss"))
+        profit_target = item.get("profitTarget", item.get("profit_target"))
+        for label, value in (("stopLoss", stop_loss), ("profitTarget", profit_target)):
+            if value is not None and float(value) < 0:
+                raise ValueError(f"{label} must be non-negative")
+        playbook = item.get("playbook")
+        notes = item.get("notes")
+        reviewed = 1 if item.get("reviewed") else 0
+        updated_at = _utcnow()
+        with self._lock:
+            self._conn.execute(
+                "INSERT INTO trade_annotations (trade_key, tags, mistakes, playbook, "
+                "notes, rating, stop_loss, profit_target, reviewed, updated_at) "
+                "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?) "
+                "ON CONFLICT (trade_key) DO UPDATE SET tags = excluded.tags, "
+                "mistakes = excluded.mistakes, playbook = excluded.playbook, "
+                "notes = excluded.notes, rating = excluded.rating, "
+                "stop_loss = excluded.stop_loss, profit_target = excluded.profit_target, "
+                "reviewed = excluded.reviewed, updated_at = excluded.updated_at",
+                (
+                    trade_key,
+                    json.dumps(tags),
+                    json.dumps(mistakes),
+                    playbook,
+                    notes,
+                    rating,
+                    stop_loss,
+                    profit_target,
+                    reviewed,
+                    updated_at,
+                ),
+            )
+            self._conn.commit()
+        return {
+            "tradeKey": trade_key,
+            "tags": tags,
+            "mistakes": mistakes,
+            "playbook": playbook,
+            "notes": notes,
+            "rating": rating,
+            "stopLoss": stop_loss,
+            "profitTarget": profit_target,
+            "reviewed": bool(reviewed),
+            "updatedAt": updated_at,
+        }
+
+    def delete_annotation(self, trade_key: str) -> bool:
+        with self._lock:
+            cur = self._conn.execute(
+                "DELETE FROM trade_annotations WHERE trade_key = ?", (trade_key,)
+            )
+            self._conn.commit()
+            return cur.rowcount > 0
+
+
+def _string_list(value: Any) -> list[str]:
+    """Coerce a list of labels to trimmed, non-empty, de-duplicated strings."""
+    if value is None:
+        return []
+    if isinstance(value, str):
+        value = [value]
+    out: list[str] = []
+    for raw in value:
+        text = str(raw).strip()
+        if text and text not in out:
+            out.append(text)
+    return out
+
+
+def _annotation_row(row: sqlite3.Row) -> dict[str, Any]:
+    """Decode one stored annotation into the wire shape the UI expects."""
+
+    def _list(raw: Any) -> list[str]:
+        try:
+            decoded = json.loads(raw) if raw else []
+        except (TypeError, ValueError):
+            return []
+        return [str(v) for v in decoded] if isinstance(decoded, list) else []
+
+    return {
+        "tradeKey": row["trade_key"],
+        "tags": _list(row["tags"]),
+        "mistakes": _list(row["mistakes"]),
+        "playbook": row["playbook"],
+        "notes": row["notes"],
+        "rating": row["rating"],
+        "stopLoss": row["stop_loss"],
+        "profitTarget": row["profit_target"],
+        "reviewed": bool(row["reviewed"]),
+        "updatedAt": row["updated_at"],
+    }
 
 
 def _utcnow() -> str:

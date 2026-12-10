@@ -1,0 +1,1733 @@
+{
+  "ok": false,
+  "strict": false,
+  "browserSkipped": false,
+  "lint": {
+    "ok": false,
+    "errorCount": 4,
+    "warningCount": 5,
+    "infoCount": 0,
+    "findings": [
+      {
+        "code": "duplicate_audio_track",
+        "severity": "warning",
+        "message": "Audible clips overlap on Studio track 2: assets/sfx/whoosh-short.mp3 at 0.02-1.22s and assets/sfx/key-press.mp3 at 0.46-1.06s. Both play at once whatever their track (the render mixes every audible clip; data-track-index only picks the Studio lane), and Studio draws them over each other in that lane.",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "If both should sound (a whoosh into a hit), give one its own data-track-index; the mix does not change. If one is a leftover duplicate, remove it or move it so the windows do not overlap."
+      },
+      {
+        "code": "duplicate_audio_track",
+        "severity": "warning",
+        "message": "Audible clips overlap on Studio track 2: assets/sfx/riser.mp3 at 16.3-17.5s and assets/sfx/pop.mp3 at 16.55-17.35s. Both play at once whatever their track (the render mixes every audible clip; data-track-index only picks the Studio lane), and Studio draws them over each other in that lane.",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "If both should sound (a whoosh into a hit), give one its own data-track-index; the mix does not change. If one is a leftover duplicate, remove it or move it so the windows do not overlap."
+      },
+      {
+        "code": "duplicate_audio_track",
+        "severity": "warning",
+        "message": "Audible clips overlap on Studio track 2: assets/sfx/key-press.mp3 at 22.68-23.48s and assets/sfx/impact-bass-1.mp3 at 22.5-23.9s. Both play at once whatever their track (the render mixes every audible clip; data-track-index only picks the Studio lane), and Studio draws them over each other in that lane.",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "If both should sound (a whoosh into a hit), give one its own data-track-index; the mix does not change. If one is a leftover duplicate, remove it or move it so the windows do not overlap."
+      },
+      {
+        "code": "duplicate_audio_track",
+        "severity": "warning",
+        "message": "Audible clips overlap on Studio track 2: assets/sfx/click-soft.mp3 at 35.62-36.42s and assets/sfx/impact-bass-1.mp3 at 35.62-37.02s. Both play at once whatever their track (the render mixes every audible clip; data-track-index only picks the Studio lane), and Studio draws them over each other in that lane.",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "If both should sound (a whoosh into a hit), give one its own data-track-index; the mix does not change. If one is a leftover duplicate, remove it or move it so the windows do not overlap."
+      },
+      {
+        "code": "missing_or_empty_sub_composition",
+        "severity": "error",
+        "message": "data-composition-src references \"compositions/flow.html\", but the file does not exist.",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Fix this before rendering: the render pre-flight rejects unusable sub-compositions. Write valid HTML into \"compositions/flow.html\". It needs a <template> or <body> containing an element with data-composition-id, data-width, and data-height. Preview/studio still tolerates and skips the scene while you author it. If a scene-authoring step is still running, wait for it to finish before referencing the file, or re-run the step that generates it."
+      },
+      {
+        "code": "missing_or_empty_sub_composition",
+        "severity": "error",
+        "message": "data-composition-src references \"compositions/statement.html\", but the file does not exist.",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Fix this before rendering: the render pre-flight rejects unusable sub-compositions. Write valid HTML into \"compositions/statement.html\". It needs a <template> or <body> containing an element with data-composition-id, data-width, and data-height. Preview/studio still tolerates and skips the scene while you author it. If a scene-authoring step is still running, wait for it to finish before referencing the file, or re-run the step that generates it."
+      },
+      {
+        "code": "missing_or_empty_sub_composition",
+        "severity": "error",
+        "message": "data-composition-src references \"compositions/market.html\", but the file does not exist.",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Fix this before rendering: the render pre-flight rejects unusable sub-compositions. Write valid HTML into \"compositions/market.html\". It needs a <template> or <body> containing an element with data-composition-id, data-width, and data-height. Preview/studio still tolerates and skips the scene while you author it. If a scene-authoring step is still running, wait for it to finish before referencing the file, or re-run the step that generates it."
+      },
+      {
+        "code": "missing_or_empty_sub_composition",
+        "severity": "error",
+        "message": "data-composition-src references \"compositions/end.html\", but the file does not exist.",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Fix this before rendering: the render pre-flight rejects unusable sub-compositions. Write valid HTML into \"compositions/end.html\". It needs a <template> or <body> containing an element with data-composition-id, data-width, and data-height. Preview/studio still tolerates and skips the scene while you author it. If a scene-authoring step is still running, wait for it to finish before referencing the file, or re-run the step that generates it."
+      },
+      {
+        "code": "overlapping_gsap_tweens",
+        "severity": "warning",
+        "message": "GSAP tweens overlap on \"#hero-scan\" for opacity between 3.50s and 3.70s.",
+        "selector": "#hero-scan",
+        "dataAttributes": {},
+        "sourceFile": "/home/omega/Projects/OMEGA-AI/video/landing-motion/compositions/hero.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Shorten the earlier tween, move the later tween, or add `overwrite: \"auto\"`."
+      }
+    ],
+    "filesScanned": 3
+  },
+  "runtime": {
+    "ok": false,
+    "errorCount": 4,
+    "warningCount": 10,
+    "infoCount": 0,
+    "findings": [
+      {
+        "code": "http_error",
+        "severity": "error",
+        "message": "404 loading compositions/flow.html",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {
+          "data-composition-id": "main",
+          "data-start": "0",
+          "data-duration": "41.2",
+          "data-width": "1920",
+          "data-height": "1080"
+        },
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        },
+        "time": 0,
+        "url": "http://127.0.0.1:36033/compositions/flow.html"
+      },
+      {
+        "code": "http_error",
+        "severity": "error",
+        "message": "404 loading compositions/statement.html",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {
+          "data-composition-id": "main",
+          "data-start": "0",
+          "data-duration": "41.2",
+          "data-width": "1920",
+          "data-height": "1080"
+        },
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        },
+        "time": 0,
+        "url": "http://127.0.0.1:36033/compositions/statement.html"
+      },
+      {
+        "code": "http_error",
+        "severity": "error",
+        "message": "404 loading compositions/market.html",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {
+          "data-composition-id": "main",
+          "data-start": "0",
+          "data-duration": "41.2",
+          "data-width": "1920",
+          "data-height": "1080"
+        },
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        },
+        "time": 0,
+        "url": "http://127.0.0.1:36033/compositions/market.html"
+      },
+      {
+        "code": "http_error",
+        "severity": "error",
+        "message": "404 loading compositions/end.html",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {
+          "data-composition-id": "main",
+          "data-start": "0",
+          "data-duration": "41.2",
+          "data-width": "1920",
+          "data-height": "1080"
+        },
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        },
+        "time": 0,
+        "url": "http://127.0.0.1:36033/compositions/end.html"
+      },
+      {
+        "code": "clip_media_fit",
+        "severity": "warning",
+        "message": "Audio \"sfx-whoosh-open\" is 0.57s but its slot (data-duration) is 1.20s — the slot is shortened to the media length when rendered. Set data-duration to ~0.57s if that isn't intended.",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {
+          "data-composition-id": "main",
+          "data-start": "0",
+          "data-duration": "41.2",
+          "data-width": "1920",
+          "data-height": "1080"
+        },
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        },
+        "time": 0
+      },
+      {
+        "code": "clip_media_fit",
+        "severity": "warning",
+        "message": "Audio \"sfx-keys-hero\" is 0.40s but its slot (data-duration) is 0.60s — the slot is shortened to the media length when rendered. Set data-duration to ~0.40s if that isn't intended.",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {
+          "data-composition-id": "main",
+          "data-start": "0",
+          "data-duration": "41.2",
+          "data-width": "1920",
+          "data-height": "1080"
+        },
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        },
+        "time": 0
+      },
+      {
+        "code": "clip_media_fit",
+        "severity": "warning",
+        "message": "Audio \"sfx-whoosh-hero-out\" is 0.57s but its slot (data-duration) is 1.20s — the slot is shortened to the media length when rendered. Set data-duration to ~0.57s if that isn't intended.",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {
+          "data-composition-id": "main",
+          "data-start": "0",
+          "data-duration": "41.2",
+          "data-width": "1920",
+          "data-height": "1080"
+        },
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        },
+        "time": 0
+      },
+      {
+        "code": "clip_media_fit",
+        "severity": "warning",
+        "message": "Audio \"sfx-pop-features\" is 0.72s but its slot (data-duration) is 0.80s — the slot is shortened to the media length when rendered. Set data-duration to ~0.72s if that isn't intended.",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {
+          "data-composition-id": "main",
+          "data-start": "0",
+          "data-duration": "41.2",
+          "data-width": "1920",
+          "data-height": "1080"
+        },
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        },
+        "time": 0
+      },
+      {
+        "code": "clip_media_fit",
+        "severity": "warning",
+        "message": "Audio \"sfx-whoosh-features-out\" is 0.57s but its slot (data-duration) is 1.10s — the slot is shortened to the media length when rendered. Set data-duration to ~0.57s if that isn't intended.",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {
+          "data-composition-id": "main",
+          "data-start": "0",
+          "data-duration": "41.2",
+          "data-width": "1920",
+          "data-height": "1080"
+        },
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        },
+        "time": 0
+      },
+      {
+        "code": "clip_media_fit",
+        "severity": "warning",
+        "message": "Audio \"sfx-pop-flow\" is 0.72s but its slot (data-duration) is 0.80s — the slot is shortened to the media length when rendered. Set data-duration to ~0.72s if that isn't intended.",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {
+          "data-composition-id": "main",
+          "data-start": "0",
+          "data-duration": "41.2",
+          "data-width": "1920",
+          "data-height": "1080"
+        },
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        },
+        "time": 0
+      },
+      {
+        "code": "clip_media_fit",
+        "severity": "warning",
+        "message": "Audio \"sfx-keys-statement\" is 0.40s but its slot (data-duration) is 0.80s — the slot is shortened to the media length when rendered. Set data-duration to ~0.40s if that isn't intended.",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {
+          "data-composition-id": "main",
+          "data-start": "0",
+          "data-duration": "41.2",
+          "data-width": "1920",
+          "data-height": "1080"
+        },
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        },
+        "time": 0
+      },
+      {
+        "code": "clip_media_fit",
+        "severity": "warning",
+        "message": "Audio \"sfx-whoosh-market\" is 0.57s but its slot (data-duration) is 1.10s — the slot is shortened to the media length when rendered. Set data-duration to ~0.57s if that isn't intended.",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {
+          "data-composition-id": "main",
+          "data-start": "0",
+          "data-duration": "41.2",
+          "data-width": "1920",
+          "data-height": "1080"
+        },
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        },
+        "time": 0
+      },
+      {
+        "code": "clip_media_fit",
+        "severity": "warning",
+        "message": "Audio \"sfx-whoosh-end\" is 0.57s but its slot (data-duration) is 1.20s — the slot is shortened to the media length when rendered. Set data-duration to ~0.57s if that isn't intended.",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {
+          "data-composition-id": "main",
+          "data-start": "0",
+          "data-duration": "41.2",
+          "data-width": "1920",
+          "data-height": "1080"
+        },
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        },
+        "time": 0
+      },
+      {
+        "code": "clip_media_fit",
+        "severity": "warning",
+        "message": "Audio \"sfx-click-mark\" is 0.37s but its slot (data-duration) is 0.80s — the slot is shortened to the media length when rendered. Set data-duration to ~0.37s if that isn't intended.",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {
+          "data-composition-id": "main",
+          "data-start": "0",
+          "data-duration": "41.2",
+          "data-width": "1920",
+          "data-height": "1080"
+        },
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        },
+        "time": 0
+      }
+    ]
+  },
+  "layout": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 0,
+    "findings": [],
+    "duration": 41.2,
+    "samples": [
+      2.289,
+      6.867,
+      11.444,
+      16.022,
+      20.6,
+      25.178,
+      29.756,
+      34.333,
+      38.911
+    ],
+    "transitionSamples": [],
+    "transitionSamplesDropped": 0,
+    "tolerance": 2,
+    "totalIssueCount": 0,
+    "truncated": false,
+    "faceCheck": {
+      "ran": true,
+      "candidates": 0,
+      "faces": 0
+    }
+  },
+  "motion": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 0,
+    "findings": [],
+    "enabled": false,
+    "samples": 0
+  },
+  "contrast": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 0,
+    "findings": [],
+    "enabled": true,
+    "samples": [
+      2.289,
+      11.444,
+      20.6,
+      29.756,
+      38.911
+    ],
+    "checked": 49,
+    "passed": 49
+  },
+  "craft": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 13,
+    "infoCount": 0,
+    "findings": [
+      {
+        "code": "first_frame_empty",
+        "severity": "warning",
+        "message": "Frame 0 shows only the background, and the first frame is the thumbnail on social players: have the title or key image already on screen at 0 s instead of entering from nothing; see references/review.md.",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0
+      },
+      {
+        "code": "text_below_floor",
+        "severity": "warning",
+        "message": "Type floor is 28 px (2.6% of the 1080 px short side, what a phone can read) and 16 text elements stay under it for 0.5 s or more, the smallest \"A research desk, not a signal service.\" at 11 px: set reading text to at least 28 px, or put data-layout-ignore on text that is texture rather than reading; see references/look.md.",
+        "text": "A research desk, not a signal service.",
+        "selector": "#hero-eyebrow-text",
+        "dataAttributes": {},
+        "sourceFile": "compositions/hero.html",
+        "bbox": {
+          "x": 396,
+          "y": 158,
+          "width": 317.69,
+          "height": 14
+        },
+        "time": 0.499,
+        "times": [
+          0.25,
+          0.25,
+          0.25,
+          0.25,
+          0.25,
+          0.25,
+          0.25,
+          0.375,
+          0.499,
+          1.248,
+          1.373,
+          1.373,
+          1.498,
+          1.623,
+          1.748,
+          1.873
+        ],
+        "fontPx": 11,
+        "floorPx": 28,
+        "seconds": 7.367,
+        "elements": [
+          {
+            "selector": "#hero-eyebrow-text",
+            "text": "A research desk, not a signal service.",
+            "fontPx": 11,
+            "time": 0.499,
+            "seconds": 7.367
+          },
+          {
+            "selector": "#hero-foot > span:nth-of-type(1)",
+            "text": "Open source under the MIT licence. No account required.",
+            "fontPx": 13,
+            "time": 1.873,
+            "seconds": 5.993
+          },
+          {
+            "selector": "#hero-cta-nav > span:nth-of-type(1)",
+            "text": "Open the workspace",
+            "fontPx": 13.5,
+            "time": 0.375,
+            "seconds": 7.366
+          },
+          {
+            "selector": "#hero-links > span:nth-of-type(1)",
+            "text": "Features",
+            "fontPx": 14,
+            "time": 0.25,
+            "seconds": 7.491
+          },
+          {
+            "selector": "#hero-links > span:nth-of-type(2)",
+            "text": "How it works",
+            "fontPx": 14,
+            "time": 0.25,
+            "seconds": 7.491
+          },
+          {
+            "selector": "#hero-links > span:nth-of-type(3)",
+            "text": "Who it's for",
+            "fontPx": 14,
+            "time": 0.25,
+            "seconds": 7.491
+          },
+          {
+            "selector": "#hero-links > span:nth-of-type(4)",
+            "text": "Access",
+            "fontPx": 14,
+            "time": 0.25,
+            "seconds": 7.491
+          },
+          {
+            "selector": "#hero-links > span:nth-of-type(5)",
+            "text": "FAQ",
+            "fontPx": 14,
+            "time": 0.25,
+            "seconds": 7.491
+          },
+          {
+            "selector": "#hero-cta > span:nth-of-type(1)",
+            "text": "Open the workspace",
+            "fontPx": 14.86,
+            "time": 1.623,
+            "seconds": 6.243
+          },
+          {
+            "selector": "#hero-cta-ghost",
+            "text": "Browse charts",
+            "fontPx": 15,
+            "time": 1.748,
+            "seconds": 6.118
+          },
+          {
+            "selector": "#hero-brand > span:nth-of-type(2)",
+            "text": "Omega AI",
+            "fontPx": 16,
+            "time": 0.25,
+            "seconds": 7.491
+          },
+          {
+            "selector": "#hero-mark",
+            "text": "Ω",
+            "fontPx": 17,
+            "time": 0.25,
+            "seconds": 7.491
+          },
+          {
+            "selector": "#hero-lede > span:nth-of-type(1)",
+            "text": "Omega AI turns finance questions into research reports,",
+            "fontPx": 17,
+            "time": 1.248,
+            "seconds": 6.618
+          },
+          {
+            "selector": "#hero-lede > span:nth-of-type(2)",
+            "text": "runnable backtests and paper portfolios. Authorize a supported",
+            "fontPx": 17,
+            "time": 1.373,
+            "seconds": 6.493
+          },
+          {
+            "selector": "#hero-lede > span:nth-of-type(3)",
+            "text": "broker and it can also execute live trades — inside a mandate you",
+            "fontPx": 17,
+            "time": 1.373,
+            "seconds": 6.493
+          },
+          {
+            "selector": "#hero-lede > span:nth-of-type(4)",
+            "text": "set and can halt, with your funds staying at the broker.",
+            "fontPx": 17,
+            "time": 1.498,
+            "seconds": 6.368
+          }
+        ]
+      },
+      {
+        "code": "text_below_floor",
+        "severity": "warning",
+        "message": "Type floor is 28 px (2.6% of the 1080 px short side, what a phone can read) and 25 text elements stay under it for 0.5 s or more, the smallest \"01 / Key features\" at 11 px: set reading text to at least 28 px, or put data-layout-ignore on text that is texture rather than reading; see references/look.md.",
+        "text": "01 / Key features",
+        "selector": "#f-label",
+        "dataAttributes": {},
+        "sourceFile": "compositions/features.html",
+        "bbox": {
+          "x": 351.3,
+          "y": 92.29,
+          "width": 146.2,
+          "height": 14.04
+        },
+        "time": 8.739,
+        "times": [
+          8.739,
+          9.613,
+          9.613,
+          9.738,
+          9.863,
+          10.113,
+          10.113,
+          10.113,
+          10.113,
+          10.238,
+          10.238,
+          10.238,
+          10.238,
+          10.362,
+          10.362,
+          10.362,
+          10.487,
+          10.987,
+          10.987,
+          11.112,
+          11.112,
+          11.112,
+          11.112,
+          11.236,
+          11.236
+        ],
+        "fontPx": 11,
+        "floorPx": 28,
+        "seconds": 5.744,
+        "elements": [
+          {
+            "selector": "#f-label",
+            "text": "01 / Key features",
+            "fontPx": 11,
+            "time": 8.739,
+            "seconds": 5.744
+          },
+          {
+            "selector": "#f-card-0 > span:nth-of-type(2)",
+            "text": "Trade journal analyzer + Shadow Account — extract your rules, backtest them, attribute PnL delta.",
+            "fontPx": 13,
+            "time": 10.987,
+            "seconds": 4.37
+          },
+          {
+            "selector": "#f-card-1 > span:nth-of-type(2)",
+            "text": "Every answer names the data it read — provider, interval, engine.",
+            "fontPx": 13,
+            "time": 11.112,
+            "seconds": 4.245
+          },
+          {
+            "selector": "#f-card-2 > span:nth-of-type(2)",
+            "text": "Most data sources need no key at all. Add your own in Settings when a source asks for one.",
+            "fontPx": 13,
+            "time": 11.112,
+            "seconds": 4.245
+          },
+          {
+            "selector": "#f-card-3 > span:nth-of-type(2)",
+            "text": "Indicators, watchlists, object tree and bar replay on live data.",
+            "fontPx": 13,
+            "time": 11.236,
+            "seconds": 4.121
+          },
+          {
+            "selector": "#f-cell-0 > div:nth-of-type(2) > div:nth-of-type(1) > span:nth-of-type(2)",
+            "text": "Explore prices, filings and ETF holdings.",
+            "fontPx": 14.5,
+            "time": 10.113,
+            "seconds": 5.244
+          },
+          {
+            "selector": "#f-cell-0 > div:nth-of-type(2) > div:nth-of-type(2) > span:nth-of-type(2)",
+            "text": "Value companies with DCF and peer multiples.",
+            "fontPx": 14.5,
+            "time": 10.113,
+            "seconds": 5.244
+          },
+          {
+            "selector": "#f-cell-0 > div:nth-of-type(2) > div:nth-of-type(3) > span:nth-of-type(2)",
+            "text": "Track earnings and schedule a premarket brief.",
+            "fontPx": 14.5,
+            "time": 10.113,
+            "seconds": 5.244
+          },
+          {
+            "selector": "#f-cell-1 > div:nth-of-type(2) > div:nth-of-type(1) > span:nth-of-type(2)",
+            "text": "Preset research teams for equities, quant, crypto and risk.",
+            "fontPx": 14.5,
+            "time": 10.113,
+            "seconds": 5.244
+          },
+          {
+            "selector": "#f-cell-1 > div:nth-of-type(2) > div:nth-of-type(2) > span:nth-of-type(2)",
+            "text": "Follow the bull case, the bear case and the risk review.",
+            "fontPx": 14.5,
+            "time": 10.238,
+            "seconds": 5.119
+          },
+          {
+            "selector": "#f-cell-1 > div:nth-of-type(2) > div:nth-of-type(3) > span:nth-of-type(2)",
+            "text": "Assign research tasks in the workspace.",
+            "fontPx": 14.5,
+            "time": 10.238,
+            "seconds": 5.119
+          },
+          {
+            "selector": "#f-cell-2 > div:nth-of-type(2) > div:nth-of-type(1) > span:nth-of-type(2)",
+            "text": "Benchmark alphas across five libraries.",
+            "fontPx": 14.5,
+            "time": 10.238,
+            "seconds": 5.119
+          },
+          {
+            "selector": "#f-cell-2 > div:nth-of-type(2) > div:nth-of-type(2) > span:nth-of-type(2)",
+            "text": "Backtest across markets and test out of sample.",
+            "fontPx": 14.5,
+            "time": 10.238,
+            "seconds": 5.119
+          },
+          {
+            "selector": "#f-cell-2 > div:nth-of-type(2) > div:nth-of-type(3) > span:nth-of-type(2)",
+            "text": "Model options payoffs, Greeks and portfolio risk.",
+            "fontPx": 14.5,
+            "time": 10.362,
+            "seconds": 4.995
+          },
+          {
+            "selector": "#f-cell-3 > div:nth-of-type(2) > div:nth-of-type(1) > span:nth-of-type(2)",
+            "text": "Broker connectors with per-broker permissions.",
+            "fontPx": 14.5,
+            "time": 10.362,
+            "seconds": 4.995
+          },
+          {
+            "selector": "#f-cell-3 > div:nth-of-type(2) > div:nth-of-type(2) > span:nth-of-type(2)",
+            "text": "Track paper fills or set limits for supported live trades.",
+            "fontPx": 14.5,
+            "time": 10.362,
+            "seconds": 4.995
+          },
+          {
+            "selector": "#f-cell-3 > div:nth-of-type(2) > div:nth-of-type(3) > span:nth-of-type(2)",
+            "text": "Replay your own trading rules with Shadow Account.",
+            "fontPx": 14.5,
+            "time": 10.487,
+            "seconds": 4.87
+          },
+          {
+            "selector": "#f-card-0 > span:nth-of-type(1)",
+            "text": "Strategy Replay",
+            "fontPx": 15.5,
+            "time": 10.987,
+            "seconds": 4.37
+          },
+          {
+            "selector": "#f-card-1 > span:nth-of-type(1)",
+            "text": "Grounded answers",
+            "fontPx": 15.5,
+            "time": 11.112,
+            "seconds": 4.245
+          },
+          {
+            "selector": "#f-card-2 > span:nth-of-type(1)",
+            "text": "Works out of the box",
+            "fontPx": 15.5,
+            "time": 11.112,
+            "seconds": 4.245
+          },
+          {
+            "selector": "#f-card-3 > span:nth-of-type(1)",
+            "text": "Vela-grade charts",
+            "fontPx": 15.5,
+            "time": 11.236,
+            "seconds": 4.121
+          },
+          {
+            "selector": "#f-cell-0 > div:nth-of-type(1) > span:nth-of-type(2)",
+            "text": "Market research",
+            "fontPx": 18,
+            "time": 9.613,
+            "seconds": 4.87
+          },
+          {
+            "selector": "#f-cell-1 > div:nth-of-type(1) > span:nth-of-type(2)",
+            "text": "Research teams",
+            "fontPx": 18,
+            "time": 9.613,
+            "seconds": 4.87
+          },
+          {
+            "selector": "#f-cell-2 > div:nth-of-type(1) > span:nth-of-type(2)",
+            "text": "Quant lab",
+            "fontPx": 18,
+            "time": 9.738,
+            "seconds": 4.745
+          },
+          {
+            "selector": "#f-cell-3 > div:nth-of-type(1) > span:nth-of-type(2)",
+            "text": "Trading & portfolio",
+            "fontPx": 18,
+            "time": 9.863,
+            "seconds": 4.62
+          }
+        ]
+      },
+      {
+        "code": "line_unread",
+        "severity": "warning",
+        "message": "The film's last line \"Most data sources need no key at all. Add your own in Set...\" (19 words) is on screen 4.20 s (±0.01 s), under the 4.65 s a closing line needs: hold it about 0.5 s + 0.3 s a word and at least 2 s before the film ends; see references/motion.md.",
+        "text": "Most data sources need no key at all. Add your own in Settings when a source asks for one.",
+        "selector": "#f-card-2 > span:nth-of-type(2)",
+        "dataAttributes": {},
+        "sourceFile": "compositions/features.html",
+        "bbox": {
+          "x": 989,
+          "y": 764.65,
+          "width": 247.6300000000001,
+          "height": 55
+        },
+        "time": 11.104,
+        "words": 19,
+        "seconds": 4.198,
+        "floorSeconds": 4.65,
+        "measured": [
+          {
+            "time": 10.737,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 10.862,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 10.987,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 11.112,
+            "opacity": 0.55,
+            "heightPx": 55
+          },
+          {
+            "time": 11.236,
+            "opacity": 0.89,
+            "heightPx": 55
+          },
+          {
+            "time": 11.361,
+            "opacity": 0.98,
+            "heightPx": 55
+          },
+          {
+            "time": 11.486,
+            "opacity": 1,
+            "heightPx": 55
+          },
+          {
+            "time": 14.857,
+            "opacity": 1,
+            "heightPx": 89
+          },
+          {
+            "time": 14.982,
+            "opacity": 1,
+            "heightPx": 89
+          },
+          {
+            "time": 15.107,
+            "opacity": 1,
+            "heightPx": 89
+          },
+          {
+            "time": 15.232,
+            "opacity": 1,
+            "heightPx": 89
+          },
+          {
+            "time": 15.356,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 15.481,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 15.606,
+            "opacity": null,
+            "heightPx": null
+          }
+        ]
+      },
+      {
+        "code": "line_unread",
+        "severity": "warning",
+        "message": "The film's last line \"Market research\" (2 words) is on screen 0.87 s (±0.01 s), under the 2.00 s a closing line needs: hold it about 0.5 s + 0.3 s a word and at least 2 s before the film ends; see references/motion.md.",
+        "text": "Market research",
+        "selector": "#f-cell-0 > div:nth-of-type(1) > span:nth-of-type(2)",
+        "dataAttributes": {},
+        "sourceFile": "compositions/features.html",
+        "bbox": {
+          "x": 288.04,
+          "y": 138.21,
+          "width": 221.82,
+          "height": 33.75
+        },
+        "time": 14.436,
+        "words": 2,
+        "seconds": 0.866,
+        "floorSeconds": 2,
+        "measured": [
+          {
+            "time": 14.108,
+            "opacity": 1,
+            "heightPx": 21
+          },
+          {
+            "time": 14.233,
+            "opacity": 1,
+            "heightPx": 22
+          },
+          {
+            "time": 14.358,
+            "opacity": 1,
+            "heightPx": 26
+          },
+          {
+            "time": 14.482,
+            "opacity": 1,
+            "heightPx": 34
+          },
+          {
+            "time": 14.607,
+            "opacity": 1,
+            "heightPx": 34
+          },
+          {
+            "time": 14.732,
+            "opacity": 1,
+            "heightPx": 34
+          },
+          {
+            "time": 14.857,
+            "opacity": 1,
+            "heightPx": 34
+          },
+          {
+            "time": 14.982,
+            "opacity": 1,
+            "heightPx": 34
+          },
+          {
+            "time": 15.107,
+            "opacity": 1,
+            "heightPx": 34
+          },
+          {
+            "time": 15.232,
+            "opacity": 1,
+            "heightPx": 34
+          },
+          {
+            "time": 15.356,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 15.481,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 15.606,
+            "opacity": null,
+            "heightPx": null
+          }
+        ]
+      },
+      {
+        "code": "line_unread",
+        "severity": "warning",
+        "message": "The film's last line \"Research teams\" (2 words) is on screen 0.87 s (±0.01 s), under the 2.00 s a closing line needs: hold it about 0.5 s + 0.3 s a word and at least 2 s before the film ends; see references/motion.md.",
+        "text": "Research teams",
+        "selector": "#f-cell-1 > div:nth-of-type(1) > span:nth-of-type(2)",
+        "dataAttributes": {},
+        "sourceFile": "compositions/features.html",
+        "bbox": {
+          "x": 1263.37,
+          "y": 138.21,
+          "width": 217.51999999999998,
+          "height": 33.75
+        },
+        "time": 14.436,
+        "words": 2,
+        "seconds": 0.866,
+        "floorSeconds": 2,
+        "measured": [
+          {
+            "time": 14.108,
+            "opacity": 1,
+            "heightPx": 21
+          },
+          {
+            "time": 14.233,
+            "opacity": 1,
+            "heightPx": 22
+          },
+          {
+            "time": 14.358,
+            "opacity": 1,
+            "heightPx": 26
+          },
+          {
+            "time": 14.482,
+            "opacity": 1,
+            "heightPx": 34
+          },
+          {
+            "time": 14.607,
+            "opacity": 1,
+            "heightPx": 34
+          },
+          {
+            "time": 14.732,
+            "opacity": 1,
+            "heightPx": 34
+          },
+          {
+            "time": 14.857,
+            "opacity": 1,
+            "heightPx": 34
+          },
+          {
+            "time": 14.982,
+            "opacity": 1,
+            "heightPx": 34
+          },
+          {
+            "time": 15.107,
+            "opacity": 1,
+            "heightPx": 34
+          },
+          {
+            "time": 15.232,
+            "opacity": 1,
+            "heightPx": 34
+          },
+          {
+            "time": 15.356,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 15.481,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 15.606,
+            "opacity": null,
+            "heightPx": null
+          }
+        ]
+      },
+      {
+        "code": "line_unread",
+        "severity": "warning",
+        "message": "The film's last line \"Quant lab\" (2 words) is on screen 0.87 s (±0.01 s), under the 2.00 s a closing line needs: hold it about 0.5 s + 0.3 s a word and at least 2 s before the film ends; see references/motion.md.",
+        "text": "Quant lab",
+        "selector": "#f-cell-2 > div:nth-of-type(1) > span:nth-of-type(2)",
+        "dataAttributes": {},
+        "sourceFile": "compositions/features.html",
+        "bbox": {
+          "x": 288.04,
+          "y": 457.97,
+          "width": 130,
+          "height": 33.74000000000001
+        },
+        "time": 14.436,
+        "words": 2,
+        "seconds": 0.866,
+        "floorSeconds": 2,
+        "measured": [
+          {
+            "time": 14.108,
+            "opacity": 1,
+            "heightPx": 21
+          },
+          {
+            "time": 14.233,
+            "opacity": 1,
+            "heightPx": 22
+          },
+          {
+            "time": 14.358,
+            "opacity": 1,
+            "heightPx": 26
+          },
+          {
+            "time": 14.482,
+            "opacity": 1,
+            "heightPx": 34
+          },
+          {
+            "time": 14.607,
+            "opacity": 1,
+            "heightPx": 34
+          },
+          {
+            "time": 14.732,
+            "opacity": 1,
+            "heightPx": 34
+          },
+          {
+            "time": 14.857,
+            "opacity": 1,
+            "heightPx": 34
+          },
+          {
+            "time": 14.982,
+            "opacity": 1,
+            "heightPx": 34
+          },
+          {
+            "time": 15.107,
+            "opacity": 1,
+            "heightPx": 34
+          },
+          {
+            "time": 15.232,
+            "opacity": 1,
+            "heightPx": 34
+          },
+          {
+            "time": 15.356,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 15.481,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 15.606,
+            "opacity": null,
+            "heightPx": null
+          }
+        ]
+      },
+      {
+        "code": "line_unread",
+        "severity": "warning",
+        "message": "The film's last line \"Trading & portfolio\" (2 words) is on screen 0.87 s (±0.01 s), under the 2.00 s a closing line needs: hold it about 0.5 s + 0.3 s a word and at least 2 s before the film ends; see references/motion.md.",
+        "text": "Trading & portfolio",
+        "selector": "#f-cell-3 > div:nth-of-type(1) > span:nth-of-type(2)",
+        "dataAttributes": {},
+        "sourceFile": "compositions/features.html",
+        "bbox": {
+          "x": 1263.37,
+          "y": 457.97,
+          "width": 249.86000000000013,
+          "height": 33.74000000000001
+        },
+        "time": 14.436,
+        "words": 2,
+        "seconds": 0.866,
+        "floorSeconds": 2,
+        "measured": [
+          {
+            "time": 14.108,
+            "opacity": 1,
+            "heightPx": 21
+          },
+          {
+            "time": 14.233,
+            "opacity": 1,
+            "heightPx": 22
+          },
+          {
+            "time": 14.358,
+            "opacity": 1,
+            "heightPx": 26
+          },
+          {
+            "time": 14.482,
+            "opacity": 1,
+            "heightPx": 34
+          },
+          {
+            "time": 14.607,
+            "opacity": 1,
+            "heightPx": 34
+          },
+          {
+            "time": 14.732,
+            "opacity": 1,
+            "heightPx": 34
+          },
+          {
+            "time": 14.857,
+            "opacity": 1,
+            "heightPx": 34
+          },
+          {
+            "time": 14.982,
+            "opacity": 1,
+            "heightPx": 34
+          },
+          {
+            "time": 15.107,
+            "opacity": 1,
+            "heightPx": 34
+          },
+          {
+            "time": 15.232,
+            "opacity": 1,
+            "heightPx": 34
+          },
+          {
+            "time": 15.356,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 15.481,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 15.606,
+            "opacity": null,
+            "heightPx": null
+          }
+        ]
+      },
+      {
+        "code": "line_unread",
+        "severity": "warning",
+        "message": "The film's last line \"Strategy Replay\" (2 words) is on screen 0.83 s (±0.01 s), under the 2.00 s a closing line needs: hold it about 0.5 s + 0.3 s a word and at least 2 s before the film ends; see references/motion.md.",
+        "text": "Strategy Replay",
+        "selector": "#f-card-0 > span:nth-of-type(1)",
+        "dataAttributes": {},
+        "sourceFile": "compositions/features.html",
+        "bbox": {
+          "x": 201.28,
+          "y": 821.91,
+          "width": 187.66,
+          "height": 30.529999999999973
+        },
+        "time": 14.474,
+        "words": 2,
+        "seconds": 0.828,
+        "floorSeconds": 2,
+        "measured": [
+          {
+            "time": 14.108,
+            "opacity": 1,
+            "heightPx": 19
+          },
+          {
+            "time": 14.233,
+            "opacity": 1,
+            "heightPx": 20
+          },
+          {
+            "time": 14.358,
+            "opacity": 1,
+            "heightPx": 23
+          },
+          {
+            "time": 14.482,
+            "opacity": 1,
+            "heightPx": 31
+          },
+          {
+            "time": 14.607,
+            "opacity": 1,
+            "heightPx": 31
+          },
+          {
+            "time": 14.732,
+            "opacity": 1,
+            "heightPx": 31
+          },
+          {
+            "time": 14.857,
+            "opacity": 1,
+            "heightPx": 31
+          },
+          {
+            "time": 14.982,
+            "opacity": 1,
+            "heightPx": 31
+          },
+          {
+            "time": 15.107,
+            "opacity": 1,
+            "heightPx": 31
+          },
+          {
+            "time": 15.232,
+            "opacity": 1,
+            "heightPx": 31
+          },
+          {
+            "time": 15.356,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 15.481,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 15.606,
+            "opacity": null,
+            "heightPx": null
+          }
+        ]
+      },
+      {
+        "code": "line_unread",
+        "severity": "warning",
+        "message": "The film's last line \"Grounded answers\" (2 words) is on screen 0.83 s (±0.01 s), under the 2.00 s a closing line needs: hold it about 0.5 s + 0.3 s a word and at least 2 s before the film ends; see references/motion.md.",
+        "text": "Grounded answers",
+        "selector": "#f-card-1 > span:nth-of-type(1)",
+        "dataAttributes": {},
+        "sourceFile": "compositions/features.html",
+        "bbox": {
+          "x": 696.17,
+          "y": 821.91,
+          "width": 225.30000000000007,
+          "height": 30.529999999999973
+        },
+        "time": 14.474,
+        "words": 2,
+        "seconds": 0.828,
+        "floorSeconds": 2,
+        "measured": [
+          {
+            "time": 14.108,
+            "opacity": 1,
+            "heightPx": 19
+          },
+          {
+            "time": 14.233,
+            "opacity": 1,
+            "heightPx": 20
+          },
+          {
+            "time": 14.358,
+            "opacity": 1,
+            "heightPx": 23
+          },
+          {
+            "time": 14.482,
+            "opacity": 1,
+            "heightPx": 31
+          },
+          {
+            "time": 14.607,
+            "opacity": 1,
+            "heightPx": 31
+          },
+          {
+            "time": 14.732,
+            "opacity": 1,
+            "heightPx": 31
+          },
+          {
+            "time": 14.857,
+            "opacity": 1,
+            "heightPx": 31
+          },
+          {
+            "time": 14.982,
+            "opacity": 1,
+            "heightPx": 31
+          },
+          {
+            "time": 15.107,
+            "opacity": 1,
+            "heightPx": 31
+          },
+          {
+            "time": 15.232,
+            "opacity": 1,
+            "heightPx": 31
+          },
+          {
+            "time": 15.356,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 15.481,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 15.606,
+            "opacity": null,
+            "heightPx": null
+          }
+        ]
+      },
+      {
+        "code": "line_unread",
+        "severity": "warning",
+        "message": "The film's last line \"Works out of the box\" (5 words) is on screen 0.83 s (±0.01 s), under the 2.00 s a closing line needs: hold it about 0.5 s + 0.3 s a word and at least 2 s before the film ends; see references/motion.md.",
+        "text": "Works out of the box",
+        "selector": "#f-card-2 > span:nth-of-type(1)",
+        "dataAttributes": {},
+        "sourceFile": "compositions/features.html",
+        "bbox": {
+          "x": 1191.06,
+          "y": 821.91,
+          "width": 247.57999999999993,
+          "height": 30.529999999999973
+        },
+        "time": 14.474,
+        "words": 5,
+        "seconds": 0.828,
+        "floorSeconds": 2,
+        "measured": [
+          {
+            "time": 14.108,
+            "opacity": 1,
+            "heightPx": 19
+          },
+          {
+            "time": 14.233,
+            "opacity": 1,
+            "heightPx": 20
+          },
+          {
+            "time": 14.358,
+            "opacity": 1,
+            "heightPx": 23
+          },
+          {
+            "time": 14.482,
+            "opacity": 1,
+            "heightPx": 31
+          },
+          {
+            "time": 14.607,
+            "opacity": 1,
+            "heightPx": 31
+          },
+          {
+            "time": 14.732,
+            "opacity": 1,
+            "heightPx": 31
+          },
+          {
+            "time": 14.857,
+            "opacity": 1,
+            "heightPx": 31
+          },
+          {
+            "time": 14.982,
+            "opacity": 1,
+            "heightPx": 31
+          },
+          {
+            "time": 15.107,
+            "opacity": 1,
+            "heightPx": 31
+          },
+          {
+            "time": 15.232,
+            "opacity": 1,
+            "heightPx": 31
+          },
+          {
+            "time": 15.356,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 15.481,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 15.606,
+            "opacity": null,
+            "heightPx": null
+          }
+        ]
+      },
+      {
+        "code": "line_unread",
+        "severity": "warning",
+        "message": "The film's last line \"Vela-grade charts\" (3 words) is on screen 0.83 s (±0.01 s), under the 2.00 s a closing line needs: hold it about 0.5 s + 0.3 s a word and at least 2 s before the film ends; see references/motion.md.",
+        "text": "Vela-grade charts",
+        "selector": "#f-card-3 > span:nth-of-type(1)",
+        "dataAttributes": {},
+        "sourceFile": "compositions/features.html",
+        "bbox": {
+          "x": 1685.96,
+          "y": 821.91,
+          "width": 213.8800000000001,
+          "height": 30.529999999999973
+        },
+        "time": 14.474,
+        "words": 3,
+        "seconds": 0.828,
+        "floorSeconds": 2,
+        "measured": [
+          {
+            "time": 14.108,
+            "opacity": 1,
+            "heightPx": 19
+          },
+          {
+            "time": 14.233,
+            "opacity": 1,
+            "heightPx": 20
+          },
+          {
+            "time": 14.358,
+            "opacity": 1,
+            "heightPx": 23
+          },
+          {
+            "time": 14.482,
+            "opacity": 1,
+            "heightPx": 31
+          },
+          {
+            "time": 14.607,
+            "opacity": 1,
+            "heightPx": 31
+          },
+          {
+            "time": 14.732,
+            "opacity": 1,
+            "heightPx": 31
+          },
+          {
+            "time": 14.857,
+            "opacity": 1,
+            "heightPx": 31
+          },
+          {
+            "time": 14.982,
+            "opacity": 1,
+            "heightPx": 31
+          },
+          {
+            "time": 15.107,
+            "opacity": 1,
+            "heightPx": 31
+          },
+          {
+            "time": 15.232,
+            "opacity": 1,
+            "heightPx": 31
+          },
+          {
+            "time": 15.356,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 15.481,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 15.606,
+            "opacity": null,
+            "heightPx": null
+          }
+        ]
+      },
+      {
+        "code": "dead_stretch",
+        "severity": "warning",
+        "message": "Nothing on screen changes for 22.84 s (15.36–38.20 s): start the next move within 3 s, or put data-hold on the element whose stillness is deliberate; see references/motion.md.",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 15.356,
+        "seconds": 22.844,
+        "floorSeconds": 3,
+        "until": 38.2
+      }
+    ],
+    "enabled": true,
+    "step": 0.125,
+    "samples": 330
+  },
+  "audio": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 0,
+    "findings": []
+  },
+  "hdr": {
+    "autoPromotion": null,
+    "inspection": "available"
+  },
+  "snapshots": {
+    "enabled": false,
+    "files": [],
+    "times": [],
+    "findingFiles": []
+  }
+}

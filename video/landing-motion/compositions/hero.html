@@ -1,0 +1,408 @@
+<template>
+  <style>
+    @font-face {
+      font-family: "Gelasio";
+      src: url("assets/fonts/gelasio-400.woff2") format("woff2");
+      font-weight: 400;
+      font-display: block;
+    }
+    @font-face {
+      font-family: "Inter";
+      src: url("assets/fonts/inter-latin-400-normal.woff2") format("woff2");
+      font-weight: 400;
+      font-display: block;
+    }
+    @font-face {
+      font-family: "Inter";
+      src: url("assets/fonts/inter-latin-500-normal.woff2") format("woff2");
+      font-weight: 500;
+      font-display: block;
+    }
+    @font-face {
+      font-family: "Inter";
+      src: url("assets/fonts/inter-latin-600-normal.woff2") format("woff2");
+      font-weight: 600;
+      font-display: block;
+    }
+    @font-face {
+      font-family: "JetBrains Mono";
+      src: url("assets/fonts/jetbrains-mono-latin-400-normal.woff2") format("woff2");
+      font-weight: 400;
+      font-display: block;
+    }
+    @font-face {
+      font-family: "JetBrains Mono";
+      src: url("assets/fonts/jetbrains-mono-latin-500-normal.woff2") format("woff2");
+      font-weight: 500;
+      font-display: block;
+    }
+
+    #hero {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      font-family: "Inter", sans-serif;
+      color: var(--ink, #eef4ee);
+      background: transparent;
+    }
+    #hero-stage {
+      position: absolute;
+      inset: 0;
+    }
+    #hero-vignette {
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(52% 62% at 74% 40%, rgba(126, 224, 104, 0.11) 0%, rgba(126, 224, 104, 0) 62%),
+        radial-gradient(100% 100% at 50% 50%, rgba(5, 9, 6, 0) 55%, rgba(5, 9, 6, 0.7) 100%);
+    }
+
+    /* ---------- nav ---------- */
+    #hero-nav {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 0;
+      height: 64px;
+      border-bottom: 1px solid rgba(238, 244, 238, 0.08);
+    }
+    #hero-nav-inner {
+      position: absolute;
+      left: 352px;
+      right: 352px;
+      top: 0;
+      height: 64px;
+      display: flex;
+      align-items: center;
+      gap: 32px;
+    }
+    #hero-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 16px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      color: #eef4ee;
+    }
+    #hero-mark {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      background: #0d0d0d;
+      border: 1px solid rgba(238, 244, 238, 0.16);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: "Gelasio", serif;
+      font-size: 17px;
+      line-height: 1;
+      color: #eef4ee;
+    }
+    #hero-links {
+      display: flex;
+      align-items: center;
+      gap: 30px;
+      margin-left: 44px;
+      font-size: 14px;
+      color: #b9c6bb;
+    }
+    #hero-nav-right {
+      margin-left: auto;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    #hero-search {
+      width: 36px;
+      height: 36px;
+      border-radius: 9999px;
+      border: 1px solid rgba(238, 244, 238, 0.12);
+      background: rgba(238, 244, 238, 0.04);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    #hero-cta-nav {
+      height: 36px;
+      padding: 0 16px;
+      border-radius: 9999px;
+      background: #e50914;
+      color: #fff;
+      font-size: 13.5px;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* ---------- hero copy ---------- */
+    #hero-copy {
+      position: absolute;
+      left: 352px;
+      top: 158px;
+      width: 640px;
+    }
+    #hero-eyebrow {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 12.5px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: #7f9184;
+    }
+    #hero-eyebrow-rule {
+      width: 32px;
+      height: 1px;
+      background: #7ee068;
+      transform-origin: left center;
+    }
+    #hero-title {
+      margin-top: 22px;
+      font-family: "Gelasio", Georgia, serif;
+      font-weight: 400;
+      font-size: 92px;
+      line-height: 0.92;
+      letter-spacing: -0.045em;
+      color: #eef4ee;
+    }
+    #hero-title .h-line {
+      display: block;
+      padding-bottom: 0.06em;
+    }
+    #hero-title .h-line-2 {
+      color: #7ee068;
+    }
+    #hero-lede {
+      margin-top: 26px;
+      width: 500px;
+      font-size: 17px;
+      line-height: 1.55;
+      letter-spacing: -0.01em;
+      color: #cfdbd1;
+    }
+    #hero-lede .h-ln {
+      display: block;
+    }
+    #hero-actions {
+      margin-top: 36px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    #hero-cta {
+      height: 48px;
+      padding: 0 28px;
+      border-radius: 10px;
+      background: #e50914;
+      color: #fff;
+      font-size: 15px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      transform-origin: left center;
+    }
+    #hero-cta-ghost {
+      height: 48px;
+      padding: 0 24px;
+      border-radius: 10px;
+      border: 1px solid rgba(238, 244, 238, 0.16);
+      background: rgba(238, 244, 238, 0.03);
+      color: #eef4ee;
+      font-size: 15px;
+      display: flex;
+      align-items: center;
+    }
+    #hero-foot {
+      margin-top: 26px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13.5px;
+      color: #7f9184;
+    }
+
+    /* ---------- figure ---------- */
+    #hero-figure {
+      position: absolute;
+      left: 1076px;
+      top: 54px;
+      width: 844px;
+      height: 1024px;
+      overflow: hidden;
+      -webkit-mask-image: radial-gradient(76% 68% at 46% 40%, #000 46%, rgba(0, 0, 0, 0) 92%);
+      mask-image: radial-gradient(76% 68% at 46% 40%, #000 46%, rgba(0, 0, 0, 0) 92%);
+    }
+    #hero-figure-inner {
+      position: absolute;
+      inset: 0;
+    }
+    #hero-figure img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: 50% 34%;
+    }
+    #hero-figure-glow {
+      position: absolute;
+      left: 148px;
+      top: 190px;
+      width: 230px;
+      height: 250px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(126, 224, 104, 0.5) 0%, rgba(126, 224, 104, 0) 68%);
+      mix-blend-mode: screen;
+      filter: blur(4px);
+    }
+    #hero-band {
+      position: absolute;
+      left: 352px;
+      width: 1216px;
+      top: 924px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-top: 1px solid rgba(238, 244, 238, 0.1);
+      padding-top: 18px;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 13px;
+      letter-spacing: 0.06em;
+      color: #7f9184;
+    }
+    #hero-band b {
+      font-weight: 400;
+      color: #cfdbd1;
+    }
+  </style>
+
+  <div id="hero" data-composition-id="hero" data-width="1920" data-height="1080">
+    <div id="hero-stage">
+      <div id="hero-vignette"></div>
+
+      <div id="hero-figure">
+        <div id="hero-figure-inner">
+          <img id="hero-figure-img" src="assets/agent.webp" alt="The Omega AI agent, a hooded figure with a glowing green visor" />
+          <div id="hero-figure-glow"></div>
+        </div>
+      </div>
+
+      <div id="hero-nav">
+        <div id="hero-nav-inner">
+          <div id="hero-brand">
+            <span id="hero-mark">&#937;</span>
+            <span>Omega AI</span>
+          </div>
+          <div id="hero-links">
+            <span>Features</span><span>How it works</span><span>Who it's for</span><span>Access</span><span>FAQ</span>
+          </div>
+          <div id="hero-nav-right">
+            <div id="hero-search">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#9aa89c" stroke-width="2" stroke-linecap="round">
+                <circle cx="11" cy="11" r="8" /><path d="m21 21-4.34-4.34" />
+              </svg>
+            </div>
+            <div id="hero-cta-nav">
+              <span>Open the workspace</span>
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M5 12h14M13 6l6 6-6 6" />
+              </svg>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="hero-band">
+        <span>Omega agent / <b>01</b></span>
+        <span>The research agent works in your browser.</span>
+      </div>
+
+      <div id="hero-copy">
+        <p id="hero-eyebrow"><span id="hero-eyebrow-rule"></span><span id="hero-eyebrow-text">A research desk, not a signal service.</span></p>
+
+        <h1 id="hero-title">
+          <span class="h-line"><span class="h-w">Your</span> <span class="h-w">personal</span></span>
+          <span class="h-line h-line-2"><span class="h-w">trading</span> <span class="h-w">agent</span></span>
+        </h1>
+
+        <p id="hero-lede">
+          <span class="h-w">Omega</span> <span class="h-w">AI</span> <span class="h-w">turns</span> <span class="h-w">finance</span>
+          <span class="h-w">questions</span> <span class="h-w">into</span> <span class="h-w">research</span> <span class="h-w">reports,</span>
+          <span class="h-w">runnable</span> <span class="h-w">backtests</span> <span class="h-w">and</span> <span class="h-w">paper</span>
+          <span class="h-w">portfolios.</span> <span class="h-w">Authorize</span> <span class="h-w">a</span> <span class="h-w">supported</span>
+          <span class="h-w">broker</span> <span class="h-w">and</span> <span class="h-w">it</span> <span class="h-w">can</span> <span class="h-w">also</span>
+          <span class="h-w">execute</span> <span class="h-w">live</span> <span class="h-w">trades</span> <span class="h-w">—</span>
+          <span class="h-w">inside</span> <span class="h-w">a</span> <span class="h-w">mandate</span> <span class="h-w">you</span> <span class="h-w">set</span>
+          <span class="h-w">and</span> <span class="h-w">can</span> <span class="h-w">halt,</span> <span class="h-w">with</span> <span class="h-w">your</span>
+          <span class="h-w">funds</span> <span class="h-w">staying</span> <span class="h-w">at</span> <span class="h-w">the</span> <span class="h-w">broker.</span>
+        </p>
+
+        <div id="hero-actions">
+          <div id="hero-cta">
+            <span>Open the workspace</span>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M5 12h14M13 6l6 6-6 6" />
+            </svg>
+          </div>
+          <div id="hero-cta-ghost">Browse charts</div>
+        </div>
+
+        <div id="hero-foot">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#7f9184" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 3l7 3v6c0 4.2-2.9 7.5-7 9-4.1-1.5-7-4.8-7-9V6z" />
+          </svg>
+          <span>Open source under the MIT licence. No account required.</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    const words = gsap.utils.toArray("#hero-title .h-w");
+
+    tl.fromTo("#hero-vignette", { opacity: 0, scale: 1.05 }, { opacity: 1, scale: 1, duration: 1.1, ease: "power3.out" }, 0);
+
+    // the portrait is already on screen at 0: it is the film's thumbnail
+    tl.fromTo("#hero-figure", { opacity: 1, y: 18, scale: 1.05 }, { opacity: 1, y: 0, scale: 1, duration: 1.35, ease: "power4.out" }, 0);
+    tl.fromTo("#hero-figure-inner", { scale: 1.06 }, { scale: 1, duration: 2.8, ease: "power2.out" }, 0);
+    tl.fromTo("#hero-figure-glow", { opacity: 0, scale: 0.7 }, { opacity: 1, scale: 1, duration: 1.1, ease: "power2.out" }, 1.15);
+
+    tl.fromTo("#hero-nav-inner > *", { opacity: 0, y: -8 }, { opacity: 1, y: 0, duration: 0.5, stagger: 0.07, ease: "power3.out" }, 0.06);
+
+    tl.fromTo("#hero-eyebrow-rule", { scaleX: 0 }, { scaleX: 1, duration: 0.4, ease: "expo.out" }, 0.3);
+    tl.fromTo("#hero-eyebrow-text", { opacity: 0, filter: "blur(6px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.4, ease: "power3.out" }, 0.38);
+
+    tl.fromTo(
+      words,
+      { opacity: 0, filter: "blur(9px)", y: 16 },
+      { opacity: 1, filter: "blur(0px)", y: 0, duration: 0.55, stagger: 0.075, ease: "expo.out" },
+      0.5,
+    );
+
+    tl.fromTo(
+      "#hero-lede .h-w",
+      { opacity: 0, filter: "blur(5px)" },
+      { opacity: 1, filter: "blur(0px)", duration: 0.4, stagger: 0.02, ease: "power2.out" },
+      1.05,
+    );
+    tl.fromTo("#hero-band", { opacity: 0 }, { opacity: 1, duration: 0.6, ease: "power2.out" }, 1.35);
+
+    tl.fromTo("#hero-cta", { opacity: 0, scale: 0.94, y: 10 }, { opacity: 1, scale: 1, y: 0, duration: 0.6, ease: "expo.out" }, 1.44);
+    tl.fromTo("#hero-cta-ghost", { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.5, ease: "power3.out" }, 1.54);
+    tl.fromTo("#hero-foot", { opacity: 0 }, { opacity: 1, duration: 0.5, ease: "power2.out" }, 1.7);
+
+    // brief sheen across the primary button, then the exit
+    tl.fromTo("#hero-cta", { backgroundColor: "#e50914" }, { backgroundColor: "#ff1a22", duration: 0.18, yoyo: true, repeat: 1 }, 4.4);
+
+    tl.to("#hero-copy", { opacity: 0, filter: "blur(10px)", duration: 0.5, ease: "power2.in" }, 7.35);
+    tl.to("#hero-figure", { opacity: 0, scale: 1.05, filter: "blur(10px)", duration: 0.55, ease: "power2.in" }, 7.4);
+    tl.to("#hero-nav, #hero-band", { opacity: 0, duration: 0.4, ease: "power2.in" }, 7.4);
+
+    window.__timelines["hero"] = tl;
+  </script>
+</template>

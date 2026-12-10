@@ -244,7 +244,7 @@ export function StrategyResearchDashboard({ run }: { run: RunData }) {
           <div className="mt-4 flex max-w-4xl flex-wrap items-center gap-2">
             <h2 className="text-2xl font-semibold leading-tight tracking-[-0.025em] text-foreground md:text-[30px]">{identity.title}</h2>
             {identity.strategyInferred && (
-              <span className="inline-flex items-center gap-1 rounded-full border border-primary/30 bg-primary/10 px-2 py-0.5 text-[11px] text-primary">
+              <span className="inline-flex items-center gap-1 rounded-full border border-brand/30 bg-brand/10 px-2 py-0.5 text-[11px] text-brand">
                 {t("runDashboard.strategyInferred")}
               </span>
             )}

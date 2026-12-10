@@ -1,0 +1,49 @@
+{
+  "brand": "Omega AI",
+  "tagline": "A decision you can defend",
+  "brief": "A local-first trading research desk: ask a market question, run a deterministic backtest, inspect the evidence and rehearse a paper trade. Quiet, exact and inspectable — the opposite of a black-box trading bot.",
+  "adjectives": [
+    "quiet",
+    "exact",
+    "inspectable",
+    "decisive",
+    "dense"
+  ],
+  "criteria": "Success: one shape that reads at 16 px, carries no colour dependency, and comes from the product rather than from the letter.",
+  "mockups": [
+    "terminal",
+    "app-icon",
+    "website",
+    "favicon-tab",
+    "business-card",
+    "social"
+  ],
+  "nav": [
+    "Markets",
+    "Evidence",
+    "Docs"
+  ],
+  "brand_color": "#e50914",
+  "greyscale": false,
+  "designer": "Omega AI",
+  "round": 1,
+  "concepts": [
+    {
+      "name": "Entry",
+      "symbol": "mark.svg",
+      "lockup": "lockup-horizontal.svg",
+      "idea": "A rounded plate with one square punched out of it, and the decision sitting in the hole.",
+      "rationale": [
+        "The hole is structure, so the mark holds in one colour and reversed",
+        "The red core is the only colour in the mark, and it is the signal",
+        "One plate, one hole, one core: nothing to redraw at 16 px"
+      ]
+    }
+  ],
+  "recommendation": "Entry is the mark: the only direction that tested clean at 16 px, in one colour and reversed, and the only one whose silhouette survives as an app icon.",
+  "next_steps": [
+    "Mark is live in the app shell, favicon and PWA icons",
+    "Masters, lockups, icon set and guidelines are in design/logos-v3",
+    "Next: motion (the slice opening) and the cut reused as a container shape"
+  ]
+}

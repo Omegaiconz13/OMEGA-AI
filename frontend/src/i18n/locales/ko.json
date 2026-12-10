@@ -583,7 +583,7 @@
     "clearApiKey": "저장된 API 키 삭제",
     "channels": {
       "title": "IM 채널",
-      "description": "채팅 어댑터를 Web UI와 CLI가 사용하는 동일한 Vibe-Trading 세션 런타임에 연결합니다.",
+      "description": "채팅 어댑터를 Web UI와 CLI가 사용하는 동일한 Omega AI 세션 런타임에 연결합니다.",
       "runtime": "런타임",
       "running": "실행 중",
       "stopped": "중지됨",
@@ -873,7 +873,7 @@
           },
           "token_issue_secret": {
             "label": "토큰 발급 시크릿",
-            "help": "토큰 발급 경로가 요구하는 Bearer 시크릿입니다(Authorization: Bearer 또는 X-Vibe-Trading-Auth). 서버 측에만 저장되며 브라우저로 반환되지 않습니다."
+            "help": "토큰 발급 경로가 요구하는 Bearer 시크릿입니다(Authorization: Bearer 또는 X-Omega-AI-Auth). 서버 측에만 저장되며 브라우저로 반환되지 않습니다."
           },
           "token_ttl_s": {
             "label": "발급 토큰 TTL(초)",
@@ -1096,7 +1096,7 @@
           "step3": "위의 IMAP/SMTP 자격 증명을 입력하고 보낸 사람 주소를 설정한 뒤, 본인 주소를 ‘허용 발신자’에 추가합니다.",
           "step4": "‘연결 테스트’를 클릭합니다. IMAP 로그인, 메일함 폴더, SMTP 로그인을 차례로 점검합니다.",
           "step5": "‘동의 승인’을 체크하고 채널을 활성화하면 DKIM/SPF 검증을 통과한 발신자에게 자동 답장이 전달됩니다.",
-          "docsLabel": "Vibe-Trading 문서 열기"
+          "docsLabel": "Omega AI 문서 열기"
         },
         "websocket": {
           "title": "WebSocket 설정 가이드",
@@ -1106,7 +1106,7 @@
           "step3": "클라이언트는 ws://host:port/path?client_id=...&token=... 으로 연결합니다.",
           "step4": "채널 실행 중에 저장하면 서버가 핫 스왑됩니다. 연결된 클라이언트(이 웹 UI 채팅 포함)는 잠시 끊겼다가 자동으로 다시 연결됩니다.",
           "step5": "‘연결 테스트’를 클릭하면 SSL 인증서/키 자료와 주소 사용 가능 여부를 로컬에서 검증합니다.",
-          "docsLabel": "Vibe-Trading 문서 열기"
+          "docsLabel": "Omega AI 문서 열기"
         },
         "feishu": {
           "title": "Feishu / Lark 봇 설정 가이드",
@@ -2205,7 +2205,6 @@
       "send": "보내기",
       "thinking": "Nineth가 작업 중…",
       "runFailed": "Nineth가 해당 요청을 완료하지 못했습니다.",
-      "disclaimer": "Nineth는 실수할 수 있습니다. 거래 전 중요한 결과를 확인하세요.",
       "openFull": "전체 채팅 열기",
       "sessionTitle": "Nineth — 차트",
       "suggestion1": "BTCUSDT에서 20일 브레이크아웃(1R 손절)을 백테스트해줘",
@@ -2262,6 +2261,40 @@
       "noReplayData": "리플레이용 차트 데이터가 준비되지 않았습니다.",
       "panelTabs": "차트 도구",
       "customScript": "사용자 지정 Pine 스크립트"
+    },
+    "studio": {
+      "addToChart": "Add to chart",
+      "chartScripts": "On this chart",
+      "chartTab": "On chart",
+      "delete": "Delete script",
+      "duplicate": "Duplicate script",
+      "equity": "Equity",
+      "flat": "Flat",
+      "hide": "Hide",
+      "hideScript": "Hide script",
+      "indicator": "Indicator",
+      "netPnl": "Net P&L",
+      "newScript": "New script",
+      "noChartScripts": "No Pine scripts on this chart yet. Run one from the editor or add one from the library.",
+      "openInEditor": "Open in editor",
+      "openPnl": "Open P&L",
+      "planTab": "Trade plan",
+      "position": "Position",
+      "removeFromChart": "Remove from chart",
+      "removeScript": "Remove script",
+      "save": "Save",
+      "saved": "Saved",
+      "scriptDeclaration": "The script needs an indicator() or strategy() declaration.",
+      "scriptEmpty": "Write a script first.",
+      "scriptImports": "Imports are not available in this studio: {{libraries}}",
+      "scriptLabel": "Script",
+      "show": "Show",
+      "showScript": "Show script",
+      "strategy": "Strategy",
+      "unsavedChanges": "Unsaved changes",
+      "unsavedScript": "Unsaved script",
+      "updateScript": "Update",
+      "created": "Created a new script"
     }
   },
   "toolProgress": {
@@ -2476,6 +2509,7 @@
       "fxFresh": "USD/CNY {{rate}} · 참고 환율",
       "fxCached": "USD/CNY {{rate}} · 캐시된 환율",
       "manageAccounts": "계좌 관리",
+      "export": "내보내기",
       "exportCsv": "CSV 내보내기",
       "refreshAll": "전체 새로고침",
       "refreshing": "새로고침 중",
@@ -3055,7 +3089,17 @@
     "marketOpen": "TradingView에서 열기",
     "marketAttribution": "차트 제공: TradingView",
     "marketDelayed": "시장 데이터는 지연될 수 있습니다.",
-    "marketPrivacy": "시장 위젯은 기본적으로 켜져 있습니다. 활성화된 동안 TradingView가 iframe을 로드하고 자체 쿠키를 설정할 수 있습니다. '필수만'을 선택하면 iframe이 제거되고 타사 요청이 중단됩니다. 쿠키 설정에서 언제든지 변경할 수 있습니다.",
+    "marketEyebrow": "시장",
+    "marketCoverage": "지수 · 외환 · 암호화폐",
+    "marketTapeTitle": "TradingView 티커 테이프",
+    "marketChartTitle": "TradingView S&P 500 ETF 차트",
+    "marketOverviewTitle": "TradingView 시장 개요",
+    "marketOffBadge": "필수 항목만",
+    "marketOffTitle": "이 기기에서는 시장 위젯이 꺼져 있습니다.",
+    "marketOffBody": "이 기기는 필수 항목만 사용하도록 설정되어 있어 TradingView 티커와 차트를 요청하지 않습니다. 다시 켜면 라이브 iframe을 불러오고 TradingView가 자체 쿠키를 설정할 수 있게 됩니다.",
+    "marketOffEnable": "시장 위젯 켜기",
+    "marketOffPolicy": "쿠키 정책 읽기",
+    "marketOffFootnote": "차트 제공 TradingView · 지연 데이터",
     "audienceEyebrow": "누구를 위한 것인가",
     "sectionAudience": "실제로 일하는 방식에 맞춰 설계",
     "audience1Title": "스윙 트레이더",
@@ -3067,6 +3111,8 @@
     "accessEyebrow": "이용 방법",
     "sectionAccess": "무료, 오픈, 그리고 당신의 것",
     "accessNote": "좌석 라이선스도, 시작하기 위한 키도 없습니다.",
+    "accessPull": "당신의 키. 당신의 워크스페이스. 당신의 결정.",
+    "accessPullBody": "좌석 라이선스도, 계정도 필요 없으며 명시적으로 승인하지 않는 한 브로커 주문도 전송되지 않습니다. 이 데스크는 당신이 통제하는 소프트웨어이지, 당신을 통제하는 서비스가 아닙니다.",
     "access1Title": "오픈 소스",
     "access1Body": "MIT 라이선스로 언제나 무료입니다. 에이전트, 백테스터, 차트, 전략 스토어가 모두 지금 읽을 수 있는 하나의 저장소에 있습니다.",
     "access2Title": "내 API 키 가져오기",
@@ -3165,7 +3211,6 @@
     }
   },
   "journal": {
-    "badge": "워크스페이스",
     "title": "매매 일지",
     "subtitle": "모든 체결을 한 장부에: 왕복 사이클, 지표, 그리고 에이전트가 읽을 수 있는 매매 일지.",
     "importCta": "CSV 가져오기",

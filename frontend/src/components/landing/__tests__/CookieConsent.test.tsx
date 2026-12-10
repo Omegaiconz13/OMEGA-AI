@@ -19,7 +19,7 @@ describe("cookie consent", () => {
     expect(screen.getByRole("heading", { name: "Market widgets are on by default" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Essential only" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Keep market widgets" })).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "cookie policy" })).toHaveAttribute("href", "/cookies");
+    expect(screen.getByRole("link", { name: "Cookie policy" })).toHaveAttribute("href", "/cookies");
   });
 
   it("stores essential-only and disappears", () => {

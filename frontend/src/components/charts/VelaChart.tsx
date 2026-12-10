@@ -2,10 +2,13 @@ import { useEffect, useRef } from "react";
 import { VelaWorkspace } from "@luxalgo/vela/workspace";
 import type { LocalePack } from "@luxalgo/vela";
 import { registerLocale } from "@luxalgo/vela/plugin";
-import { PineWorkerEngine } from "@luxalgo/vela-pinets";
+import { buildPineManifest, createPineEngine } from "./pineIndicators";
 import { VibeProvider, intervalToVelaTimeframe, velaTimeframeToInterval } from "./VibeProvider";
+import { BinanceCryptoProvider } from "./BinanceCryptoProvider";
 import { ensureWatchlistPanel, removeWatchlistPanel, setWatchlistCurrentSymbol, setWatchlistPick } from "./VelaWatchlistPanel";
 import { ensureNinethPanel, removeNinethPanel } from "./NinethPanel";
+import { ensureTemplatesPanel, removeTemplatesPanel, setTemplatesWorkspace } from "./VelaTemplatesPanel";
+import { ensureAlertsPanel, removeAlertsPanel, setAlertsCurrentSymbol, setAlertsWorkspace } from "./VelaAlertsPanel";
 import { ensureReplayAction } from "./VelaReplayAction";
 
 type LocaleModule = { default: LocalePack };
@@ -82,6 +85,8 @@ export function VelaChart({
     // symbol.
     ensureWatchlistPanel();
     ensureNinethPanel();
+    ensureTemplatesPanel();
+    ensureAlertsPanel();
     ensureReplayAction();
     setWatchlistPick((ticker) => {
       const active = wsRef.current?.active;
@@ -95,8 +100,24 @@ export function VelaChart({
       // chrome labels read `NASDAQ:AAPL`, not the app's name.
       symbol: initial.symbol,
       timeframe: intervalToVelaTimeframe(initial.interval),
-      providers: { vibe: () => new VibeProvider([initial.symbol]) },
-      engines: { pine: () => new PineWorkerEngine() },
+      // Crypto streams live and keyless from Binance: REST history plus the
+      // kline WebSocket pushes every tick into the forming candle. Stocks,
+      // ETFs, indices and FX keep routing through the app's own gateway.
+      // Registration order is the routing priority, and the crypto provider
+      // answers its symbol index from the app catalog (see
+      // `BinanceCryptoProvider`), so a bare `BTCUSDT` lands on Binance.
+      providers: {
+        binance: () => new BinanceCryptoProvider(),
+        vibe: () => new VibeProvider([initial.symbol]),
+      },
+      // Linked panes: moving the crosshair on one cell ghosts the same time on
+      // every cell, and a timeframe switch applies to all of them. A BTC grid
+      // therefore reads as one market on one clock.
+      sync: { crosshair: true, timeframe: true },
+      // One Pine engine per cell, and the catalog as a manifest so the shell's
+      // own Indicators picker lists it (`enabled: false`: nothing auto-adds).
+      engines: { pine: createPineEngine },
+      indicators: buildPineManifest(),
       timeframes: ["1", "5", "15", "30", "60", "240", "1D", "W", "1M"],
       topbar: {
         left: ["symbol", "compare", "timeframes", "style", "layout", "indicators", "undo-redo"],
@@ -112,12 +133,18 @@ export function VelaChart({
       },
     });
     wsRef.current = ws;
+    // Templates read and write the whole workspace document, so they need the
+    // live workspace, not just the active chart; alerts report firings through
+    // its toast surface.
+    setTemplatesWorkspace(ws);
+    setAlertsWorkspace(ws);
     mountedRef.current = true;
 
     // URL params beat the persisted workspace state on every boot; persist
     // restores synchronously, so the restored market is already live here.
     const boot = { symbol: initial.symbol, interval: initial.interval };
     pushedRef.current = boot;
+    setAlertsCurrentSymbol(boot.symbol);
     const bootActive = ws.active;
     bootActive?.chart.renderer.set("countdown", true);
     if (bootActive && velaSymbolTicker(bootActive.symbol) !== boot.symbol) {
@@ -139,6 +166,7 @@ export function VelaChart({
       };
       reportedRef.current = market;
       setWatchlistCurrentSymbol(market.symbol);
+      setAlertsCurrentSymbol(market.symbol);
       // A report that merely echoes what we pushed needs no URL rewrite.
       if (!sameMarket(market, pushedRef.current)) report(market.symbol, market.interval);
     });
@@ -147,8 +175,13 @@ export function VelaChart({
       mountedRef.current = false;
       wsRef.current = null;
       setWatchlistPick(null);
+      setTemplatesWorkspace(null);
+      setAlertsWorkspace(null);
+      setAlertsCurrentSymbol(null);
       removeWatchlistPanel();
       removeNinethPanel();
+      removeTemplatesPanel();
+      removeAlertsPanel();
       ws.destroy();
     };
   }, []);

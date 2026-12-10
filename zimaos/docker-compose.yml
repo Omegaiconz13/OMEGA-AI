@@ -154,9 +154,9 @@ x-casaos:
   port_map: "8899"
   scheme: http
   title:
-    en_us: Vibe-Trading
+    en_us: Omega AI
   tagline:
     en_us: Natural-language finance research agent with backtesting
     pt_br: Agente de pesquisa financeira com backtesting
   description:
-    en_us: Vibe-Trading with optional Brazilian dataset sync.
+    en_us: Omega AI with optional Brazilian dataset sync.

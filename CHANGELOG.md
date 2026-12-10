@@ -1,6 +1,6 @@
 # Changelog
 
-All notable changes to Vibe-Trading are documented in this file.
+All notable changes to Omega AI are documented in this file.
 This project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
@@ -646,7 +646,7 @@ Upgrading:
 - **The agent kernel is rebuilt in layers** (#2398). `src/kernel/` holds the
   generic loop, tool runner, contracts and events, kept free of product code by
   an import test; `src/agent/runtime.py` composes it; `src/product/` holds
-  Vibe-Trading's rules (instrument identity, tool policy, replay, artifacts,
+  Omega AI's rules (instrument identity, tool policy, replay, artifacts,
   goals, usage, pacing, write targets, skills and instructions); `src/session/`
   owns the thread, replay, queued input, compaction, attempts and restart
   recovery. The CLI's `cli/_legacy.py` (6,800 lines in 0.1.19) is split into
@@ -3319,7 +3319,7 @@ Claude Code login, and the Web UI adds Persian and Turkish for 11 languages.
 - **A `claude-cli` provider that runs on the local Claude Code login**
   (#1804, closes #1800, thanks @alexwan02). Each turn runs one
   `claude -p --restricted --strict-mcp-config --tools ""` subprocess that only
-  picks the next step (call tools or answer); Vibe-Trading executes the tools
+  picks the next step (call tools or answer); Omega AI executes the tools
   itself, so the evidence ledger, the grounding gate and swarm delivery checks
   run as they do for any other provider. No API key is needed.
   `CLAUDE_CLI_DENY_TOOL_PREFIXES` (default `trading_,etoro_`) hides tools from

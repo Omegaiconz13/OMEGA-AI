@@ -114,12 +114,12 @@ export function SidebarNavigation({
         {groups(collapsed)}
         {!collapsed && (
           <button type="button" onClick={() => setShowAllGroups((open) => !open)} aria-expanded={showAllGroups}
+            aria-label={showAllGroups ? t("layout.showLess") : t("navigation.groups.more")}
             title={showAllGroups ? t("layout.showLess") : t("navigation.groups.more")}
-            className="mt-1 hidden min-h-9 w-full items-center gap-2 rounded-md px-3 text-xs text-muted-foreground transition-colors hover:bg-muted/60 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring md:flex">
+            className="mt-1 hidden min-h-9 w-full justify-center rounded-md p-2 text-muted-foreground transition-colors hover:bg-muted/60 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring md:flex">
             {showAllGroups
               ? <ChevronUp className="size-3.5 shrink-0" aria-hidden="true" />
               : <ChevronDown className="size-3.5 shrink-0" aria-hidden="true" />}
-            <span>{showAllGroups ? t("layout.showLess") : t("navigation.groups.more")}</span>
           </button>
         )}
         <button ref={triggerRef} type="button" aria-label={t("navigation.menu")} title={t("navigation.menu")}

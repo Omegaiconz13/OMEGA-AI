@@ -1,0 +1,145 @@
+[a] Skip to main content
+[span] Omega AI
+[a] Features
+[a] How it works
+[a] Who it's for
+[a] Open the workspace
+[button] Search the site
+[a] Features
+[a] How it works
+[a] Who it's for
+[a] Open the workspace
+[a] Privacy and terms
+[p] A research desk, not a signal service.
+[span] Your personal
+[span] trading agent
+[p] Omega AI turns finance questions into research reports, runnable backtests and paper portfolios. Authorize a supported broker and it can also execute live trades — inside a mandate you set and can halt, with your funds staying at the broker.
+[a] Open the workspace
+[a] Browse charts
+[p] Open source under the MIT licence. No account required.
+[p] Omega agent / 01
+[p] The research agent works in your browser.
+[figcaption] The Omega AI agent, a hooded figure with a glowing green visor against a dark green background.
+[p] 01 /
+[p] Key features
+[h2] What Omega AI offers
+[h3] Market research
+[li] Explore prices, filings and ETF holdings.
+[li] Value companies with DCF and peer multiples.
+[li] Track earnings and schedule a premarket brief.
+[h3] Research teams
+[li] Preset research teams for equities, quant, crypto and risk.
+[li] Follow the bull case, the bear case and the risk review.
+[li] Assign research tasks in the workspace.
+[h3] Quant lab
+[li] Benchmark alphas across five libraries.
+[li] Backtest across markets and test out of sample.
+[li] Model options payoffs, Greeks and portfolio risk.
+[h3] Trading & portfolio
+[li] Broker connectors with per-broker permissions.
+[li] Track paper fills or set limits for supported live trades.
+[li] Replay your own trading rules with Shadow Account.
+[h3] Strategy Replay
+[p] Trade journal analyzer + Shadow Account — extract your rules, backtest them, attribute PnL delta
+[h3] Grounded answers
+[p] Every answer names the data it read — provider, interval, engine.
+[h3] Works out of the box
+[p] Most data sources need no key at all. Add your own in Settings when a source asks for one.
+[h3] Vela-grade charts
+[p] Indicators, watchlists, object tree and bar replay on live data.
+[p] 02 /
+[p] From question to evidence
+[h2] How it works
+[h3] Plan
+[p] Name the market, the date range and the benchmark. The agent turns the prompt into a research plan.
+[h3] Ground
+[p] It fetches historical bars and checks the source and dates before interpreting anything.
+[h3] Execute
+[p] The strategy code is written and the backtest runs; the run keeps the strategy, the trades and the equity curve.
+[h3] Validate
+[p] Compare against buy-and-hold. Inspect turnover, drawdown and validation warnings alongside the return.
+[h3] Revisit
+[p] Reopen the saved run, or save a dated conclusion with its evidence and revise it when the case changes.
+[p] 03 / Operating principles
+[blockquote] Every number names its source. Every order waits for a person.
+[h3] Source first
+[p] A result without its provider, window and assumptions is not finished. The desk keeps the evidence attached.
+[h3] Human in command
+[p] Research can propose a trade. Nothing reaches a broker until you connect one and approve the order yourself.
+[h3] Built for your browser
+[p] Your workspace is private to your deployment. Model requests go only to the provider you configure.
+[p] 04 / Market
+[h2] Start from the market, not the model
+[p] Before the memo, there is the tape. The quotes and chart are TradingView's free widgets; they run live by default. Choose essential-only in the cookie controls to remove them. Take the same question into the workspace with the source, window and assumptions attached.
+[a] Open the chart workspace
+[p] Market widgets are on by default. While they are enabled, TradingView loads the iframes and may set its own cookies; choose essential-only to remove the iframes and stop the third-party requests. You can change this at any time in the cookie controls.
+[span] S&P 500 · SPY
+[span] 1D · TradingView
+[a] Chart by TradingView
+[span] Market data may be delayed.
+[span] Indices · Forex · Crypto
+[span] TradingView
+[p] 05 /
+[p] Who it's for
+[h2] Built for the way people actually work
+[h3] The swing trader
+[p] Turn a rule you half-remember into a backtest you can read. Describe the entry, the stop and the timeframe; the agent writes the code and runs it on real market data.
+[h3] The quant developer
+[p] Bring your own strategy as Python or Pine. The agent checks it, runs it across markets, and hands back the equity curve with the numbers behind it.
+[h3] The research desk
+[p] Compare ideas side by side, keep the evidence, and let scheduled runs refresh the same question every morning without anyone watching.
+[p] 06 /
+[p] Access
+[h2] Free, open, and yours
+[p] No seat licences and no key required to start.
+[p] Your keys. Your workspace. Your call.
+[p] No seat licence, no account, and no broker order without your explicit approval. The desk is software you control, not a service that controls you.
+[h3] Open source
+[p] MIT licensed. The agent, the backtester, the charts and the strategy store all live in one repository you can read today.
+[h3] Bring your own keys
+[p] Use the data sources and model providers you already pay for. Many providers work with no key at all; add yours in Settings when a source asks for one.
+[h3] Paper before live
+[p] Research, backtests and paper trades by default. Nothing reaches a broker until you connect one and approve the order yourself.
+[p] 07 /
+[p] Questions
+[h2] What people ask before the first run
+[summary] Do I need API keys?
+[dd] Many data sources work without keys. Add your own in Settings for the providers that require one.
+[summary] Will it trade real money?
+[dd] Only within a mandate you set. Research, backtests and paper trades run by default; a supported broker can execute live trades under your limits, and the kill switch halts everything. Your funds stay with the broker.
+[summary] Can I use it in my browser?
+[dd] Yes. Open the workspace in any modern browser; no install is required. The project remains open source under the MIT licence.
+[summary] Which markets are covered?
+[dd] US, China A-shares, Hong Kong, UK, Europe, Japan, Korea, India, Taiwan, Canada, Brazil, crypto, forex, futures and macro. Each chart lists the sources behind it.
+[h3] Still have a question?
+[p] Open the workspace and ask — the agent answers from this project's own guides.
+[a] Ask the agent
+[h2] Start with a question
+[p] Open the workspace and describe the strategy you want to test. Keep the run, its source data and the assumptions that produced it.
+[a] Open the workspace
+[a] Browse charts
+[span] Omega AI
+[p] A research desk in your browser: an agent, a backtester and market data in one window.
+[h2] Workspace
+[a] Backtests
+[a] Strategy lab
+[a] Correlation
+[a] Technical report
+[a] Privacy policy
+[a] Terms of service
+[a] Cookie policy
+[a] Cookie settings
+[a] Refund policy
+[p] © 2026 Omega AI contributors
+[span] Copy link
+[a] Charts powered by Vela
+[p] Omega AI
+[p] is research and backtesting software. It is not investment advice and it is not a broker or adviser. Backtest results are simulations on historical data and do not predict future performance. Market data may be delayed or inaccurate. You are responsible for your own decisions.
+[h2] Market widgets are on by default
+[p] Omega sets no tracking cookies. TradingView market widgets load by default and may set their own cookies. Choose essential-only to remove the third-party requests. Read the
+[a] cookie policy
+[a] privacy policy
+[button] Essential only
+[button] Keep market widgets
+[p] You can change this at any time on the cookie policy page. The choice is stored on this device, not sent to us.
+[span] Contact

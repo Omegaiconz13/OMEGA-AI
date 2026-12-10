@@ -59,7 +59,6 @@
       "send": "ارسال",
       "thinking": "Nineth در حال کار است…",
       "runFailed": "Nineth نتوانست آن درخواست را کامل کند.",
-      "disclaimer": "Nineth ممکن است اشتباه کند. پیش از معامله، نتایج مهم را بررسی کنید.",
       "openFull": "گفت‌وگوی کامل",
       "sessionTitle": "Nineth — نمودارها",
       "suggestion1": "روی BTCUSDT شکست ۲۰ روزه با حد ضرر ۱R بک‌تست کن",
@@ -116,6 +115,40 @@
       "noReplayData": "داده نمودار هنوز برای بازپخش آماده نیست.",
       "panelTabs": "ابزارهای نمودار",
       "customScript": "اسکریپت Pine سفارشی"
+    },
+    "studio": {
+      "addToChart": "Add to chart",
+      "chartScripts": "On this chart",
+      "chartTab": "On chart",
+      "delete": "Delete script",
+      "duplicate": "Duplicate script",
+      "equity": "Equity",
+      "flat": "Flat",
+      "hide": "Hide",
+      "hideScript": "Hide script",
+      "indicator": "Indicator",
+      "netPnl": "Net P&L",
+      "newScript": "New script",
+      "noChartScripts": "No Pine scripts on this chart yet. Run one from the editor or add one from the library.",
+      "openInEditor": "Open in editor",
+      "openPnl": "Open P&L",
+      "planTab": "Trade plan",
+      "position": "Position",
+      "removeFromChart": "Remove from chart",
+      "removeScript": "Remove script",
+      "save": "Save",
+      "saved": "Saved",
+      "scriptDeclaration": "The script needs an indicator() or strategy() declaration.",
+      "scriptEmpty": "Write a script first.",
+      "scriptImports": "Imports are not available in this studio: {{libraries}}",
+      "scriptLabel": "Script",
+      "show": "Show",
+      "showScript": "Show script",
+      "strategy": "Strategy",
+      "unsavedChanges": "Unsaved changes",
+      "unsavedScript": "Unsaved script",
+      "updateScript": "Update",
+      "created": "Created a new script"
     }
   },
   "navigation": {
@@ -684,7 +717,7 @@
     "clearApiKey": "پاک‌کردن کلید API ذخیره‌شده",
     "channels": {
       "title": "کانال‌های IM",
-      "description": "آداپتورهای چت را به همان ران‌تایم نشست Vibe-Trading که Web UI و CLI استفاده می‌کنند متصل کنید.",
+      "description": "آداپتورهای چت را به همان ران‌تایم نشست Omega AI که Web UI و CLI استفاده می‌کنند متصل کنید.",
       "runtime": "ران‌تایم",
       "running": "در حال اجرا",
       "stopped": "متوقف",
@@ -974,7 +1007,7 @@
           },
           "token_issue_secret": {
             "label": "کلید محرمانه صدور توکن",
-            "help": "کلید Bearer لازم برای مسیر صدور توکن (Authorization: Bearer یا X-Vibe-Trading-Auth). در سرور ذخیره می‌شود و هرگز به مرورگر برگردانده نمی‌شود."
+            "help": "کلید Bearer لازم برای مسیر صدور توکن (Authorization: Bearer یا X-Omega-AI-Auth). در سرور ذخیره می‌شود و هرگز به مرورگر برگردانده نمی‌شود."
           },
           "token_ttl_s": {
             "label": "عمر توکن صادرشده (ثانیه)",
@@ -1197,7 +1230,7 @@
           "step3": "اعتبارنامه‌های IMAP و SMTP بالا را وارد کنید، نشانی فرستنده را تعیین و نشانی خودتان را به فرستندگان مجاز اضافه کنید.",
           "step4": "آزمون اتصال را بزنید؛ ورود IMAP، پوشه صندوق و ورود SMTP بررسی می‌شوند.",
           "step5": "گزینه رضایت داده شده را بزنید و کانال را فعال کنید؛ پاسخ خودکار فقط به فرستندگانی می‌رسد که ایمیلشان از بررسی DKIM/SPF عبور کند.",
-          "docsLabel": "باز کردن مستندات Vibe-Trading"
+          "docsLabel": "باز کردن مستندات Omega AI"
         },
         "websocket": {
           "title": "راهنمای تنظیم WebSocket",
@@ -1207,7 +1240,7 @@
           "step3": "کلاینت‌ها را با ws://host:port/path?client_id=...&token=... متصل کنید.",
           "step4": "ذخیره هنگام اجرای کانال، سرور را درجا جایگزین می‌کند؛ کلاینت‌ها (از جمله گفتگوی این رابط وب) کوتاه‌مدت قطع و دوباره متصل می‌شوند.",
           "step5": "آزمون اتصال را بزنید؛ گواهی و کلید SSL و امکان استفاده از نشانی، محلی بررسی می‌شوند.",
-          "docsLabel": "باز کردن مستندات Vibe-Trading"
+          "docsLabel": "باز کردن مستندات Omega AI"
         },
         "feishu": {
           "title": "راه‌اندازی ربات Feishu / Lark",
@@ -2476,6 +2509,7 @@
       "fxFresh": "USD/CNY {{rate}} · نرخ مرجع",
       "fxCached": "USD/CNY {{rate}} · نرخ ذخیره‌شده",
       "manageAccounts": "مدیریت حساب‌ها",
+      "export": "خروجی",
       "exportCsv": "خروجی CSV",
       "refreshAll": "بازخوانی همه",
       "refreshing": "در حال بازخوانی",
@@ -3055,7 +3089,17 @@
     "marketOpen": "باز کردن در TradingView",
     "marketAttribution": "نمودار از TradingView",
     "marketDelayed": "داده‌های بازار ممکن است تأخیر داشته باشند.",
-    "marketPrivacy": "ویجت‌های بازار به‌صورت پیش‌فرض روشن هستند. تا زمانی که فعال‌اند، TradingView iframe‌ها را بارگذاری می‌کند و ممکن است کوکی‌های خودش را بگذارد؛ برای حذف iframe‌ها و توقف درخواست‌های شخص ثالث «فقط ضروری» را انتخاب کنید. هر زمان می‌توانید این را در تنظیمات کوکی تغییر دهید.",
+    "marketEyebrow": "بازار",
+    "marketCoverage": "شاخص‌ها · ارز · رمزارز",
+    "marketTapeTitle": "نوار قیمت TradingView",
+    "marketChartTitle": "نمودار TradingView برای S&P 500 ETF",
+    "marketOverviewTitle": "نمای کلی بازار TradingView",
+    "marketOffBadge": "فقط ضروری",
+    "marketOffTitle": "ویجت‌های بازار روی این دستگاه خاموش است.",
+    "marketOffBody": "این دستگاه روی «فقط ضروری» تنظیم شده است، بنابراین نوار و نمودار TradingView درخواست نمی‌شوند. روشن کردن دوباره آن‌ها iframeهای زنده را بارگذاری می‌کند و به TradingView اجازه می‌دهد کوکی‌های خودش را تنظیم کند.",
+    "marketOffEnable": "روشن کردن ویجت‌های بازار",
+    "marketOffPolicy": "سیاست کوکی را بخوانید",
+    "marketOffFootnote": "نمودار از TradingView · داده تأخیری",
     "audienceEyebrow": "مناسب چه کسانی است",
     "sectionAudience": "ساخته‌شده برای شیوهٔ واقعی کار",
     "audience1Title": "معامله‌گر سوئینگ",
@@ -3067,6 +3111,8 @@
     "accessEyebrow": "دسترسی",
     "sectionAccess": "رایگان، باز و متعلق به شما",
     "accessNote": "بدون لایسنس و بدون نیاز به کلید برای شروع.",
+    "accessPull": "کلیدهای شما. فضای کار شما. تصمیم شما.",
+    "accessPullBody": "بدون لایسنس، بدون حساب، و بدون سفارش کارگزاری تا زمانی که خودتان صریحاً تأیید نکنید. این میز کار نرم‌افزاری است که شما کنترلش می‌کنید، نه سرویسی که شما را کنترل کند.",
     "access1Title": "متن‌باز",
     "access1Body": "با مجوز MIT و رایگان برای همیشه. عامل، بک‌تستر، نمودارها و انبار استراتژی همه در یک مخزن‌اند که همین امروز می‌توانید بخوانیدشان.",
     "access2Title": "کلیدهای خودتان را بیاورید",
@@ -3165,7 +3211,6 @@
     }
   },
   "journal": {
-    "badge": "فضای کار",
     "title": "دفتر معاملات",
     "subtitle": "هر معامله در یک دفتر: چرخه‌های کامل، سنجه‌ها و روزنوشت‌هایی که ایجنت می‌خواند.",
     "importCta": "درون‌ریزی CSV",

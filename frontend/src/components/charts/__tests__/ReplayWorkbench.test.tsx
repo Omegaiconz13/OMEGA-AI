@@ -71,7 +71,8 @@ describe("ReplayWorkbench", () => {
     render(<ReplayWorkbench context={context} />);
     fireEvent.click(screen.getByRole("button", { name: "Library" }));
     fireEvent.change(screen.getByRole("searchbox", { name: "Search indicators" }), { target: { value: "rsi" } });
-    fireEvent.click(screen.getByRole("button", { name: "Edit example" }));
+    // "rsi" now matches several shelf entries; the first result is the plain RSI study.
+    fireEvent.click(screen.getAllByRole("button", { name: "Edit example" })[0]!);
     const editor = screen.getByRole("textbox", { name: "Pine Script editor" }) as HTMLTextAreaElement;
     expect(editor.value).toContain("ta.rsi");
     fireEvent.click(screen.getByRole("button", { name: "Run on chart" }));

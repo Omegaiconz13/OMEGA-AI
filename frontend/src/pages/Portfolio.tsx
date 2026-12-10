@@ -5,6 +5,7 @@ import { PageHeader } from "@/components/layout/PageHeader";
 import {
   AlertTriangle,
   CheckCircle2,
+  ChevronDown,
   Clock3,
   Database,
   Download,
@@ -148,6 +149,7 @@ export function Portfolio() {
   const [error, setError] = useState<string | null>(null);
   const [query, setQuery] = useState("");
   const [sourceFilter, setSourceFilter] = useState<string>("all");
+  const exportMenuRef = useRef<HTMLDetailsElement>(null);
 
   async function load() {
     setLoading(true);
@@ -353,19 +355,38 @@ export function Portfolio() {
           description={t("portfolio.page.subtitle")}
           actions={
             <>
+              <details ref={exportMenuRef} className="relative">
+                <summary className="inline-flex min-h-11 cursor-pointer list-none items-center gap-2 rounded-md border bg-card px-4 py-2 text-sm transition hover:bg-muted disabled:opacity-50 md:min-h-9 [&::-webkit-details-marker]:hidden">
+                  <Download className="h-4 w-4" />{t("portfolio.page.export")}
+                  <ChevronDown className="h-3.5 w-3.5 text-muted-foreground" aria-hidden="true" />
+                </summary>
+                <div className="absolute end-0 top-11 z-30 w-64 rounded-lg border bg-popover p-1 text-popover-foreground shadow-xl">
+                  <button
+                    onClick={() => { exportMenuRef.current?.removeAttribute("open"); void download(); }}
+                    disabled={!snapshot}
+                    className="flex w-full items-center gap-2 rounded-md px-3 py-2 text-start text-sm transition hover:bg-muted disabled:opacity-50"
+                  >
+                    <Download className="h-4 w-4" />{t("portfolio.page.exportCsv")}
+                  </button>
+                  <button
+                    onClick={() => { exportMenuRef.current?.removeAttribute("open"); void downloadResearchSnapshot(); }}
+                    disabled={!snapshot}
+                    title={t("portfolio.page.researchSnapshotHint")}
+                    className="flex w-full items-center gap-2 rounded-md px-3 py-2 text-start text-sm transition hover:bg-muted disabled:opacity-50"
+                  >
+                    <Download className="h-4 w-4" />{t("portfolio.page.exportResearch")}
+                  </button>
+                </div>
+              </details>
               <button onClick={() => setEditorOpen(true)} className="inline-flex min-h-11 items-center gap-2 rounded-md border bg-card px-4 py-2 text-sm transition hover:bg-muted md:min-h-9">
                 <Settings2 className="h-4 w-4" />{t("portfolio.page.manageAccounts")}
               </button>
-              <button onClick={() => void download()} disabled={!snapshot} className="inline-flex min-h-11 items-center gap-2 rounded-md border bg-card px-4 py-2 text-sm transition hover:bg-muted disabled:opacity-50 md:min-h-9">
-                <Download className="h-4 w-4" />{t("portfolio.page.exportCsv")}
-              </button>
-              <button onClick={() => void downloadResearchSnapshot()} disabled={!snapshot} className="inline-flex min-h-11 items-center gap-2 rounded-md border bg-card px-4 py-2 text-sm transition hover:bg-muted disabled:opacity-50 md:min-h-9" title={t("portfolio.page.researchSnapshotHint")}>
-                <Download className="h-4 w-4" />{t("portfolio.page.exportResearch")}
-              </button>
-              <button onClick={() => void refresh()} disabled={refreshing || reconnectingSource !== null} className="inline-flex min-h-11 items-center gap-2 rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition hover:opacity-90 disabled:opacity-50 md:min-h-9">
-                {refreshing ? <Loader2 className="h-4 w-4 animate-spin" /> : <RefreshCw className="h-4 w-4" />}
-                {refreshing ? t("portfolio.page.refreshing") : t("portfolio.page.refreshAll")}
-              </button>
+              {snapshot ? (
+                <button onClick={() => void refresh()} disabled={refreshing || reconnectingSource !== null} className="inline-flex min-h-11 items-center gap-2 rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition hover:opacity-90 disabled:opacity-50 md:min-h-9">
+                  {refreshing ? <Loader2 className="h-4 w-4 animate-spin" /> : <RefreshCw className="h-4 w-4" />}
+                  {refreshing ? t("portfolio.page.refreshing") : t("portfolio.page.refreshAll")}
+                </button>
+              ) : null}
             </>
           }
         >
@@ -381,11 +402,21 @@ export function Portfolio() {
         {loading ? <div className="flex h-56 items-center justify-center"><Loader2 className="h-6 w-6 animate-spin text-muted-foreground" /></div> : null}
 
         {!loading && !snapshot ? (
-          <section className="rounded-xl border border-dashed p-12 text-center">
-            <WalletCards className="mx-auto h-8 w-8 text-muted-foreground" />
-            <h2 className="mt-4 font-medium">{t("portfolio.page.emptyTitle")}</h2>
-            <p className="mt-2 text-sm text-muted-foreground">{t("portfolio.page.emptyBody")}</p>
-            <button onClick={() => setEditorOpen(true)} className="mt-5 inline-flex min-h-11 items-center gap-2 rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground md:min-h-0"><Settings2 className="h-4 w-4" />{t("portfolio.page.emptyAction")}</button>
+          <section className="rounded-xl border border-border/60 bg-card p-6 sm:p-8">
+            <div className="flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
+              <div className="flex items-start gap-4">
+                <span className="grid size-11 shrink-0 place-items-center rounded-full border border-border/60 bg-background">
+                  <WalletCards className="h-5 w-5 text-muted-foreground" aria-hidden="true" />
+                </span>
+                <div>
+                  <h2 className="text-base font-medium">{t("portfolio.page.emptyTitle")}</h2>
+                  <p className="mt-1.5 max-w-md text-sm leading-relaxed text-muted-foreground">{t("portfolio.page.emptyBody")}</p>
+                </div>
+              </div>
+              <button onClick={() => setEditorOpen(true)} className="inline-flex min-h-10 shrink-0 items-center justify-center gap-2 rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition hover:opacity-90">
+                <Settings2 className="h-4 w-4" />{t("portfolio.page.emptyAction")}
+              </button>
+            </div>
           </section>
         ) : null}
 
@@ -436,7 +467,7 @@ export function Portfolio() {
             <section>
               <div className="mb-3 flex items-end justify-between gap-3">
                 <div><h2 className="font-semibold">{t("portfolio.accounts.title")}</h2><p className="mt-1 text-xs text-muted-foreground">{t("portfolio.accounts.hint")}</p></div>
-                {sourceFilter !== "all" ? <button className="text-xs text-primary" onClick={() => setSourceFilter("all")}>{t("portfolio.accounts.clearFilter")}</button> : null}
+                {sourceFilter !== "all" ? <button className="text-xs text-brand" onClick={() => setSourceFilter("all")}>{t("portfolio.accounts.clearFilter")}</button> : null}
               </div>
               <div className="grid gap-3 lg:grid-cols-3">
                 {snapshot.accounts.map((account) => (
@@ -527,7 +558,7 @@ function RefreshProgress({ state, settings }: { state: PortfolioRefreshState; se
         ? t("portfolio.status.failed")
         : t("portfolio.status.waiting");
   return <section className="rounded-lg border bg-card p-4">
-    <div className="mb-3 flex items-center gap-2 text-sm font-medium"><Loader2 className="h-4 w-4 animate-spin text-primary" />{t("portfolio.status.title")}</div>
+    <div className="mb-3 flex items-center gap-2 text-sm font-medium"><Loader2 className="h-4 w-4 animate-spin text-brand" />{t("portfolio.status.title")}</div>
     <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">{entries.map(([sourceId, item]) => {
       const status = item.status ?? "pending";
       return <div key={sourceId} className="flex items-center justify-between gap-3 rounded-md bg-muted/40 px-3 py-2 text-xs">
@@ -550,7 +581,7 @@ function AccountCard({ account, active, displayCurrency, fx, onClick, onReconnec
   const accountError = account.error_code === "binance_restricted_location"
     ? t("portfolio.accounts.binanceRestrictedLocation")
     : account.error;
-  return <div role="button" tabIndex={0} onClick={onClick} onKeyDown={(event) => { if (event.key === "Enter" || event.key === " ") onClick(); }} className={`cursor-pointer rounded-xl border bg-card p-5 transition ${active ? "border-primary ring-1 ring-primary/20" : "hover:border-primary/40"}`}>
+  return <div role="button" tabIndex={0} onClick={onClick} onKeyDown={(event) => { if (event.key === "Enter" || event.key === " ") onClick(); }} className={`cursor-pointer rounded-xl border bg-card p-5 transition ${active ? "border-brand ring-1 ring-brand/20" : "hover:border-brand/40"}`}>
     <div className="flex items-center justify-between gap-3">
       <div><div className="font-medium">{account.label ?? account.broker.toUpperCase()}</div><div className="mt-1 flex flex-wrap items-center gap-2 text-xs"><BrokerBadge broker={account.broker} /><PortfolioCompatibilityBadge compatibility={account.portfolio_compatibility} /></div></div>
       {failed ? <WifiOff className="h-4 w-4 text-danger" /> : <CheckCircle2 className="h-4 w-4 text-positive" />}

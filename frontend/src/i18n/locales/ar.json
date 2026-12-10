@@ -583,7 +583,7 @@
     "clearApiKey": "مسح مفتاح API المحفوظ",
     "channels": {
       "title": "قنوات IM",
-      "description": "صل محولات الدردشة بنفس وقت تشغيل جلسات Vibe-Trading المستخدم في Web UI و CLI.",
+      "description": "صل محولات الدردشة بنفس وقت تشغيل جلسات Omega AI المستخدم في Web UI و CLI.",
       "runtime": "وقت التشغيل",
       "running": "قيد التشغيل",
       "stopped": "متوقف",
@@ -873,7 +873,7 @@
           },
           "token_issue_secret": {
             "label": "سرّ إصدار الرموز",
-            "help": "السرّ من نوع Bearer الذي يطلبه مسار الإصدار (Authorization: Bearer أو X-Vibe-Trading-Auth). يُحفظ على الخادم فقط ولا يُعاد إلى المتصفح أبدًا."
+            "help": "السرّ من نوع Bearer الذي يطلبه مسار الإصدار (Authorization: Bearer أو X-Omega-AI-Auth). يُحفظ على الخادم فقط ولا يُعاد إلى المتصفح أبدًا."
           },
           "token_ttl_s": {
             "label": "عمر الرمز الصادر (ثوانٍ)",
@@ -1096,7 +1096,7 @@
           "step3": "املأ بيانات اعتماد IMAP وSMTP أعلاه، واضبط عنوان المرسل، وأضف عنوانك إلى «المرسلون المسموحون».",
           "step4": "انقر «اختبار الاتصال»؛ فهو يتحقق من تسجيل الدخول إلى IMAP ومن مجلد البريد ومن تسجيل الدخول إلى SMTP.",
           "step5": "حدّد «الموافقة ممنوحة» ثم فعّل القناة؛ عندها تصل الردود التلقائية إلى المرسلين الذين يجتازون فحصي DKIM/SPF.",
-          "docsLabel": "افتح وثائق Vibe-Trading"
+          "docsLabel": "افتح وثائق Omega AI"
         },
         "websocket": {
           "title": "دليل إعداد WebSocket",
@@ -1106,7 +1106,7 @@
           "step3": "يتصل العملاء عبر ws://host:port/path?client_id=...&token=...",
           "step4": "الحفظ أثناء تشغيل القناة يستبدل الخادم فوريًا: ينقطع العملاء المتصلون (بما في ذلك محادثة واجهة الويب هذه) لحظيًا ثم يعيدون الاتصال تلقائيًا.",
           "step5": "انقر «اختبار الاتصال»؛ فهو يتحقق محليًا من مادة شهادة/مفتاح SSL ومن توفر العنوان.",
-          "docsLabel": "افتح وثائق Vibe-Trading"
+          "docsLabel": "افتح وثائق Omega AI"
         },
         "feishu": {
           "title": "إعداد بوت Feishu / Lark",
@@ -2205,7 +2205,6 @@
       "send": "إرسال",
       "thinking": "يعمل Nineth الآن…",
       "runFailed": "لم يتمكن Nineth من إكمال هذا الطلب.",
-      "disclaimer": "قد يخطئ Nineth. تحقق من النتائج المهمة قبل التداول.",
       "openFull": "افتح المحادثة الكاملة",
       "sessionTitle": "Nineth — الرسوم",
       "suggestion1": "اختبر اختراق 20 يومًا على BTCUSDT بوقف خسارة 1R",
@@ -2262,6 +2261,40 @@
       "noReplayData": "بيانات المخطط غير جاهزة لإعادة التشغيل.",
       "panelTabs": "أدوات المخطط",
       "customScript": "نص Pine مخصص"
+    },
+    "studio": {
+      "addToChart": "Add to chart",
+      "chartScripts": "On this chart",
+      "chartTab": "On chart",
+      "delete": "Delete script",
+      "duplicate": "Duplicate script",
+      "equity": "Equity",
+      "flat": "Flat",
+      "hide": "Hide",
+      "hideScript": "Hide script",
+      "indicator": "Indicator",
+      "netPnl": "Net P&L",
+      "newScript": "New script",
+      "noChartScripts": "No Pine scripts on this chart yet. Run one from the editor or add one from the library.",
+      "openInEditor": "Open in editor",
+      "openPnl": "Open P&L",
+      "planTab": "Trade plan",
+      "position": "Position",
+      "removeFromChart": "Remove from chart",
+      "removeScript": "Remove script",
+      "save": "Save",
+      "saved": "Saved",
+      "scriptDeclaration": "The script needs an indicator() or strategy() declaration.",
+      "scriptEmpty": "Write a script first.",
+      "scriptImports": "Imports are not available in this studio: {{libraries}}",
+      "scriptLabel": "Script",
+      "show": "Show",
+      "showScript": "Show script",
+      "strategy": "Strategy",
+      "unsavedChanges": "Unsaved changes",
+      "unsavedScript": "Unsaved script",
+      "updateScript": "Update",
+      "created": "Created a new script"
     }
   },
   "toolProgress": {
@@ -2476,6 +2509,7 @@
       "fxFresh": "USD/CNY {{rate}} · سعر صرف مرجعي",
       "fxCached": "USD/CNY {{rate}} · سعر مخزّن",
       "manageAccounts": "إدارة الحسابات",
+      "export": "تصدير",
       "exportCsv": "تصدير CSV",
       "refreshAll": "تحديث الكل",
       "refreshing": "جارٍ التحديث",
@@ -3055,7 +3089,17 @@
     "marketOpen": "افتح في TradingView",
     "marketAttribution": "الرسم البياني من TradingView",
     "marketDelayed": "قد تكون بيانات السوق متأخرة.",
-    "marketPrivacy": "أدوات السوق مفعّلة افتراضيًا. أثناء تفعيلها، تحمّل TradingView الإطارات وقد تضع ملفات تعريف ارتباط خاصة بها؛ اختر «الضروري فقط» لإزالة الإطارات وإيقاف طلبات الطرف الثالث. يمكنك تغيير ذلك في أي وقت من عناصر التحكم بملفات تعريف الارتباط.",
+    "marketEyebrow": "السوق",
+    "marketCoverage": "المؤشرات · العملات · العملات الرقمية",
+    "marketTapeTitle": "شريط أسعار TradingView",
+    "marketChartTitle": "رسم TradingView لمؤشر S&P 500 ETF",
+    "marketOverviewTitle": "نظرة عامة على السوق من TradingView",
+    "marketOffBadge": "الضروري فقط",
+    "marketOffTitle": "أدوات السوق معطّلة على هذا الجهاز.",
+    "marketOffBody": "هذا الجهاز مضبوط على «الضروري فقط»، لذلك لا يُطلب شريط TradingView ولا رسمه البياني. إعادة تشغيلهما تحمّل الإطارات المباشرة وتتيح لـ TradingView وضع ملفات تعريف الارتباط الخاصة به.",
+    "marketOffEnable": "تشغيل أدوات السوق",
+    "marketOffPolicy": "اقرأ سياسة ملفات تعريف الارتباط",
+    "marketOffFootnote": "الرسوم من TradingView · بيانات متأخرة",
     "audienceEyebrow": "لمن هذا المشروع",
     "sectionAudience": "مصمّم لطريقة عملك الحقيقية",
     "audience1Title": "المتداول على المدى القصير",
@@ -3067,6 +3111,8 @@
     "accessEyebrow": "طريقة الوصول",
     "sectionAccess": "مجاني ومفتوح وملكك",
     "accessNote": "لا تراخيص مقاعد ولا مفتاح لبدء الاستخدام.",
+    "accessPull": "مفاتيحك. مساحتك. قرارك.",
+    "accessPullBody": "لا تراخيص مقاعد ولا حساب، ولا أمر وسيط دون موافقتك الصريحة. هذا المكتب برنامج تتحكم فيه، لا خدمة تتحكم بك.",
     "access1Title": "مفتوح المصدر",
     "access1Body": "برخصة MIT ومجاني إلى الأبد. الوكيل وبرنامج الاختبار الخلفي والرسوم ومخزن الاستراتيجيات كلها في مستودع واحد يمكنك قراءته اليوم.",
     "access2Title": "أحضر مفاتيحك الخاصة",
@@ -3165,7 +3211,6 @@
     }
   },
   "journal": {
-    "badge": "مساحة العمل",
     "title": "سجل التداول",
     "subtitle": "كل صفقة في دفتر واحد: دورات كاملة ومقاييس وسجل يومي يقرأه الوكيل.",
     "importCta": "استيراد CSV",

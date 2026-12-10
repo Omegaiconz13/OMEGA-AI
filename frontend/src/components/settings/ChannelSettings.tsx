@@ -150,7 +150,7 @@ export function ChannelSettings() {
       <div className="mb-5 flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
         <div className="space-y-1">
           <div className="flex items-center gap-2">
-            <MessageSquareMore className="h-4 w-4 text-primary" />
+            <MessageSquareMore className="h-4 w-4 text-brand" />
             <h2 className="text-base font-semibold">{t("settings.channels.title")}</h2>
             {channelsConfig && !channelsConfig.writable ? (
               <span className="rounded-full bg-warning/10 px-2 py-0.5 text-xs text-warning">
@@ -264,7 +264,7 @@ export function ChannelSettings() {
                         </td>
                         <td className="px-3 py-2 align-top">
                           <div className="flex flex-wrap gap-1.5">
-                            <span className={`rounded-full px-2 py-0.5 text-xs ${enabled ? "bg-primary/10 text-primary" : "bg-muted text-muted-foreground"}`}>
+                            <span className={`rounded-full px-2 py-0.5 text-xs ${enabled ? "bg-brand/10 text-brand" : "bg-muted text-muted-foreground"}`}>
                               {enabled ? t("settings.channels.enabled") : t("settings.channels.disabled")}
                             </span>
                             <span className={`rounded-full px-2 py-0.5 text-xs ${loaded ? "bg-success/10 text-success" : "bg-muted text-muted-foreground"}`}>

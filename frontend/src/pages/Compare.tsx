@@ -334,7 +334,7 @@ export function Compare() {
       <div className="flex gap-4 items-end rounded-xl border border-border/60 bg-card p-4 shadow-sm">
         <div className="flex-1">
           <label className="text-xs text-muted-foreground block mb-1">{i18n.t("compare.baseline")}</label>
-          <select value={leftId} onChange={(e) => setLeftId(e.target.value)} className="w-full px-3 py-2 rounded-lg border border-border/60 bg-background text-sm focus:outline-none focus:ring-2 focus:ring-primary/30" title={leftRun?.prompt || leftId}>
+          <select value={leftId} onChange={(e) => setLeftId(e.target.value)} className="w-full px-3 py-2 rounded-lg border border-border/60 bg-background text-sm focus:outline-none focus:ring-2 focus:ring-brand/30" title={leftRun?.prompt || leftId}>
             <option value="">{i18n.t("compare.select")}</option>
             {runs.map((r) => <option key={r.run_id} value={r.run_id}>{runLabel(r)} ({r.status})</option>)}
           </select>
@@ -350,7 +350,7 @@ export function Compare() {
         </button>
         <div className="flex-1">
           <label className="text-xs text-muted-foreground block mb-1">{i18n.t("compare.compare")}</label>
-          <select value={rightId} onChange={(e) => setRightId(e.target.value)} className="w-full px-3 py-2 rounded-lg border border-border/60 bg-background text-sm focus:outline-none focus:ring-2 focus:ring-primary/30" title={rightRun?.prompt || rightId}>
+          <select value={rightId} onChange={(e) => setRightId(e.target.value)} className="w-full px-3 py-2 rounded-lg border border-border/60 bg-background text-sm focus:outline-none focus:ring-2 focus:ring-brand/30" title={rightRun?.prompt || rightId}>
             <option value="">{i18n.t("compare.select")}</option>
             {runs.map((r) => <option key={r.run_id} value={r.run_id}>{runLabel(r)} ({r.status})</option>)}
           </select>
@@ -387,7 +387,7 @@ export function Compare() {
                   className={cn(
                     "inline-flex min-h-11 items-center rounded-full border px-2.5 py-1 transition-colors md:min-h-0",
                     rebase === mode.id
-                      ? "border-primary/30 bg-primary/10 font-medium text-primary"
+                      ? "border-brand/30 bg-brand/10 font-medium text-brand"
                       : "border-border/60 text-muted-foreground hover:bg-muted/60",
                   )}
                 >

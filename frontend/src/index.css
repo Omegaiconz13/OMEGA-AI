@@ -352,7 +352,18 @@
   box-shadow: 0 0 0 3px #050906, 0 0 0 5px rgb(126 224 104 / 0.55);
 }
 .landing-btn:active { transform: translateY(1px); }
-/* Brand green stays on market/cookie controls. */
+/* Brand green stays on market/cookie controls. An outline, never a filled
+   block: red is the only filled action on the public page. */
+.landing-btn-brand {
+  background: hsl(var(--brand) / 0.08);
+  border-color: hsl(var(--brand) / 0.45);
+  color: #8deb77;
+}
+.landing-btn-brand:hover {
+  background: hsl(var(--brand) / 0.14);
+  border-color: hsl(var(--brand) / 0.7);
+  color: #a6f191;
+}
 .landing-btn-signal { background: hsl(var(--brand)); color: hsl(var(--brand-foreground)); }
 .landing-btn-signal:hover { background: hsl(var(--brand-hover)); }
 /* Netflix red is the product's primary-action color and the landing CTA.
@@ -372,16 +383,9 @@
 }
 .landing-btn-ghost:hover { background: rgb(255 255 255 / 0.09); border-color: rgb(255 255 255 / 0.24); }
 .landing-leaf-text { color: #8deb77; }
-.landing-reveal {
-  opacity: 0;
-  transform: translateY(18px);
-  transition: opacity 650ms cubic-bezier(0.22, 1, 0.36, 1), transform 650ms cubic-bezier(0.22, 1, 0.36, 1);
-  transition-delay: var(--reveal-delay, 0ms);
-}
-.landing-reveal[data-shown='true'] { opacity: 1; transform: none; }
 @media (prefers-reduced-motion: reduce) {
-  .landing-reveal { opacity: 1; transform: none; transition: none; }
   .landing * { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; }
+  .landing-cursor-light { display: none; }
 }
 
 /* ===== Chart workspace chrome (Vela) =====
@@ -413,18 +417,252 @@
   pointer-events: none;
 }
 
-/* ===== Landing micro-interaction layer =====
-   Hover answers the pointer: linked cards lift 2px, buttons step up and
-   press down, nav underlines draw in. All transform/color only, so the GPU
-   keeps it cheap and prefers-reduced-motion (handled above) can strip it. */
+/* ===== Landing motion layer =====
+   One entrance idea for the whole page: content unmasks and rises once,
+   then holds still. Opacity, transform and clip-path only, so every frame
+   stays on the compositor. `LandingMotion` adds the `.js` gate before the
+   first paint, so a reader without JavaScript sees the finished page rather
+   than a blank one, and the reduced-motion rules collapse every sequence to
+   its final state. */
 .landing-btn { cursor: pointer; }
 
+@keyframes landing-line-in {
+  from { opacity: 0; transform: translateY(0.16em); clip-path: inset(0 0 100% 0); }
+  to   { opacity: 1; transform: translateY(0); clip-path: inset(-12% -6% -18% -6%); }
+}
+@keyframes landing-rise-in {
+  from { opacity: 0; transform: translateY(16px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+@keyframes landing-figure-in {
+  from { opacity: 0; transform: translateY(24px) scale(1.02); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+/* Hero: line one, line two, then the supporting copy, actions and portrait.
+   The delay sits on the element (`--d`) so the cascade stays readable. */
+.landing-hero-line {
+  display: block;
+  animation: landing-line-in 480ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.landing-hero-line + .landing-hero-line { animation-delay: 100ms; }
+.landing-hero-fade {
+  animation: landing-rise-in 360ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation-delay: var(--d, 0ms);
+}
+.landing-hero-figure {
+  animation: landing-figure-in 500ms cubic-bezier(0.19, 1, 0.22, 1) both;
+  animation-delay: var(--d, 420ms);
+}
+
+/* A quiet coordinate field behind the hero: a 72px chart grid, masked toward
+   the portrait's light so it reads as the desk's space, not wallpaper. */
+.landing-hero-grid {
+  background-image:
+    linear-gradient(to right, rgb(255 255 255 / 0.05) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(255 255 255 / 0.05) 1px, transparent 1px);
+  background-size: 72px 72px;
+  -webkit-mask-image: radial-gradient(115% 85% at 72% 22%, #000 0%, transparent 64%);
+  mask-image: radial-gradient(115% 85% at 72% 22%, #000 0%, transparent 64%);
+}
+
+/* Scroll reveal. `LandingMotion` adds `.is-in` once and stops observing, so
+   scrolling back up never re-animates a section. `--i` is the stagger step. */
+.js .landing [data-reveal] {
+  opacity: 0;
+  transform: translateY(20px);
+  transition:
+    opacity 420ms cubic-bezier(0.16, 1, 0.3, 1),
+    transform 420ms cubic-bezier(0.16, 1, 0.3, 1);
+  transition-delay: calc(var(--i, 0) * 55ms);
+}
+.js .landing [data-reveal].is-in { opacity: 1; transform: translateY(0); }
+
+/* `[data-reveal="mask"]`: a section heading is cut into view by a rising
+   edge instead of sliding. Same one-shot contract as the base reveal; the
+   negative inset at rest keeps descenders and glyph overshoot off the cut. */
+.js .landing [data-reveal="mask"] {
+  opacity: 1;
+  transform: none;
+  clip-path: inset(0 0 100% 0);
+  transition: clip-path 420ms cubic-bezier(0.16, 1, 0.3, 1);
+  transition-delay: calc(var(--i, 0) * 55ms);
+}
+.js .landing [data-reveal="mask"].is-in { clip-path: inset(-20% -10% -10% -10%); }
+
+/* Section rules draw from the reading side as their index arrives. */
+.js .landing .landing-rule {
+  transform: scaleX(0);
+  transform-origin: inline-start;
+  transition: transform 420ms cubic-bezier(0.16, 1, 0.3, 1) 140ms;
+}
+.js .landing .is-in .landing-rule { transform: scaleX(1); }
+
+/* Panels answer the pointer with a brand hairline across the top edge and a
+   one-step surface lift in value. No movement, so the 2×2 hairline grid
+   keeps its seams aligned. */
 .landing-hover {
-  transition: border-color 220ms ease;
+  position: relative;
+  transition: border-color 240ms ease, background-color 240ms ease;
+}
+.landing-hover::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  top: 0;
+  height: 1px;
+  background: linear-gradient(90deg, rgb(126 224 104 / 0.85), rgb(126 224 104 / 0));
+  transform: scaleX(0);
+  transform-origin: inline-start;
+  transition: transform 300ms cubic-bezier(0.16, 1, 0.3, 1);
+  pointer-events: none;
 }
 .landing-hover:hover,
 .landing-hover:focus-within {
   border-color: rgb(255 255 255 / 0.2);
+  background-color: #0f1a13;
+}
+.landing-hover:hover::after,
+.landing-hover:focus-within::after { transform: scaleX(1); }
+
+/* Cards inside a revealed group arrive one after another, so a grid builds
+   instead of appearing all at once. `--k` is the card's place in the row.
+   The panel keeps its own colour transitions at zero delay, so hover still
+   answers immediately while `opacity` and `transform` are held back. */
+.js .landing [data-reveal] .landing-panel {
+  opacity: 0;
+  transform: translateY(14px);
+  transition:
+    opacity 320ms cubic-bezier(0.16, 1, 0.3, 1),
+    transform 320ms cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 240ms ease,
+    background-color 240ms ease;
+  transition-delay:
+    calc(120ms + var(--i, 0) * 55ms + var(--k, 0) * 90ms),
+    calc(120ms + var(--i, 0) * 55ms + var(--k, 0) * 90ms),
+    0ms,
+    0ms;
+}
+.js .landing [data-reveal].is-in .landing-panel { opacity: 1; transform: none; }
+.js .landing [data-reveal] > .landing-panel:nth-child(2) { --k: 1; }
+.js .landing [data-reveal] > .landing-panel:nth-child(3) { --k: 2; }
+.js .landing [data-reveal] > .landing-panel:nth-child(4) { --k: 3; }
+
+/* Panel glyphs lean toward the pointer: one pixel up, into brand. */
+.landing-panel.landing-hover > svg,
+.landing-panel.landing-hover > span:first-child > svg {
+  transition:
+    transform 260ms cubic-bezier(0.22, 1, 0.36, 1),
+    color 260ms ease;
+}
+.landing-panel.landing-hover:hover > svg,
+.landing-panel.landing-hover:focus-within > svg,
+.landing-panel.landing-hover:hover > span:first-child > svg,
+.landing-panel.landing-hover:focus-within > span:first-child > svg {
+  transform: translateY(-1px);
+  color: #8deb77;
+}
+
+/* Buttons lift one pixel under the pointer and settle back on press: a
+   physical acknowledgement, never a bounce. */
+.landing-btn-convert,
+.landing-btn-ghost {
+  transition:
+    transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 220ms ease,
+    border-color 220ms ease,
+    background-color 220ms ease;
+}
+.landing-btn-convert:hover,
+.landing-btn-convert:focus-visible,
+.landing-btn-ghost:hover,
+.landing-btn-ghost:focus-visible { transform: translateY(-1px); }
+.landing-btn-convert:active,
+.landing-btn-ghost:active { transform: translateY(0); }
+
+@media (prefers-reduced-motion: reduce) {
+  .js .landing [data-reveal="mask"],
+  .js .landing [data-reveal="mask"].is-in {
+    clip-path: none;
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+  .js .landing [data-reveal] .landing-panel,
+  .js .landing [data-reveal].is-in .landing-panel {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+  .landing-btn-convert,
+  .landing-btn-ghost,
+  .landing-panel.landing-hover > svg,
+  .landing-panel.landing-hover > span:first-child > svg { transition: none; }
+  .landing-btn-convert:hover,
+  .landing-btn-convert:focus-visible,
+  .landing-btn-ghost:hover,
+  .landing-btn-ghost:focus-visible,
+  .landing-panel.landing-hover:hover > svg,
+  .landing-panel.landing-hover:focus-within > svg,
+  .landing-panel.landing-hover:hover > span:first-child > svg,
+  .landing-panel.landing-hover:focus-within > span:first-child > svg { transform: none; }
+}
+
+/* Primary CTA: a pointer-tracked specular highlight. `LandingMotion` writes
+   `--mx`/`--my`; the idle button stays completely still. */
+.landing-btn-convert {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+.landing-btn-convert::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: radial-gradient(
+    130px circle at var(--mx, 50%) var(--my, 50%),
+    rgb(255 255 255 / 0.24),
+    transparent 66%
+  );
+  opacity: 0;
+  transition: opacity 240ms ease;
+  pointer-events: none;
+}
+.landing-btn-convert:hover::after,
+.landing-btn-convert:focus-visible::after { opacity: 1; }
+
+/* Cursor light: a soft brand lamp that follows the pointer across the page,
+   the way a desk lamp lights whatever you lean toward. `LandingMotion` writes
+   `--lx`/`--ly` once per frame and arms it on the first real mouse move; the
+   idle page shows nothing. Composited transform only, and it never takes a
+   click. Touch never arms it (the handler only takes `pointerType === "mouse"`,
+   so a tap or a finger drag cannot light it) and reduced motion never sees it. */
+.landing-cursor-light {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 1;
+  width: 680px;
+  height: 680px;
+  margin: -340px 0 0 -340px;
+  background: radial-gradient(
+    circle closest-side,
+    rgb(126 224 104 / 0.30),
+    rgb(126 224 104 / 0.12) 42%,
+    transparent 72%
+  );
+  opacity: 0;
+  transform: translate3d(var(--lx, 50vw), var(--ly, 50vh), 0);
+  transition: opacity 400ms ease-out;
+  mix-blend-mode: screen;
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+.landing.is-pointer .landing-cursor-light { opacity: 1; }
+
+@media (prefers-reduced-motion: reduce) {
+  .landing-cursor-light { display: none; }
 }
 
 /* Nav links: the underline draws from the reading side. */
@@ -443,7 +681,66 @@
   pointer-events: none;
 }
 .landing-navlink:hover::after,
-.landing-navlink:focus-visible::after { transform: scaleX(1); }
+.landing-navlink:focus-visible::after,
+.landing-navlink[data-active]::after { transform: scaleX(1); }
+
+/* Reading progress: the sticky bar's hairline fills as the document scrolls.
+   Scroll-driven, so it costs no listener and no layout; browsers without
+   scroll timelines simply keep the static border. */
+.landing-nav { position: relative; }
+@supports (animation-timeline: scroll()) {
+  .landing-nav::after {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    bottom: -1px;
+    height: 2px;
+    background: linear-gradient(90deg, #7ee068, #b8f5a6);
+    transform: scaleX(0);
+    transform-origin: inline-start;
+    animation: landing-progress linear both;
+    animation-timeline: scroll(root block);
+    pointer-events: none;
+  }
+  @keyframes landing-progress {
+    to { transform: scaleX(1); }
+  }
+}
+.landing-navlink[data-active] { color: #eef4ee; }
+
+/* Mobile drawer: rows collapse to zero instead of popping between display
+   values, so the menu opens and closes as one surface. Scoped below `md` so
+   it never fights the desktop `hidden`. */
+.landing { interpolate-size: allow-keywords; }
+@media (max-width: 767.98px) {
+  .landing-menu {
+    display: grid;
+    grid-template-rows: 0fr;
+    opacity: 0;
+    transition:
+      grid-template-rows 300ms cubic-bezier(0.22, 1, 0.36, 1),
+      opacity 200ms ease;
+  }
+  .landing-menu > * { min-height: 0; }
+  .landing-menu[data-open] { grid-template-rows: 1fr; opacity: 1; }
+}
+
+/* FAQ disclosures grow to their measured height (`interpolate-size` lets
+   `auto` participate) and stay in the tree long enough to animate out. */
+.landing details::details-content {
+  block-size: 0;
+  overflow-y: clip;
+  transition:
+    block-size 280ms cubic-bezier(0.22, 1, 0.36, 1),
+    content-visibility 280ms allow-discrete;
+}
+.landing details[open]::details-content { block-size: auto; }
+
+@media (prefers-reduced-motion: reduce) {
+  .landing-menu,
+  .landing details::details-content { transition: none; }
+  .landing-nav::after { animation: none; transform: scaleX(1); }
+}
 
 /* Legal documents: prose links read as links, not as body text. */
 .legal-prose a {

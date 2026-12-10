@@ -89,13 +89,13 @@ function WingTable({ title, rows, atmStrike, showAll }: WingTableProps) {
                   key={row.contract_symbol}
                   className={cn(
                     "border-b border-border/30 transition-colors",
-                    isAtm ? "bg-primary/10" : "hover:bg-muted/40",
+                    isAtm ? "bg-brand/10" : "hover:bg-muted/40",
                   )}
                 >
                   <td className="py-1.5 pe-3 text-start font-medium tabular-nums whitespace-nowrap">
                     {fmt(row.strike)}
                     {isAtm && (
-                      <span className="ms-1.5 rounded bg-primary/15 px-1 py-0.5 text-[10px] font-medium text-primary">
+                      <span className="ms-1.5 rounded bg-brand/15 px-1 py-0.5 text-[10px] font-medium text-brand">
                         {t("options.chain.atm")}
                       </span>
                     )}
@@ -200,7 +200,7 @@ export function OptionsChainTable() {
             onChange={(e) => setTickerInput(e.target.value)}
             placeholder={DEFAULT_TICKER}
             aria-label={t("options.chain.ticker")}
-            className="w-24 rounded-md border border-border/60 bg-background px-2 py-1.5 text-sm uppercase outline-none focus:ring-2 focus:ring-primary/40"
+            className="w-24 rounded-md border border-border/60 bg-background px-2 py-1.5 text-sm uppercase outline-none focus:ring-2 focus:ring-brand/40"
           />
           <select
             value={data?.expiration ?? ""}
@@ -210,7 +210,7 @@ export function OptionsChainTable() {
             }}
             disabled={!data || loading}
             aria-label={t("options.chain.expiration")}
-            className="rounded-md border border-border/60 bg-background px-2 py-1.5 text-sm outline-none focus:ring-2 focus:ring-primary/40 disabled:opacity-50"
+            className="rounded-md border border-border/60 bg-background px-2 py-1.5 text-sm outline-none focus:ring-2 focus:ring-brand/40 disabled:opacity-50"
           >
             {(data?.expirations ?? []).map((exp) => (
               <option key={exp} value={exp}>
@@ -231,7 +231,7 @@ export function OptionsChainTable() {
       {data && <div className="mb-3 flex flex-wrap items-center gap-3 text-xs text-muted-foreground">
         <span>{t("analysis.chainQuote", { ticker: data.ticker, price: fmt(data.underlying_price ?? null) })}</span>
         <span>{t("analysis.lastFetched", { time: fetchedAt ? new Date(fetchedAt).toLocaleString() : "–" })}</span>
-        {atmStrike !== null && <button type="button" className="text-primary underline" onClick={() => setDraft((d) => ({ ...d, showAll: !d.showAll }))}>{t(showAll ? "analysis.nearAtm" : "analysis.allStrikes")}</button>}
+        {atmStrike !== null && <button type="button" className="text-brand underline" onClick={() => setDraft((d) => ({ ...d, showAll: !d.showAll }))}>{t(showAll ? "analysis.nearAtm" : "analysis.allStrikes")}</button>}
       </div>}
 
       {error && (

@@ -1,0 +1,182 @@
+<template>
+  <style>
+    @font-face {
+      font-family: "Gelasio";
+      src: url("assets/fonts/gelasio-400.woff2") format("woff2");
+      font-weight: 400;
+      font-display: block;
+    }
+    @font-face {
+      font-family: "Inter";
+      src: url("assets/fonts/inter-latin-400-normal.woff2") format("woff2");
+      font-weight: 400;
+      font-display: block;
+    }
+    @font-face {
+      font-family: "Inter";
+      src: url("assets/fonts/inter-latin-500-normal.woff2") format("woff2");
+      font-weight: 500;
+      font-display: block;
+    }
+    @font-face {
+      font-family: "Inter";
+      src: url("assets/fonts/inter-latin-600-normal.woff2") format("woff2");
+      font-weight: 600;
+      font-display: block;
+    }
+    @font-face {
+      font-family: "JetBrains Mono";
+      src: url("assets/fonts/jetbrains-mono-latin-400-normal.woff2") format("woff2");
+      font-weight: 400;
+      font-display: block;
+    }
+
+    #end {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      font-family: "Inter", sans-serif;
+      color: #eef4ee;
+      background: transparent;
+    }
+    #end-glow {
+      position: absolute;
+      left: 560px;
+      top: 40px;
+      width: 800px;
+      height: 620px;
+      background: radial-gradient(circle at 50% 40%, rgba(126, 224, 104, 0.12) 0%, rgba(126, 224, 104, 0) 66%);
+    }
+    #end-stack {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 262px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    #end-mark {
+      position: relative;
+      width: 152px;
+      height: 152px;
+      border-radius: 36px;
+      border: 1px solid rgba(238, 244, 238, 0.2);
+      background: #0d0d0d;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    #end-fill {
+      position: absolute;
+      left: -2px;
+      right: -2px;
+      bottom: -2px;
+      height: 156px;
+      background: #7ee068;
+    }
+    #end-glyph {
+      position: relative;
+      font-family: "Gelasio", Georgia, serif;
+      font-size: 100px;
+      line-height: 1;
+      color: #eef4ee;
+      transform: translateY(-2px);
+    }
+    #end-word {
+      margin-top: 56px;
+      font-family: "Gelasio", Georgia, serif;
+      font-weight: 400;
+      font-size: 92px;
+      line-height: 1;
+      letter-spacing: -0.045em;
+      color: #eef4ee;
+      white-space: nowrap;
+    }
+    #end-tag {
+      margin-top: 26px;
+      font-size: 21px;
+      letter-spacing: -0.01em;
+      color: #b6c3b8;
+    }
+    #end-cta {
+      margin-top: 52px;
+      height: 60px;
+      padding: 0 34px;
+      border-radius: 12px;
+      background: #e50914;
+      color: #fff;
+      font-size: 17px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    #end-url {
+      margin-top: 34px;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 14px;
+      letter-spacing: 0.08em;
+      color: #7f9184;
+    }
+    #end-rule {
+      position: absolute;
+      left: 660px;
+      top: 206px;
+      width: 600px;
+      height: 1px;
+      background: linear-gradient(90deg, rgba(126, 224, 104, 0) 0%, rgba(126, 224, 104, 0.45) 50%, rgba(126, 224, 104, 0) 100%);
+      transform-origin: center center;
+    }
+  </style>
+
+  <div id="end" data-composition-id="end" data-width="1920" data-height="1080">
+    <div id="end-glow"></div>
+    <div id="end-rule"></div>
+
+    <div id="end-stack">
+      <div id="end-mark">
+        <div id="end-fill"></div>
+        <span id="end-glyph">&#937;</span>
+      </div>
+      <div id="end-word">Omega AI</div>
+      <div id="end-tag">A research desk in your browser</div>
+      <div id="end-cta">
+        <span>Open the workspace</span>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M5 12h14M13 6l6 6-6 6" />
+        </svg>
+      </div>
+      <div id="end-url">omega-ai.freebuff.site</div>
+    </div>
+  </div>
+
+  <script>
+    const tl = gsap.timeline({ paused: true });
+
+    tl.fromTo("#end-glow", { opacity: 0, scale: 0.86 }, { opacity: 1, scale: 1, duration: 1.2, ease: "power2.out" }, 0);
+    tl.fromTo("#end-rule", { scaleX: 0, opacity: 0 }, { scaleX: 1, opacity: 1, duration: 0.9, ease: "expo.out" }, 0.1);
+
+    tl.fromTo(
+      "#end-mark",
+      { opacity: 0, scale: 1.45, filter: "blur(14px)" },
+      { opacity: 1, scale: 1, filter: "blur(0px)", duration: 0.62, ease: "expo.out" },
+      0.05,
+    );
+    tl.fromTo("#end-fill", { y: 158 }, { y: 0, duration: 0.5, ease: "power3.out" }, 0.6);
+    tl.to("#end-glyph", { color: "#050906", duration: 0.2, ease: "power2.out" }, 0.72);
+    tl.to("#end-fill", { y: 158, duration: 0.45, ease: "power2.in" }, 1.5);
+    tl.to("#end-glyph", { color: "#eef4ee", duration: 0.25, ease: "power2.out" }, 1.7);
+
+    tl.fromTo("#end-word", { clipPath: "inset(0% 100% 0% 0%)", opacity: 0 }, { clipPath: "inset(0% 0% 0% 0%)", opacity: 1, duration: 0.7, ease: "expo.out" }, 1.15);
+    tl.fromTo("#end-tag", { opacity: 0, filter: "blur(7px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.5, ease: "power3.out" }, 1.62);
+    tl.fromTo("#end-cta", { opacity: 0, y: 14, scale: 0.96 }, { opacity: 1, y: 0, scale: 1, duration: 0.55, ease: "expo.out" }, 2.05);
+    tl.fromTo("#end-url", { opacity: 0 }, { opacity: 1, duration: 0.5, ease: "power2.out" }, 2.4);
+
+    tl.to("#end-stack", { opacity: 0, filter: "blur(6px)", duration: 0.45, ease: "power2.in" }, 6.95);
+    tl.to("#end-glow, #end-rule", { opacity: 0, duration: 0.45, ease: "power2.in" }, 6.95);
+
+    window.__timelines["end"] = tl;
+  </script>
+</template>

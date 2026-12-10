@@ -102,6 +102,10 @@ const catalogOnlyProvider = {
   base_url_env: "CATALOG_TEST_URL", default_model: "catalog-model",
 };
 
+beforeEach(() => {
+  window.location.hash = "#settings-models";
+});
+
 it.each([
   { provider: providerCatalog.find((entry) => entry.name === "opencode")!, isDesktop: true },
   { provider: catalogOnlyProvider, isDesktop: true },
@@ -300,6 +304,7 @@ it("saves only the explicitly selected Gildata feature for an existing token", a
   apiMock.getLLMSettings.mockResolvedValue(llmSettings());
   apiMock.getDataSourceSettings.mockResolvedValue(saved);
   apiMock.updateDataSourceSettings.mockResolvedValue({ ...saved, gildata_features: ["fin_query"] });
+  window.location.hash = "#settings-data";
   render(<Settings />);
   const query = await screen.findByRole("checkbox", { name: "Combined financial queries" });
   expect(query).not.toBeChecked();

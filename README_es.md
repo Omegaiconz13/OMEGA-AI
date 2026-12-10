@@ -3,10 +3,10 @@
 </p>
 
 <p align="center">
-  <img src="assets/icon.png" width="120" alt="Vibe-Trading Logo"/>
+  <img src="assets/icon.png" width="120" alt="Omega AI Logo"/>
 </p>
 
-<h1 align="center">Vibe-Trading: Tu Agente de Trading Personal</h1>
+<h1 align="center">Omega AI: Tu Agente de Trading Personal</h1>
 
 <p align="center">
   <b>Un Solo Comando para Dotar a tu Agente de Capacidades Integrales de Trading</b>
@@ -119,7 +119,7 @@
 - **2026-11-20** 📈 **Clases de acciones estadounidenses e histórico de Tencent** — Eastmoney y Yahoo identifican las acciones de clase B de Berkshire como `BRK-B.US`. Antes de cargar los precios de Eastmoney se comprueba el símbolo para distinguir valores como `BW-A.US` y `BWA.US`. Las consultas diarias a Tencent con fechas como `2023-1-5` recuperan todas las páginas. [#2270](https://github.com/HKUDS/Vibe-Trading/pull/2270) · [#2266](https://github.com/HKUDS/Vibe-Trading/pull/2266) · [#2268](https://github.com/HKUDS/Vibe-Trading/pull/2268)
   La comparación de estrategias valora mejor una caída máxima del −10% que una del −30%. Los backtests conservan precios negativos solo con `allow_nonpositive_prices: true`. La CLI permite retomar un chat con su historial.
 
-- **2026-11-19** 📄 **Publicación del informe técnico** — El informe explica cómo Vibe-Trading vincula los resultados con sus fuentes de datos y registros de ejecución, conserva el historial de revisiones y limita las operaciones reales al alcance autorizado por el usuario. [Vibe-Trading: Towards Agent-Native Trading](https://arxiv.org/abs/2611.24845)
+- **2026-11-19** 📄 **Publicación del informe técnico** — El informe explica cómo Omega AI vincula los resultados con sus fuentes de datos y registros de ejecución, conserva el historial de revisiones y limita las operaciones reales al alcance autorizado por el usuario. [Omega AI: Towards Agent-Native Trading](https://arxiv.org/abs/2611.24845)
 
 - **2026-11-18** 📈 **Backtests de acciones taiwanesas y correcciones de los límites de precio** — Usa barras diarias de Yahoo Finance para probar estrategias en acciones de las bolsas de Taiwán (`.TW`) y Taipéi (`.TWO`). Los motores de Corea, Taiwán y Vietnam comprueban los límites diarios con el precio simulado de ejecución, incluido el deslizamiento adicional. Las solicitudes de backtest intradía para estos mercados se rechazan antes de consultar los datos. [#2174](https://github.com/HKUDS/Vibe-Trading/pull/2174) · [#2175](https://github.com/HKUDS/Vibe-Trading/pull/2175)
   Al cambiar entre sesiones que ya aparecen en la barra lateral se reutiliza la lista. La habilidad integrada de AKShare admite los nombres de las interfaces actuales y anteriores. Las pruebas de regresión cubren nombres de adjuntos, el orden de búsqueda de la configuración y la vista previa y el reensamblado de datos de mercado en MCP.
@@ -184,9 +184,9 @@
 <a href="assets/features/es/feature-quant-lab-card.svg"><img src="assets/features/es/feature-quant-lab-card.svg" width="50%" alt="📊 Laboratorio cuantitativo · Compara 478 alfas de cinco bibliotecas · Prueba estrategias en varios mercados y fuera de muestra · Modela pagos de opciones, griegas y riesgo de cartera"/></a><a href="assets/features/es/feature-trading-portfolio-card.svg"><img src="assets/features/es/feature-trading-portfolio-card.svg" width="50%" alt="👥 Operativa y cartera · 20 conectores con permisos específicos por bróker · Sigue las ejecuciones simuladas y limita las órdenes reales · Reproduce tus reglas de trading en la cuenta espejo"/></a>
 </div>
 
-## 💡 ¿Qué es Vibe-Trading?
+## 💡 ¿Qué es Omega AI?
 
-Vibe-Trading convierte preguntas financieras en informes, pruebas históricas ejecutables y carteras simuladas. Puedes autorizar a un bróker compatible a operar dentro de los límites que fijes y detener la operativa cuando quieras. Los fondos permanecen en el bróker.
+Omega AI convierte preguntas financieras en informes, pruebas históricas ejecutables y carteras simuladas. Puedes autorizar a un bróker compatible a operar dentro de los límites que fijes y detener la operativa cuando quieras. Los fondos permanecen en el bróker.
 
 ## ✨ Qué se puede hacer
 
@@ -344,7 +344,7 @@ Docker sirve la web y la API en `http://localhost:8899`. Tras clonar el reposito
 
 ```bash
 git clone https://github.com/HKUDS/Vibe-Trading.git
-cd Vibe-Trading
+cd Omega AI
 cp agent/.env.example agent/.env
 # Configura el proveedor y la clave API en agent/.env.
 docker compose up --build
@@ -441,11 +441,11 @@ Vibe-Trading forma parte del ecosistema de agentes de **[HKUDS](https://github.c
 
 ## Cita
 
-Si usas Vibe-Trading en tu investigación, cita el informe técnico.
+Si usas Omega AI en tu investigación, cita el informe técnico.
 
 ```bibtex
 @misc{wu2026vibetradingagentnativetrading,
-  title         = {Vibe-Trading: Towards Agent-Native Trading},
+  title         = {Omega AI: Towards Agent-Native Trading},
   author        = {Haozhe Wu and Zhonghang Li and Chao Huang},
   year          = {2026},
   eprint        = {2611.24845},
@@ -461,7 +461,7 @@ Elige una [incidencia para empezar](https://github.com/HKUDS/Vibe-Trading/issues
 
 ## Colaboradores
 
-¡Gracias a todos los que han contribuido a Vibe-Trading!
+¡Gracias a todos los que han contribuido an Omega AI!
 
 ### v0.1.20 · Colaboradores
 
@@ -800,7 +800,7 @@ Elige una [incidencia para empezar](https://github.com/HKUDS/Vibe-Trading/issues
 
 ## Aviso legal
 
-Vibe-Trading es software de investigación y trading. No constituye asesoría de inversión, no custodia fondos y no opera ningún centro de ejecución. El trading a través de un canal de broker que tú autorizas explícitamente (por ejemplo, Robinhood Agentic Trading) ocurre únicamente dentro de los límites que tú estableces y que puedes detener en cualquier momento. Esta capacidad de trading a través de broker es experimental y no ha sido verificada por nosotros frente a una cuenta de broker real — utilízala bajo tu propio riesgo. El rendimiento pasado no garantiza resultados futuros.
+Omega AI es software de investigación y trading. No constituye asesoría de inversión, no custodia fondos y no opera ningún centro de ejecución. El trading a través de un canal de broker que tú autorizas explícitamente (por ejemplo, Robinhood Agentic Trading) ocurre únicamente dentro de los límites que tú estableces y que puedes detener en cualquier momento. Esta capacidad de trading a través de broker es experimental y no ha sido verificada por nosotros frente a una cuenta de broker real — utilízala bajo tu propio riesgo. El rendimiento pasado no garantiza resultados futuros.
 
 ## Licencia
 

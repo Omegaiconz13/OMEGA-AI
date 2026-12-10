@@ -5,7 +5,6 @@ import { toast } from "sonner";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { PasswordInput } from "@/components/common/PasswordInput";
 import { SoftwareUpdateSettings } from "@/components/settings/SoftwareUpdateSettings";
-import { AppearanceSettings } from "@/components/settings/AppearanceSettings";
 import { ExtensionsSettings } from "@/components/settings/ExtensionsSettings";
 import { ChannelSettings } from "@/components/settings/ChannelSettings";
 import { CustomProviderManager } from "@/components/settings/CustomProviderManager";
@@ -15,6 +14,7 @@ import { SourcePrioritySettings } from "@/components/settings/SourcePrioritySett
 import { api, gildataFeatures, type GildataFeature, isAuthRequiredError, type DataSourceSettings, type LLMProviderOption, type LLMSettings } from "@/lib/api";
 import { getApiAuthKey, setApiAuthKey } from "@/lib/apiAuth";
 import { effortLabelKey } from "@/lib/reasoningEffort";
+import { cn } from "@/lib/utils";
 
 interface LLMFormState {
   provider: string;
@@ -27,7 +27,7 @@ interface LLMFormState {
 }
 
 const fieldClass =
-  "w-full rounded-md border bg-background px-3 py-2 text-sm outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/20 disabled:cursor-not-allowed disabled:opacity-60";
+  "w-full rounded-md border bg-background px-3 py-2 text-sm outline-none transition focus:border-brand focus:ring-2 focus:ring-brand/20 disabled:cursor-not-allowed disabled:opacity-60";
 const labelClass = "text-sm font-medium";
 const hintClass = "text-xs text-muted-foreground";
 
@@ -41,6 +41,15 @@ function toForm(settings: LLMSettings): LLMFormState {
     max_retries: settings.max_retries,
     reasoning_effort: settings.reasoning_effort || "",
   };
+}
+
+type SettingsGroupId = "general" | "models" | "data" | "extensions" | "channels";
+const SETTINGS_GROUP_IDS: SettingsGroupId[] = ["general", "models", "data", "extensions", "channels"];
+
+function groupIdFromHash(hash: string): SettingsGroupId | null {
+  const match = /^#settings-(\w+)$/.exec(hash);
+  const id = match?.[1] as SettingsGroupId | undefined;
+  return id && SETTINGS_GROUP_IDS.includes(id) ? id : null;
 }
 
 export function Settings() {
@@ -69,6 +78,25 @@ export function Settings() {
   const [saving, setSaving] = useState(false);
   const [dataSaving, setDataSaving] = useState(false);
   const [settingsLoadError, setSettingsLoadError] = useState<string | null>(null);
+  const [activeGroup, setActiveGroup] = useState<SettingsGroupId>(() => groupIdFromHash(window.location.hash) ?? "general");
+
+  // Deep links (#settings-models) and back/forward keep the tabs in sync.
+  useEffect(() => {
+    const onHashChange = () => {
+      const id = groupIdFromHash(window.location.hash);
+      if (id) setActiveGroup(id);
+    };
+    window.addEventListener("hashchange", onHashChange);
+    return () => window.removeEventListener("hashchange", onHashChange);
+  }, []);
+
+  const selectGroup = (id: SettingsGroupId) => {
+    setActiveGroup(id);
+    const hash = `#settings-${id}`;
+    if (window.location.hash !== hash) {
+      history.replaceState(null, "", hash);
+    }
+  };
 
   useEffect(() => {
     let alive = true;
@@ -332,7 +360,7 @@ export function Settings() {
     <form onSubmit={submitLocalApiKey} className="rounded-lg border bg-card p-5 shadow-sm">
       <div className="mb-4 space-y-1">
         <div className="flex items-center gap-2">
-          <KeyRound className="h-4 w-4 text-primary" />
+          <KeyRound className="h-4 w-4 text-brand" />
           <h2 className="text-base font-semibold">{t("settings.localApiAccess")}</h2>
         </div>
         <p className="text-sm text-muted-foreground">{t("settings.localApiAccessDesc")}</p>
@@ -360,39 +388,79 @@ export function Settings() {
     </form>
   );
 
+  const settingsGroups: { id: SettingsGroupId; label: string; icon: typeof Sparkles }[] = [
+    { id: "general", label: t("settings.groupGeneral"), icon: Sparkles },
+    { id: "models", label: t("settings.groupModels"), icon: Cpu },
+    { id: "data", label: t("settings.groupData"), icon: Database },
+    { id: "extensions", label: t("settings.groupExtensions", { defaultValue: "Extensions" }), icon: Blocks },
+    { id: "channels", label: t("settings.groupChannels"), icon: MessageSquareMore },
+  ];
+
   const partnerSection = (
     <section className="rounded-lg border bg-card p-5">
       <h2 className="text-lg font-semibold">{t("gildata.partner")}</h2>
-      <div className="mt-2 flex flex-wrap gap-4 text-sm text-primary underline">
+      <div className="mt-2 flex flex-wrap gap-4 text-sm text-brand underline">
         <a href="https://www.gildata.com/products/datamap" target="_blank" rel="noreferrer">{t("gildata.website")}</a>
-        {dataSettings && <a href="#gildata-settings">{t("gildata.features")}</a>}
+        {dataSettings && <a href="#settings-data" onClick={() => selectGroup("data")}>{t("gildata.features")}</a>}
       </div>
     </section>
   );
 
+  const groupNav = (
+    <nav aria-label={t("settings.title")} className="min-w-0">
+      <div className="flex flex-wrap gap-2 lg:sticky lg:top-6 lg:flex-col lg:gap-0.5 lg:border-s lg:border-border/50">
+        {settingsGroups.map((group) => (
+          <a
+            key={group.id}
+            href={`#settings-${group.id}`}
+            aria-current={activeGroup === group.id ? "page" : undefined}
+            onClick={(event) => {
+              event.preventDefault();
+              selectGroup(group.id);
+            }}
+            className={cn(
+              "inline-flex min-h-11 shrink-0 items-center gap-2.5 rounded-lg px-3 py-2 text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40 md:min-h-0 lg:min-h-10 lg:rounded-none lg:border-s-2 lg:border-transparent lg:ps-3",
+              activeGroup === group.id
+                ? "bg-brand/10 font-medium text-foreground lg:-ms-px lg:border-brand lg:bg-brand/5"
+                : "text-muted-foreground hover:bg-muted hover:text-foreground",
+            )}
+          >
+            <group.icon className={cn("h-4 w-4 shrink-0", activeGroup === group.id ? "text-brand" : "text-muted-foreground")} aria-hidden="true" />
+            <span className="truncate">{group.label}</span>
+          </a>
+        ))}
+      </div>
+    </nav>
+  );
+
   if (loading || !form || !settings || !dataSettings) {
     return (
-      <div className="mx-auto flex w-full max-w-5xl flex-col gap-6 p-4 sm:p-6 lg:p-8">
+      <div className="mx-auto flex w-full max-w-6xl flex-col gap-6 p-4 sm:p-6 lg:p-8">
         <PageHeader
  title={t("settings.title")}
  description={t("settings.subtitle")}
  />
-        <AppearanceSettings />
-        <SoftwareUpdateSettings />
-        {!isDesktop && localApiAccessSection}
-        {partnerSection}
-        <div className="flex min-h-32 items-center justify-center rounded-lg border bg-card p-5 text-sm text-muted-foreground">
-          {settingsLoadError ? (
-            <div className="text-center">
-              <div className="font-medium text-foreground">{t("settings.unavailable")}</div>
-              <div className="mt-1">{settingsLoadError}</div>
+        <div className="mt-6 grid gap-8 lg:grid-cols-[190px_minmax(0,1fr)]">
+          {groupNav}
+          <section id="settings-general" className="min-w-0 space-y-4">
+            <div className="grid items-start gap-4 xl:grid-cols-2">
+              <SoftwareUpdateSettings />
+              {!isDesktop && localApiAccessSection}
             </div>
-          ) : (
-            <>
-              <Loader2 className="me-2 h-4 w-4 animate-spin" />
-              {t("settings.loading")}
-            </>
-          )}
+            <div className="flex min-h-32 items-center justify-center rounded-lg border bg-card p-5 text-sm text-muted-foreground">
+              {settingsLoadError ? (
+                <div className="text-center">
+                  <div className="font-medium text-foreground">{t("settings.unavailable")}</div>
+                  <div className="mt-1">{settingsLoadError}</div>
+                </div>
+              ) : (
+                <>
+                  <Loader2 className="me-2 h-4 w-4 animate-spin" />
+                  {t("settings.loading")}
+                </>
+              )}
+            </div>
+          </section>
         </div>
       </div>
     );
@@ -419,15 +487,6 @@ export function Settings() {
     ? t("settings.configured")
     : t("settings.keepCurrentToken");
 
-  const settingsGroups = [
-    { id: "general", label: t("settings.groupGeneral"), icon: Sparkles },
-    { id: "models", label: t("settings.groupModels"), icon: Cpu },
-    { id: "data", label: t("settings.groupData"), icon: Database },
-    { id: "extensions", label: t("settings.groupExtensions", { defaultValue: "Extensions" }), icon: Blocks },
-    { id: "channels", label: t("settings.groupChannels"), icon: MessageSquareMore },
-  ];
-  const groupHeadingClass = "text-xs font-semibold uppercase tracking-[0.12em] text-muted-foreground/80";
-
   return (
     <div className="mx-auto flex w-full max-w-6xl flex-col gap-6 p-4 sm:p-6 lg:p-8">
       <PageHeader
@@ -436,36 +495,23 @@ export function Settings() {
  />
 
       <div className="mt-6 grid gap-8 lg:grid-cols-[190px_minmax(0,1fr)]">
-        {/* Jump rail: five categories, sticky on desktop, a row of chips on
-            phones. Anchors only — every section stays mounted, so each card
-            keeps its state while you move between them. */}
-        <nav aria-label={t("settings.title")} className="min-w-0">
-          <div className="flex flex-wrap gap-2 lg:sticky lg:top-6 lg:flex-col">
-            {settingsGroups.map((group) => (
-              <a
-                key={group.id}
-                href={`#settings-${group.id}`}
-                className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-lg px-3 py-1.5 text-sm text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 md:min-h-0 lg:border-b lg:border-border/40"
-              >
-                <group.icon className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                <span className="truncate">{group.label}</span>
-              </a>
-            ))}
-          </div>
-        </nav>
+        {/* Tab rail: five categories, sticky on desktop, a row of chips on
+            phones. One category renders at a time, so the page is never a
+            long scroll; the hash keeps deep links (#settings-models) working. */}
+        {groupNav}
 
-        <div className="min-w-0 space-y-10">
-          <section id="settings-general" className="scroll-mt-6 space-y-4">
-            <h2 className={groupHeadingClass}>{t("settings.groupGeneral")}</h2>
-            <AppearanceSettings />
+        <div className="min-w-0">
+          {activeGroup === "general" && (
+          <section id="settings-general" aria-label={t("settings.groupGeneral")} className="scroll-mt-6 space-y-4">
             <div className="grid items-start gap-4 xl:grid-cols-2">
               <SoftwareUpdateSettings />
               {!isDesktop && localApiAccessSection}
             </div>
           </section>
+          )}
 
-          <section id="settings-models" className="scroll-mt-6 space-y-4">
-            <h2 className={groupHeadingClass}>{t("settings.groupModels")}</h2>
+          {activeGroup === "models" && (
+          <section id="settings-models" aria-label={t("settings.groupModels")} className="scroll-mt-6 space-y-4">
             <div className="space-y-2">
               <h3 className="text-lg font-semibold tracking-tight">{t("settings.llmSettings")}</h3>
               <p className="max-w-3xl text-sm text-muted-foreground">{t("settings.llmSettingsDesc")}</p>
@@ -476,7 +522,7 @@ export function Settings() {
       <form onSubmit={submit} className="grid gap-5 lg:grid-cols-[minmax(0,1.1fr)_minmax(280px,0.9fr)]">
         <section className="rounded-lg border bg-card p-5 shadow-sm">
           <div className="mb-5 flex items-center gap-2">
-            <Server className="h-4 w-4 text-primary" />
+            <Server className="h-4 w-4 text-brand" />
             <h2 className="text-base font-semibold">{t("settings.connection")}</h2>
           </div>
 
@@ -594,7 +640,7 @@ export function Settings() {
 
         <section className="rounded-lg border bg-card p-5 shadow-sm">
           <div className="mb-5 flex items-center gap-2">
-            <SlidersHorizontal className="h-4 w-4 text-primary" />
+            <SlidersHorizontal className="h-4 w-4 text-brand" />
             <h2 className="text-base font-semibold">{t("settings.generation")}</h2>
           </div>
 
@@ -695,14 +741,15 @@ export function Settings() {
         void api.getLLMSettings().then((value) => { setSettings(value); setForm(toForm(value)); });
       }} />
           </section>
+          )}
 
-          <section id="settings-data" className="scroll-mt-6 space-y-4">
-            <h2 className={groupHeadingClass}>{t("settings.groupData")}</h2>
+          {activeGroup === "data" && (
+          <section id="settings-data" aria-label={t("settings.groupData")} className="scroll-mt-6 space-y-4">
 
       <form onSubmit={submitDataSources} className="rounded-lg border bg-card p-5 shadow-sm">
         <div className="mb-5 space-y-1">
           <div className="flex items-center gap-2">
-            <Database className="h-4 w-4 text-primary" />
+            <Database className="h-4 w-4 text-brand" />
             <h2 className="text-base font-semibold">{t("settings.dataSourceSettings")}</h2>
           </div>
           <p className="text-sm text-muted-foreground">{t("settings.dataSourceSettingsDesc")}</p>
@@ -801,7 +848,7 @@ export function Settings() {
                     href="https://www.londonstrategicedge.com"
                     target="_blank"
                     rel="noreferrer"
-                    className="mt-1 block text-primary underline underline-offset-2"
+                    className="mt-1 block text-brand underline underline-offset-2"
                   >
                     londonstrategicedge.com
                   </a>
@@ -871,16 +918,19 @@ export function Settings() {
       </div>
       {partnerSection}
           </section>
+          )}
 
-          <section id="settings-extensions" className="scroll-mt-6 space-y-4">
-            <h2 className={groupHeadingClass}>{t("settings.groupExtensions", { defaultValue: "Extensions" })}</h2>
+          {activeGroup === "extensions" && (
+          <section id="settings-extensions" aria-label={t("settings.groupExtensions", { defaultValue: "Extensions" })} className="scroll-mt-6 space-y-4">
             <ExtensionsSettings />
           </section>
+          )}
 
-          <section id="settings-channels" className="scroll-mt-6 space-y-4">
-            <h2 className={groupHeadingClass}>{t("settings.groupChannels")}</h2>
+          {activeGroup === "channels" && (
+          <section id="settings-channels" aria-label={t("settings.groupChannels")} className="scroll-mt-6 space-y-4">
             <ChannelSettings />
           </section>
+          )}
         </div>
       </div>
     </div>

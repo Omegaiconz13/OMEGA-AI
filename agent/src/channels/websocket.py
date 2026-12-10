@@ -63,7 +63,7 @@ class WebSocketConfig(BaseModel):
       vibe-trading and shares the asyncio loop, use a thread or async HTTP client for GET—do not call
       blocking ``urllib`` or synchronous ``httpx`` from inside a coroutine.
     - ``token_issue_secret``: If non-empty, token requests must send ``Authorization: Bearer <secret>`` or
-      ``X-Vibe-Trading-Auth: <secret>``.
+      ``X-Omega-AI-Auth: <secret>``.
     - ``websocket_requires_token``: If True, the handshake must include a valid token (static or issued and not expired).
     - Each connection has its own session: a unique ``chat_id`` maps to the agent session internally.
     - ``media`` field in outbound messages contains local filesystem paths; remote clients need a
@@ -415,7 +415,7 @@ class WebSocketChannel(BaseChannel):
             supplied = ""
             if auth.startswith(bearer):
                 supplied = auth[len(bearer):].strip()
-            supplied = supplied or request.headers.get("X-Vibe-Trading-Auth", "").strip()
+            supplied = supplied or request.headers.get("X-Omega-AI-Auth", "").strip()
             if not supplied or not hmac.compare_digest(supplied, secret):
                 return connection.respond(401, "Unauthorized")
         token, expires_in = self._tokens.issue_token(ttl_s=self.config.token_ttl_s)

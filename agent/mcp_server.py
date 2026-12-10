@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Vibe-Trading MCP Server — expose finance research tools to any MCP client.
+"""Omega AI MCP Server — expose finance research tools to any MCP client.
 
 Works with OpenClaw, Claude Desktop, Cursor, and any MCP-compatible client.
 Zero API key required for HK/US/crypto research markets (yfinance, OKX,
@@ -89,7 +89,7 @@ from src.market_data import (
 )
 from src.factors.research_contract import RESEARCH_MODES, RESEARCH_STAGES
 
-mcp = FastMCP("Vibe-Trading", version=APP_VERSION)
+mcp = FastMCP("Omega AI", version=APP_VERSION)
 
 logger = logging.getLogger(__name__)
 
@@ -726,7 +726,7 @@ def add_goal_evidence(
         claim_id: Optional claim this evidence supports or contradicts.
         evidence_type: Evidence category, default evidence.
         tool_call_id: Source tool call id for traceability; it does not verify evidence by itself.
-        run_id: Vibe-Trading run id. It verifies evidence only when the run directory exists.
+        run_id: Omega AI run id. It verifies evidence only when the run directory exists.
         source_provider: Data/provider name such as yfinance, OKX, tushare.
             Defaults to "agent_tool" when omitted.
         source_type: Source category such as market_data, document, backtest.
@@ -3576,7 +3576,7 @@ def main():
     global _include_shell_tools, _registry
     import argparse
 
-    parser = argparse.ArgumentParser(description="Vibe-Trading MCP Server")
+    parser = argparse.ArgumentParser(description="Omega AI MCP Server")
     parser.add_argument(
         "--transport",
         choices=["stdio", "sse", "http"],

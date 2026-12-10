@@ -246,7 +246,7 @@ class Stream:
 
 
 class Client:
-    """Embeddable entry point to the Vibe-Trading agent kernel.
+    """Embeddable entry point to the Omega AI agent kernel.
 
     One client owns one ``SessionService`` for its runtime root. A second
     client, or an HTTP server's service, on the same root — in this process

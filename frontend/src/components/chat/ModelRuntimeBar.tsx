@@ -37,18 +37,18 @@ export function ModelRuntimeBar({
 
   return (
     <div className="shrink-0 border-b border-border/70 bg-background/95 px-3 py-2 backdrop-blur-sm sm:px-6">
-      <div className="mx-auto flex max-w-3xl flex-wrap items-center gap-x-2 gap-y-1 text-xs sm:flex-nowrap">
+      <div className="mx-auto flex max-w-3xl flex-wrap items-center gap-x-2 gap-y-1.5 text-[12.5px] sm:flex-nowrap">
         <span className="relative flex h-2 w-2 shrink-0" aria-hidden="true">
           <span className="absolute inline-flex h-full w-full rounded-full bg-success/30" />
           <span className="relative inline-flex h-2 w-2 rounded-full bg-success" />
         </span>
         <span className="min-w-0 truncate font-medium text-foreground">{providerLabel}</span>
         <span className="text-muted-foreground/60">·</span>
-        <span className="min-w-0 flex-1 truncate font-mono text-[11px] text-muted-foreground" title={model}>{model}</span>
-        <span className="hidden shrink-0 text-[10px] text-muted-foreground sm:inline">
+        <span className="min-w-0 flex-1 truncate font-mono text-[11.5px] text-muted-foreground" title={model}>{model}</span>
+        <span className="hidden shrink-0 text-[11px] text-muted-foreground sm:inline">
           {sessionModel?.source === "session" ? t("agent.sessionModel") : t("agent.inheritedModel")}
         </span>
-        <span className="hidden shrink-0 items-center gap-1.5 rounded-full border border-border/70 bg-muted/35 px-2 py-0.5 text-[10px] text-muted-foreground sm:ml-auto sm:inline-flex">
+        <span className="hidden shrink-0 items-center gap-1.5 rounded-full border border-border/70 bg-muted/35 px-2.5 py-1 text-[11px] text-muted-foreground sm:ml-auto sm:inline-flex">
           <Cpu className="h-3 w-3" aria-hidden="true" />
           {t("agent.reasoningStrength")}: {effortLabel}
         </span>
@@ -56,13 +56,13 @@ export function ModelRuntimeBar({
           <details className="relative shrink-0 max-sm:ms-auto">
             <summary
               aria-label={t("agent.changeModel")}
-              className="flex cursor-pointer list-none items-center gap-1 rounded border border-border/70 px-2 py-1 text-[10px] text-muted-foreground hover:bg-muted max-sm:size-11 max-sm:justify-center max-sm:p-0 sm:px-2 sm:py-1"
+              className="flex cursor-pointer list-none items-center gap-1.5 rounded-md border border-border/70 px-2.5 text-[11.5px] text-muted-foreground hover:bg-muted max-sm:size-11 max-sm:justify-center max-sm:p-0 sm:h-7"
             >
               <Settings2 className="h-3 w-3" aria-hidden="true" />
               <span className="max-sm:hidden">{t("agent.changeModel")}</span>
             </summary>
             <div className="absolute right-0 top-8 z-20 w-64 space-y-2 rounded-lg border border-border bg-background p-3 shadow-xl">
-              <label className="block text-[10px] text-muted-foreground">
+              <label className="block text-[11px] text-muted-foreground">
                 {t("agent.provider")}
                 <select
                   className="mt-1 w-full rounded border bg-background px-2 py-1 text-xs text-foreground"
@@ -76,7 +76,7 @@ export function ModelRuntimeBar({
                   {settings.providers.map((item) => <option key={item.name} value={item.name}>{item.label}</option>)}
                 </select>
               </label>
-              <label className="block text-[10px] text-muted-foreground">
+              <label className="block text-[11px] text-muted-foreground">
                 {t("agent.model")}
                 <select
                   className="mt-1 w-full rounded border bg-background px-2 py-1 text-xs text-foreground"
@@ -86,7 +86,7 @@ export function ModelRuntimeBar({
                   {Array.from(new Set([...(provider?.model_options || []), provider?.default_model || model])).filter(Boolean).map((item) => <option key={item} value={item}>{item}</option>)}
                 </select>
               </label>
-              <label className="block text-[10px] text-muted-foreground">
+              <label className="block text-[11px] text-muted-foreground">
                 {t("agent.reasoningStrength")}
                 <select
                   className="mt-1 w-full rounded border bg-background px-2 py-1 text-xs text-foreground"
@@ -98,7 +98,7 @@ export function ModelRuntimeBar({
                 </select>
               </label>
               {sessionModel?.source === "session" && onClearSelection && (
-                <button type="button" className="w-full rounded border px-2 py-1 text-[10px] text-muted-foreground hover:bg-muted" onClick={onClearSelection}>
+                <button type="button" className="w-full rounded border px-2 py-1 text-[11px] text-muted-foreground hover:bg-muted" onClick={onClearSelection}>
                   {t("agent.useInheritedModel")}
                 </button>
               )}

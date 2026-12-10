@@ -10,7 +10,7 @@ interface Props {
   onChanged: () => Promise<void>;
 }
 
-const fieldClass = "w-full rounded-md border bg-background px-3 py-2 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20";
+const fieldClass = "w-full rounded-md border bg-background px-3 py-2 text-sm outline-none focus:border-brand focus:ring-2 focus:ring-brand/20";
 type TestResult = { ok: boolean; message: string };
 
 /**
@@ -154,7 +154,7 @@ export function ConnectionCenter({ open, onClose, onChanged }: Props) {
         {message ? <div className="rounded-md border bg-muted/30 p-3 text-xs break-words">{message}</div> : null}
 
         <section className="rounded-xl border bg-card p-4">
-          <div className="flex items-center gap-2"><Plus className="h-4 w-4 text-primary" /><h3 className="font-medium">{t("portfolio.connections.createTitle")}</h3></div>
+          <div className="flex items-center gap-2"><Plus className="h-4 w-4 text-brand" /><h3 className="font-medium">{t("portfolio.connections.createTitle")}</h3></div>
           <p className="mt-1 text-xs text-muted-foreground">{t("portfolio.connections.createHint")}</p>
           <div className="mt-4 grid gap-3 sm:grid-cols-2">
             <label className="text-xs text-muted-foreground sm:col-span-2">{t("portfolio.connections.profile")}<select value={profileId} onChange={(event) => chooseProfile(event.target.value)} className={`mt-1 ${fieldClass}`}><option value="">{t("portfolio.connections.chooseProfile")}</option>{profiles.map((profile) => <option key={profile.id} value={profile.id}>{profile.label} · {compatibilityLabel(profile.portfolio_compatibility?.level ?? "experimental")}</option>)}</select></label>

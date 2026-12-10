@@ -9,6 +9,7 @@ from __future__ import annotations
 import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
+from urllib.parse import quote
 
 from src.api.journal_routes import register_journal_routes
 from src.journal.store import JournalStore
@@ -121,6 +122,54 @@ def test_summary_reports_open_position(client):
     summary = client.get("/journal/summary").json()
     assert summary["currencies"] == {}
     assert summary["openPositions"] == [{"symbol": "AAPL", "netQuantity": 10}]
+
+
+def test_annotation_roundtrip_crud(client):
+    from urllib.parse import quote
+
+    key = "acct|AAPL|long|2026-01-05T14:30:00Z"
+    payload = {
+        "tradeKey": key,
+        "tags": ["breakout", "a-plus"],
+        "mistakes": ["entry"],
+        "playbook": "Opening range",
+        "notes": "Waited for the retest.",
+        "rating": 4,
+        "stopLoss": 95.5,
+        "profitTarget": 120,
+        "reviewed": True,
+    }
+    saved = client.post("/journal/annotations", json=payload)
+    assert saved.status_code == 200, saved.text
+    body = saved.json()
+    assert body["tradeKey"] == key
+    assert body["tags"] == ["breakout", "a-plus"]
+    assert body["rating"] == 4
+    assert body["reviewed"] is True
+
+    listed = client.get("/journal/annotations").json()
+    assert len(listed) == 1
+    assert listed[0]["tradeKey"] == key
+
+    again = client.post("/journal/annotations", json={**payload, "rating": 2})
+    assert again.status_code == 200
+    assert again.json()["rating"] == 2
+    assert len(client.get("/journal/annotations").json()) == 1
+
+    path = f"/journal/annotations/{quote(key, safe='')}"
+    assert client.delete(path).status_code == 200
+    assert client.get("/journal/annotations").json() == []
+    assert client.delete(path).status_code == 404
+
+
+def test_annotation_validation(client):
+    key = "acct|AAPL|long|2026-01-05T14:30:00Z"
+    assert client.post("/journal/annotations", json={"tradeKey": key, "rating": 9}).status_code == 422
+    assert client.post("/journal/annotations", json={"tradeKey": key, "rating": -1}).status_code == 422
+    assert client.post("/journal/annotations", json={"tradeKey": ""}).status_code == 422
+    assert client.post("/journal/annotations", json={"tradeKey": key, "tags": ["x"] * 65}).status_code == 422
+    assert client.post("/journal/annotations", json={"tradeKey": key, "unknown": 1}).status_code == 422
+    assert client.post("/journal/annotations", json={"tradeKey": key, "stopLoss": -1}).status_code == 422
 
 
 def test_store_rejects_bad_side(store):

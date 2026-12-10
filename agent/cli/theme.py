@@ -1,4 +1,4 @@
-"""Centralised Rich Style table for the Vibe-Trading CLI."""
+"""Centralised Rich Style table for the Omega AI CLI."""
 
 from __future__ import annotations
 

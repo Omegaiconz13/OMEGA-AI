@@ -155,7 +155,7 @@ def fetch_constituents() -> tuple[list[str], dict[str, str]]:
             url,
             headers={
                 "User-Agent": (
-                    "Vibe-Trading/0.1 (research bench; "
+                    "Omega-AI/0.1 (research bench; "
                     "https://github.com/HKUDS/Vibe-Trading)"
                 )
             },

@@ -149,7 +149,7 @@ export function NinethChat() {
                 className={cn(
                   "max-w-[95%] rounded-2xl px-3 py-2 text-[13px] leading-relaxed",
                   message.role === "user"
-                    ? "ms-auto bg-primary/10 text-foreground"
+                    ? "ms-auto bg-brand/10 text-foreground"
                     : "bg-muted/40 text-foreground",
                 )}
               >
@@ -186,7 +186,7 @@ export function NinethChat() {
       <div className="shrink-0 border-t border-border/60 p-3">
         <form
           onSubmit={(event) => { event.preventDefault(); void send(input); }}
-          className="rounded-2xl border border-border/70 bg-card p-1.5 focus-within:border-primary/50"
+          className="rounded-2xl border border-border/70 bg-card p-1.5 focus-within:border-brand/50"
         >
           <textarea
             dir="auto"
@@ -216,18 +216,15 @@ export function NinethChat() {
             </button>
           </div>
         </form>
-        <div className="mt-1.5 flex items-center justify-between gap-2 px-1 text-[10.5px] text-muted-foreground/80">
-          <span className="truncate">{t("charts.nineth.disclaimer")}</span>
-          {sessionIdRef.current && (
-            <Link
-              to={`/agent/chat?session=${sessionIdRef.current}`}
-              className="inline-flex shrink-0 items-center gap-1 transition-colors hover:text-foreground"
-            >
-              {t("charts.nineth.openFull")}
-              <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
-            </Link>
-          )}
-        </div>
+        {sessionIdRef.current && (
+          <Link
+            to={`/agent/chat?session=${sessionIdRef.current}`}
+            className="mt-1.5 inline-flex shrink-0 items-center transition-colors hover:text-foreground"
+          >
+            {t("charts.nineth.openFull")}
+            <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
+          </Link>
+        )}
       </div>
     </div>
   );

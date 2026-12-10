@@ -65,7 +65,7 @@ function SkillsPanel({ data }: { data: ExtensionsResponse }) {
           </h3>
           <p className="max-w-2xl text-sm text-muted-foreground">
             {t("settings.skillsDesc", {
-              defaultValue: "Reusable research and analysis procedures the agent discovers automatically. Bundled skills ship with Vibe-Trading; user skills override them.",
+              defaultValue: "Reusable research and analysis procedures the agent discovers automatically. Bundled skills ship with Omega AI; user skills override them.",
             })}
           </p>
         </div>
@@ -79,7 +79,7 @@ function SkillsPanel({ data }: { data: ExtensionsResponse }) {
           <span className="sr-only">{t("settings.skillsSearch", { defaultValue: "Search skills" })}</span>
           <Search className="pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
           <input
-            className="w-full rounded-md border bg-background py-2 ps-9 pe-3 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+            className="w-full rounded-md border bg-background py-2 ps-9 pe-3 text-sm outline-none focus:border-brand focus:ring-2 focus:ring-brand/20"
             value={query}
             onChange={(event) => setQuery(event.target.value)}
             placeholder={t("settings.skillsSearch", { defaultValue: "Search skills" })}
@@ -88,7 +88,7 @@ function SkillsPanel({ data }: { data: ExtensionsResponse }) {
         <label className="sm:w-52">
           <span className="sr-only">{t("settings.skillsFilter", { defaultValue: "Filter by category" })}</span>
           <select
-            className="w-full rounded-md border bg-background px-3 py-2 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+            className="w-full rounded-md border bg-background px-3 py-2 text-sm outline-none focus:border-brand focus:ring-2 focus:ring-brand/20"
             value={category}
             onChange={(event) => setCategory(event.target.value)}
           >
@@ -111,7 +111,7 @@ function SkillsPanel({ data }: { data: ExtensionsResponse }) {
               <span
                 className={cn(
                   "rounded-full px-2 py-0.5 text-[10px]",
-                  skill.source === "user" ? "bg-primary/10 text-primary" : "bg-muted text-muted-foreground",
+                  skill.source === "user" ? "bg-brand/10 text-brand" : "bg-muted text-muted-foreground",
                 )}
               >
                 {skill.source === "user"
@@ -240,11 +240,11 @@ function ClientPanel({ data }: { data: ExtensionsResponse }) {
     <div className="rounded-lg border bg-card p-4 sm:p-5">
       <div className="space-y-1">
         <h3 className="text-base font-semibold">
-          {t("settings.clientTitle", { defaultValue: "Use Vibe-Trading from another MCP client" })}
+          {t("settings.clientTitle", { defaultValue: "Use Omega AI from another MCP client" })}
         </h3>
         <p className="max-w-2xl text-sm text-muted-foreground">
           {t("settings.clientDesc", {
-            defaultValue: "This is the opposite direction: expose Vibe-Trading's research, backtest, market-data, and portfolio tools to Claude, Cursor, or any MCP-compatible client.",
+            defaultValue: "This is the opposite direction: expose Omega AI's research, backtest, market-data, and portfolio tools to Claude, Cursor, or any MCP-compatible client.",
           })}
         </p>
       </div>

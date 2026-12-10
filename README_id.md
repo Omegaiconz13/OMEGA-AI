@@ -3,10 +3,10 @@
 </p>
 
 <p align="center">
-  <img src="assets/icon.png" width="120" alt="Logo Vibe-Trading"/>
+  <img src="assets/icon.png" width="120" alt="Logo Omega AI"/>
 </p>
 
-<h1 align="center">Vibe-Trading: Agent Trading Pribadi Anda</h1>
+<h1 align="center">Omega AI: Agent Trading Pribadi Anda</h1>
 
 <p align="center">
   <b>Satu Perintah untuk Membekali Agent Anda dengan Kapabilitas Trading yang Lengkap</b>
@@ -119,7 +119,7 @@
 - **2026-11-20** 📈 **Kelas saham AS dan riwayat harga Tencent** — Pencarian di Eastmoney dan Yahoo kini mengenali saham kelas B Berkshire sebagai `BRK-B.US`. Kode saham diperiksa sebelum harga diambil dari Eastmoney agar `BW-A.US` dan `BWA.US` tidak tertukar. Permintaan data harian Tencent dengan tanggal seperti `2023-1-5` kini mengambil semua halaman. [#2270](https://github.com/HKUDS/Vibe-Trading/pull/2270) · [#2266](https://github.com/HKUDS/Vibe-Trading/pull/2266) · [#2268](https://github.com/HKUDS/Vibe-Trading/pull/2268)
   Perbandingan strategi menilai drawdown −10% lebih baik daripada −30%. Backtest hanya menyertakan harga negatif jika `allow_nonpositive_prices: true` diaktifkan. Percakapan di CLI dapat dilanjutkan beserta riwayat pesannya.
 
-- **2026-11-19** 📄 **Laporan teknis diterbitkan** — Laporan ini menjelaskan cara Vibe-Trading menautkan hasil ke sumber data dan catatan eksekusi, menyimpan riwayat revisi riset, dan membatasi perdagangan riil pada lingkup yang diizinkan pengguna. [Vibe-Trading: Towards Agent-Native Trading](https://arxiv.org/abs/2611.24845)
+- **2026-11-19** 📄 **Laporan teknis diterbitkan** — Laporan ini menjelaskan cara Omega AI menautkan hasil ke sumber data dan catatan eksekusi, menyimpan riwayat revisi riset, dan membatasi perdagangan riil pada lingkup yang diizinkan pengguna. [Omega AI: Towards Agent-Native Trading](https://arxiv.org/abs/2611.24845)
 
 - **2026-11-18** 📈 **Backtest saham Taiwan dan perbaikan batas harga** — Backtest saham bursa Taiwan (`.TW`) dan Taipei (`.TWO`) dengan bar harian dari Yahoo Finance. Mesin backtest Korea, Taiwan, dan Vietnam memeriksa batas harga harian dengan harga eksekusi simulasi yang sudah memperhitungkan slippage tambahan. Permintaan backtest intrahari untuk pasar ini ditolak sebelum data diambil. [#2174](https://github.com/HKUDS/Vibe-Trading/pull/2174) · [#2175](https://github.com/HKUDS/Vibe-Trading/pull/2175)
   Daftar di bilah samping tetap digunakan saat beralih antar sesi yang sudah tercantum. Skill AKShare bawaan mendukung nama endpoint lama dan baru. Uji regresi mencakup nama berkas lampiran, urutan pencarian konfigurasi, serta pratinjau dan penggabungan bagian data pasar MCP.
@@ -184,7 +184,7 @@
 <a href="assets/features/id/feature-quant-lab-card.svg"><img src="assets/features/id/feature-quant-lab-card.svg" width="50%" alt="📊 Lab kuantitatif · Bandingkan 478 alfa dari lima pustaka · Uji strategi lintas pasar dan di luar sampel · Modelkan imbal hasil opsi, Greeks, dan risiko portofolio"/></a><a href="assets/features/id/feature-trading-portfolio-card.svg"><img src="assets/features/id/feature-trading-portfolio-card.svg" width="50%" alt="👥 Trading dan portofolio · 20 konektor dengan izin khusus per broker · Pantau eksekusi simulasi dan batasi transaksi riil · Putar ulang aturan trading sendiri di akun bayangan"/></a>
 </div>
 
-## 💡 Apa itu Vibe-Trading?
+## 💡 Apa itu Omega AI?
 
 Ubah pertanyaan keuangan menjadi laporan riset, backtest yang dapat dijalankan, dan portofolio simulasi. Anda dapat memberi mandat kepada broker yang didukung untuk bertransaksi sesuai batas yang Anda tetapkan dan menghentikannya kapan saja. Dana tetap berada di broker.
 
@@ -344,7 +344,7 @@ Docker menyajikan web dan API di `http://localhost:8899`. Setelah mengkloning re
 
 ```bash
 git clone https://github.com/HKUDS/Vibe-Trading.git
-cd Vibe-Trading
+cd Omega AI
 cp agent/.env.example agent/.env
 # Atur penyedia dan kunci API di agent/.env.
 docker compose up --build
@@ -441,11 +441,11 @@ Vibe-Trading adalah bagian dari ekosistem agent **[HKUDS](https://github.com/HKU
 
 ## Sitasi
 
-Jika Anda menggunakan Vibe-Trading dalam riset, harap kutip laporan teknis ini.
+Jika Anda menggunakan Omega AI dalam riset, harap kutip laporan teknis ini.
 
 ```bibtex
 @misc{wu2026vibetradingagentnativetrading,
-  title         = {Vibe-Trading: Towards Agent-Native Trading},
+  title         = {Omega AI: Towards Agent-Native Trading},
   author        = {Haozhe Wu and Zhonghang Li and Chao Huang},
   year          = {2026},
   eprint        = {2611.24845},
@@ -461,7 +461,7 @@ Pilih [isu untuk kontributor baru](https://github.com/HKUDS/Vibe-Trading/issues?
 
 ## Kontributor
 
-Terima kasih kepada semua orang yang telah berkontribusi pada Vibe-Trading!
+Terima kasih kepada semua orang yang telah berkontribusi pada Omega AI!
 
 ### v0.1.20 · Kontributor
 
@@ -800,7 +800,7 @@ Terima kasih kepada semua orang yang telah berkontribusi pada Vibe-Trading!
 
 ## Penafian
 
-Vibe-Trading adalah software riset dan trading. Ini bukan saran investasi, tidak menyimpan dana, dan tidak menjalankan execution venue. Trading melalui channel broker yang Anda otorisasi secara eksplisit (mis. Robinhood Agentic Trading) hanya terjadi dalam batas yang Anda tetapkan dan dapat dihentikan kapan saja. Kapabilitas broker-trading ini masih eksperimental dan belum kami verifikasi terhadap akun broker nyata — gunakan dengan risiko Anda sendiri. Kinerja masa lalu tidak menjamin hasil di masa depan.
+Omega AI adalah software riset dan trading. Ini bukan saran investasi, tidak menyimpan dana, dan tidak menjalankan execution venue. Trading melalui channel broker yang Anda otorisasi secara eksplisit (mis. Robinhood Agentic Trading) hanya terjadi dalam batas yang Anda tetapkan dan dapat dihentikan kapan saja. Kapabilitas broker-trading ini masih eksperimental dan belum kami verifikasi terhadap akun broker nyata — gunakan dengan risiko Anda sendiri. Kinerja masa lalu tidak menjamin hasil di masa depan.
 
 ## Lisensi
 

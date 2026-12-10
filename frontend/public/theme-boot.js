@@ -1,21 +1,11 @@
-// Apply the saved appearance before first paint. Dark remains the default for
-// existing installations; light and system are explicit choices from Settings.
+// Mark the document dark before first paint. Omega AI ships one appearance:
+// the pitch-black night desk. Setting it here (rather than after hydration)
+// keeps the first frame from flashing a light canvas.
 (() => {
   const root = document.documentElement;
-  let preference = "dark";
-  try {
-    const saved = localStorage.getItem("qa-theme");
-    if (saved === "light" || saved === "dark" || saved === "system") preference = saved;
-  } catch {
-    // Storage can be unavailable in a private frame; keep the dark default.
-  }
-  const systemDark =
-    typeof window.matchMedia === "function" &&
-    window.matchMedia("(prefers-color-scheme: dark)").matches;
-  const dark = preference === "light" ? false : preference === "system" ? systemDark : true;
-  root.classList.toggle("dark", dark);
-  root.dataset.theme = dark ? "dark" : "light";
-  root.style.colorScheme = dark ? "dark" : "light";
+  root.classList.add("dark");
+  root.dataset.theme = "dark";
+  root.style.colorScheme = "dark";
   const themeColor = document.querySelector('meta[name="theme-color"]');
-  if (themeColor) themeColor.setAttribute("content", dark ? "#000000" : "#f7f5f2");
+  if (themeColor) themeColor.setAttribute("content", "#000000");
 })();

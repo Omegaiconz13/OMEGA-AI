@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+      :root {
+        --ground: #050906;
+        --ink: #eef4ee;
+        --soft: #cfdbd1;
+        --faint: #7f9184;
+        --line: rgba(238, 244, 238, 0.12);
+        --leaf: #7ee068;
+        --leaf-dim: #304032;
+        --red: #e50914;
+      }
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        margin: 0;
+        width: 1920px;
+        height: 1080px;
+        overflow: hidden;
+        background: var(--ground);
+      }
+      #root {
+        position: relative;
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+      }
+      #ground {
+        position: absolute;
+        inset: 0;
+        background:
+          radial-gradient(120% 90% at 74% 22%, #111d15 0%, #07100a 46%, #050906 84%),
+          #050906;
+      }
+    </style>
+  </head>
+  <body>
+    <div
+      id="root"
+      data-composition-id="main"
+      data-start="0"
+      data-duration="41.2"
+      data-width="1920"
+      data-height="1080"
+    >
+      <div id="ground"></div>
+
+      <div
+        id="hero"
+        data-composition-id="hero"
+        data-composition-src="compositions/hero.html"
+        data-start="0"
+        data-duration="8.4"
+        data-track-index="1"
+        data-track-kind="graphics"
+        data-width="1920"
+        data-height="1080"
+      ></div>
+
+      <div
+        id="features"
+        data-composition-id="features"
+        data-composition-src="compositions/features.html"
+        data-start="8.4"
+        data-duration="6.9"
+        data-track-index="1"
+        data-track-kind="graphics"
+        data-width="1920"
+        data-height="1080"
+      ></div>
+
+      <div
+        id="flow"
+        data-composition-id="flow"
+        data-composition-src="compositions/flow.html"
+        data-start="15.3"
+        data-duration="7.2"
+        data-track-index="1"
+        data-track-kind="graphics"
+        data-width="1920"
+        data-height="1080"
+      ></div>
+
+      <div
+        id="statement"
+        data-composition-id="statement"
+        data-composition-src="compositions/statement.html"
+        data-start="22.5"
+        data-duration="4"
+        data-track-index="1"
+        data-track-kind="graphics"
+        data-width="1920"
+        data-height="1080"
+      ></div>
+
+      <div
+        id="market"
+        data-composition-id="market"
+        data-composition-src="compositions/market.html"
+        data-start="26.5"
+        data-duration="7.2"
+        data-track-index="1"
+        data-track-kind="graphics"
+        data-width="1920"
+        data-height="1080"
+      ></div>
+
+      <div
+        id="end"
+        data-composition-id="end"
+        data-composition-src="compositions/end.html"
+        data-start="33.7"
+        data-duration="7.5"
+        data-track-index="1"
+        data-track-kind="graphics"
+        data-width="1920"
+        data-height="1080"
+      ></div>
+
+      <!-- sound: peaks land a frame after their picture; two lanes where cues overlap -->
+      <audio id="sfx-hero-open" class="clip" src="assets/sfx/whoosh-short.mp3" data-start="0.02" data-duration="0.575" data-track-index="2" data-volume="0.45"></audio>
+      <audio id="sfx-hero-keys" class="clip" src="assets/sfx/key-press.mp3" data-start="0.46" data-duration="0.4" data-track-index="3" data-volume="0.26"></audio>
+      <audio id="sfx-hero-out" class="clip" src="assets/sfx/whoosh.mp3" data-start="7.5" data-duration="0.575" data-track-index="2" data-volume="0.5"></audio>
+      <audio id="sfx-features-in" class="clip" src="assets/sfx/whoosh-short.mp3" data-start="8.42" data-duration="0.575" data-track-index="2" data-volume="0.42"></audio>
+      <audio id="sfx-features-pop" class="clip" src="assets/sfx/pop.mp3" data-start="9.85" data-duration="0.72" data-track-index="3" data-volume="0.34"></audio>
+      <audio id="sfx-features-out" class="clip" src="assets/sfx/whoosh-short.mp3" data-start="13.85" data-duration="0.575" data-track-index="2" data-volume="0.52"></audio>
+      <audio id="sfx-flow-in" class="clip" src="assets/sfx/whoosh-short.mp3" data-start="15.32" data-duration="0.575" data-track-index="2" data-volume="0.5"></audio>
+      <audio id="sfx-flow-pop" class="clip" src="assets/sfx/pop.mp3" data-start="16.25" data-duration="0.72" data-track-index="3" data-volume="0.3"></audio>
+      <audio id="sfx-statement-impact" class="clip" src="assets/sfx/impact-bass-1.mp3" data-start="22.5" data-duration="2.11" data-track-index="2" data-volume="0.4"></audio>
+      <audio id="sfx-statement-keys" class="clip" src="assets/sfx/key-press.mp3" data-start="22.74" data-duration="0.4" data-track-index="3" data-volume="0.28"></audio>
+      <audio id="sfx-market-in" class="clip" src="assets/sfx/whoosh-short.mp3" data-start="26.52" data-duration="0.575" data-track-index="2" data-volume="0.42"></audio>
+      <audio id="sfx-market-out" class="clip" src="assets/sfx/whoosh.mp3" data-start="32.82" data-duration="0.575" data-track-index="2" data-volume="0.5"></audio>
+      <audio id="sfx-end-impact" class="clip" src="assets/sfx/impact-bass-1.mp3" data-start="33.76" data-duration="2.11" data-track-index="2" data-volume="0.46"></audio>
+    </div>
+    <script>
+      window.__timelines["main"] = gsap.timeline({ paused: true });
+    </script>
+  </body>
+</html>

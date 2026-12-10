@@ -215,7 +215,7 @@ finally {
     }
 }
 if ($installExitCode -ne 0) {
-    throw 'Installing Vibe-Trading into the embedded runtime failed.'
+    throw 'Installing Omega AI into the embedded runtime failed.'
 }
 
 # Dependency wheels often include test suites that are never imported at

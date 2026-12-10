@@ -132,7 +132,7 @@ test("404 title, metadata, explanation and recovery links translate and restore 
         assert.equal(element.getAttribute(attr), locale[key]);
       }
     }
-    assert.equal(document.title, "页面未找到 | Vibe-Trading Wiki");
+    assert.equal(document.title, "页面未找到 | Omega AI Wiki");
     assert.equal(document.querySelector('meta[name="robots"]').content, "noindex, follow");
     assert.deepEqual([...document.querySelectorAll("main a")].map((a) => a.getAttribute("href")),
       ["/home/", "/docs/", "/tutorials/", "/alpha-library/", "/research-lab/", "https://github.com/HKUDS/Vibe-Trading"]);

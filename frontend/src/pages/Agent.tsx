@@ -1819,9 +1819,9 @@ export function Agent() {
 
       <div
         data-agent-composer
-        className="border-t px-5 py-3 bg-background/80 backdrop-blur-sm sm:px-4 sm:py-4"
+        className="mx-auto w-full max-w-2xl border-t px-5 py-3 bg-background/80 backdrop-blur-sm sm:px-4 sm:py-4"
       >
-        <div className="max-w-2xl mx-auto">
+        <div>
           <LiveRuntimePanel
             ref={liveRuntimeRef}
             sessionId={sessionId}

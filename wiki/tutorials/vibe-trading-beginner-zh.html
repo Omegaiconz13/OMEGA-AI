@@ -3,13 +3,13 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Vibe-Trading 中文入门教程 | Vibe-Trading Wiki</title>
-  <meta name="description" content="面向非金融专业读者的 Vibe-Trading 中文入门教程：理解因子、策略、回测、多市场数据源、券商连接器与 Shadow Account。">
+  <title>Omega AI 中文入门教程 | Omega AI Wiki</title>
+  <meta name="description" content="面向非金融专业读者的 Omega AI 中文入门教程：理解因子、策略、回测、多市场数据源、券商连接器与 Shadow Account。">
   <meta name="robots" content="index, follow, max-image-preview:large">
   <meta property="og:type" content="article">
-  <meta property="og:site_name" content="Vibe-Trading Wiki">
-  <meta property="og:title" content="Vibe-Trading 中文入门教程">
-  <meta property="og:description" content="从金融术语到项目使用路径，帮助非金融背景读者读懂并开始使用 Vibe-Trading。">
+  <meta property="og:site_name" content="Omega AI Wiki">
+  <meta property="og:title" content="Omega AI 中文入门教程">
+  <meta property="og:description" content="从金融术语到项目使用路径，帮助非金融背景读者读懂并开始使用 Omega AI。">
   <meta property="og:image" content="https://vibetrading.wiki/assets/icon.png">
   <meta property="og:url" content="https://vibetrading.wiki/tutorials/vibe-trading-beginner-zh">
   <link rel="canonical" href="https://vibetrading.wiki/tutorials/vibe-trading-beginner-zh">
@@ -297,9 +297,9 @@
   <!-- site-header:start -->
   <header class="site-header" id="site-header">
     <div class="site-header__inner">
-      <a class="brand" href="/home/" aria-label="Vibe-Trading home" data-i18n-attr="aria-label=header.homeLabel">
+      <a class="brand" href="/home/" aria-label="Omega AI home" data-i18n-attr="aria-label=header.homeLabel">
         <img class="brand__mark" src="/assets/icon.png" alt="" width="40" height="40">
-        <span class="brand__text">Vibe-Trading</span>
+        <span class="brand__text">Omega AI</span>
       </a>
       <nav class="site-nav" aria-label="Primary" data-i18n-attr="aria-label=header.navLabel">
         <a href="/home/" data-nav="home" data-i18n="nav.home">Home</a>
@@ -326,8 +326,8 @@
   <main class="tutorial">
     <header>
       <p class="eyebrow">中文教程 · Beginner Guide</p>
-      <h1>从金融术语到项目使用：读懂 Vibe-Trading</h1>
-      <p class="lede">这份教程写给没有金融专业背景、交易经验也不多的读者。它不教你“稳赚策略”，而是帮助你理解 Vibe-Trading 里的因子、策略、回测、数据源、券商连接器和 Shadow Account 分别是什么，以及如何按安全顺序把它用起来。</p>
+      <h1>从金融术语到项目使用：读懂 Omega AI</h1>
+      <p class="lede">这份教程写给没有金融专业背景、交易经验也不多的读者。它不教你“稳赚策略”，而是帮助你理解 Omega AI 里的因子、策略、回测、数据源、券商连接器和 Shadow Account 分别是什么，以及如何按安全顺序把它用起来。</p>
       <div class="meta-list" aria-label="Guide scope">
         <span>多市场</span>
         <span>数据源</span>
@@ -355,9 +355,9 @@
 
     <section id="mental-model">
       <h2>1. 先建立项目地图</h2>
-      <p>Vibe-Trading 可以先理解成“交易研究工作台”。你用自然语言提出问题，项目把问题拆成数据读取、因子计算、策略生成、回测、报告和账户连接等步骤。它不是券商，也不托管资金；核心价值是让研究步骤能运行、能复查、能沉淀。</p>
+      <p>Omega AI 可以先理解成“交易研究工作台”。你用自然语言提出问题，项目把问题拆成数据读取、因子计算、策略生成、回测、报告和账户连接等步骤。它不是券商，也不托管资金；核心价值是让研究步骤能运行、能复查、能沉淀。</p>
 
-      <div class="workflow-flow" aria-label="Vibe-Trading workflow">
+      <div class="workflow-flow" aria-label="Omega AI workflow">
         <div class="flow-step">
           <span>01 Prompt</span>
           <p>你提出问题，例如“回测一组大盘股的动量策略”。</p>
@@ -522,7 +522,7 @@
 
     <section id="factors">
       <h2>3. 因子和 Alpha Zoo</h2>
-      <p>因子是 Vibe-Trading 里最容易让非金融读者困惑的部分。你可以把它理解成“排序公式”：每天给很多股票各打一个分，然后看分数高的一组未来表现是否更好。</p>
+      <p>因子是 Omega AI 里最容易让非金融读者困惑的部分。你可以把它理解成“排序公式”：每天给很多股票各打一个分，然后看分数高的一组未来表现是否更好。</p>
 
       <div class="callout">
         <p>重要：因子不是策略。因子只回答“哪个标的分数更高”。策略还要回答“买多少、什么时候买、什么时候卖、交易成本多少、是否允许集中持仓、是否能成交”。</p>
@@ -588,7 +588,7 @@ vibe-trading alpha bench --zoo academic --universe sp500 --period 2020-2025 --to
       <h2>4. 策略和 Signal Engine</h2>
       <p>策略是把研究想法变成可执行规则。一个很朴素的策略可以是：“如果 20 日均线高于 60 日均线，就持有；否则空仓。”多因子策略则可能是：“在一个股票池里，用动量、质量、波动率三个因子合成分数，买前 20 只，每月调仓一次。”</p>
 
-      <p>在 Vibe-Trading 里，策略通常落到一个 run dir：</p>
+      <p>在 Omega AI 里，策略通常落到一个 run dir：</p>
       <pre><code>my_run/
   config.json
   code/
@@ -725,14 +725,14 @@ vibe-trading connector list</code></pre>
       </ul>
 
       <div class="callout warning">
-        <p>这份教程和 Vibe-Trading 都不是投资建议。任何真实交易都应先经过你自己的判断、券商确认、模拟盘验证和风险控制。</p>
+        <p>这份教程和 Omega AI 都不是投资建议。任何真实交易都应先经过你自己的判断、券商确认、模拟盘验证和风险控制。</p>
       </div>
     </section>
   </main>
 
   <!-- site-footer:start -->
   <footer class="site-footer">
-    <span class="site-footer__name">Vibe-Trading Wiki</span>
+    <span class="site-footer__name">Omega AI Wiki</span>
     <a href="/docs/" data-i18n="nav.docs">Docs</a>
     <a href="/tutorials/" data-i18n="nav.tutorials">Tutorials</a>
     <a href="/alpha-library/" data-i18n="nav.alpha">Alpha Library</a>

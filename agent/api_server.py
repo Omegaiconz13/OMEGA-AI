@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Vibe-Trading API Server - RESTful API for finance research and backtesting.
+"""Omega AI API Server - RESTful API for finance research and backtesting.
 
 Thin assembler: creates the FastAPI app, mounts middleware, registers route
 modules, and re-exports symbols for test compatibility.  All shared
@@ -169,8 +169,8 @@ async def _lifespan(_: FastAPI) -> AsyncIterator[None]:
 
 
 app = FastAPI(
-    title="Vibe-Trading API",
-    description="Vibe-Trading API: natural-language finance research, backtesting, and swarm workflows",
+    title="Omega AI API",
+    description="Omega AI API: natural-language finance research, backtesting, and swarm workflows",
     version=APP_VERSION,
     docs_url=None,  # docs/redoc/openapi re-registered behind require_auth
     redoc_url=None,  # in register_system_routes -- see the rationale there
@@ -232,7 +232,9 @@ from src.api.pixel_office_routes import register_pixel_office_routes  # noqa: E4
 register_pixel_office_routes(app, require_local_or_auth, require_settings_write_auth)
 
 from src.api.extensions_routes import register_extensions_routes  # noqa: E402
+from src.api.mcp_discovery_routes import register_mcp_discovery_routes  # noqa: E402
 register_extensions_routes(app, require_auth, require_settings_write_auth)
+register_mcp_discovery_routes(app, require_auth, require_settings_write_auth)
 
 from src.api.strategy_adaptation_routes import register_strategy_adaptation_routes  # noqa: E402
 register_strategy_adaptation_routes(app, require_settings_write_auth)

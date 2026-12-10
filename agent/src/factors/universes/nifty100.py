@@ -50,7 +50,7 @@ def fetch_constituents() -> tuple[list[str], dict[str, Any]]:
         try:
             response = requests.get(
                 url,
-                headers={"User-Agent": "Vibe-Trading/0.1 (NIFTY 100 research bench)"},
+                headers={"User-Agent": "Omega-AI/0.1 (NIFTY 100 research bench)"},
                 timeout=20,
             )
             response.raise_for_status()

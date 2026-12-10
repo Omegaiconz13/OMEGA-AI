@@ -45,7 +45,7 @@ body:
     id: interface
     attributes:
       label: Interface
-      description: How are you using Vibe-Trading?
+      description: How are you using Omega AI?
       options:
         - CLI (vibe-trading)
         - Web UI (vibe-trading serve)

@@ -55,23 +55,6 @@ export default {
         mono: ["JetBrains Mono", "ui-monospace", "monospace"],
       },
       borderRadius: { lg: "var(--radius)", md: "calc(var(--radius) - 2px)", sm: "calc(var(--radius) - 4px)" },
-      keyframes: {
-        // Long, decelerating entrance so sections settle rather than pop.
-        "landing-rise": {
-          "0%": { opacity: "0", transform: "translateY(22px)" },
-          "100%": { opacity: "1", transform: "none" },
-        },
-        // Slow Ken-Burns drift for the hero figure; disabled under
-        // prefers-reduced-motion below.
-        "landing-drift": {
-          "0%": { transform: "scale(1) translateY(0)" },
-          "100%": { transform: "scale(1.055) translateY(-1.6%)" },
-        },
-      },
-      animation: {
-        "landing-rise": "landing-rise 700ms cubic-bezier(0.22, 1, 0.36, 1) both",
-        "landing-drift": "landing-drift 18s ease-in-out infinite alternate",
-      },
     },
   },
   plugins: [require("@tailwindcss/typography")],

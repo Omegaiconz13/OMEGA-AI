@@ -205,8 +205,8 @@ function BrokerRow({
 
       {/* OAuth on-ramp for mandate live brokers only — SDK key brokers use file/env credentials. */}
       {showOAuthOnRamp ? (
-        <div className="grid gap-1.5 rounded-md border border-dashed border-primary/30 bg-primary/5 p-2">
-          <div className="flex items-center gap-1.5 text-[11px] font-medium text-primary">
+        <div className="grid gap-1.5 rounded-md border border-dashed border-brand/30 bg-brand/5 p-2">
+          <div className="flex items-center gap-1.5 text-[11px] font-medium text-brand">
             <PlugZap className="h-3 w-3 shrink-0" />
             {i18n.t("runnerStatus.connectProfile")}
           </div>
@@ -306,7 +306,7 @@ function BrokerRow({
                 "inline-flex items-center gap-1 rounded-lg border px-2 py-1 text-[11px] font-medium transition-colors disabled:opacity-40",
                 runnerAlive
                   ? "border-destructive/40 text-destructive hover:bg-destructive/10"
-                  : "border-primary/40 text-primary hover:bg-primary/10",
+                  : "border-brand/40 text-brand hover:bg-brand/10",
               ].join(" ")}
               title={runnerAlive ? i18n.t("runnerStatus.stopRunnerTitle") : i18n.t("runnerStatus.startRunnerTitle")}
             >
@@ -367,7 +367,7 @@ export const RunnerStatus = memo(function RunnerStatus({ status, unavailable, ha
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
-        className="inline-flex max-w-full items-center gap-1.5 justify-self-start rounded-lg bg-primary/10 px-2.5 py-1 text-left text-xs font-medium text-primary transition-colors hover:bg-primary/15"
+        className="inline-flex max-w-full items-center gap-1.5 justify-self-start rounded-lg bg-brand/10 px-2.5 py-1 text-left text-xs font-medium text-brand transition-colors hover:bg-brand/15"
         aria-label={i18n.t("runnerStatus.connectorRuntime")}
         aria-expanded={open}
       >
@@ -395,7 +395,7 @@ export const RunnerStatus = memo(function RunnerStatus({ status, unavailable, ha
         <div
           role="region"
           aria-label={i18n.t("runnerStatus.configuredProfiles")}
-          className="grid max-h-[min(70vh,36rem)] gap-2 overflow-y-auto rounded-xl border border-primary/20 bg-background/95 p-3 shadow-sm"
+          className="grid max-h-[min(70vh,36rem)] gap-2 overflow-y-auto rounded-xl border border-brand/20 bg-background/95 p-3 shadow-sm"
         >
           {visibleBrokers.map((broker) => (
             <BrokerRow key={broker.auth.broker} broker={broker} halted={isHalted || broker.halted} onRefresh={onRefresh} />

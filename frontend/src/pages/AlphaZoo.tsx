@@ -220,11 +220,11 @@ function BrowseView() {
               className={cn(
                 "text-left rounded-xl border border-border/60 bg-card p-4 space-y-2 shadow-sm transition",
                 "bg-none hover:bg-muted/60",
-                active && "border-primary/40 bg-primary/10 text-primary",
+                active && "border-brand/40 bg-brand/10 text-brand",
               )}
             >
               <div className="flex items-center justify-between">
-                <Library className="h-5 w-5 text-primary" aria-hidden="true" />
+                <Library className="h-5 w-5 text-brand" aria-hidden="true" />
                 <span className="text-xs font-mono text-muted-foreground">
                   {z.approxCount}
                 </span>
@@ -256,7 +256,7 @@ function BrowseView() {
                 setSearch(e.target.value);
                       }}
               placeholder={i18n.t("alphaZoo.searchPlaceholder")}
-              className="w-full pl-9 pr-3 py-2 rounded-lg border border-border/60 bg-background text-sm focus:outline-none focus:ring-2 focus:ring-primary/30"
+              className="w-full pl-9 pr-3 py-2 rounded-lg border border-border/60 bg-background text-sm focus:outline-none focus:ring-2 focus:ring-brand/30"
             />
           </div>
         </div>
@@ -266,7 +266,7 @@ function BrowseView() {
             id="alpha-zoo-filter"
             value={zooFilter}
             onChange={(e) => setZooFilter(e.target.value)}
-            className="w-full px-3 py-2 rounded-lg border border-border/60 bg-background text-sm focus:outline-none focus:ring-2 focus:ring-primary/30"
+            className="w-full px-3 py-2 rounded-lg border border-border/60 bg-background text-sm focus:outline-none focus:ring-2 focus:ring-brand/30"
           >
             <option value="">{i18n.t("alphaZoo.allZoos")}</option>
             {ZOO_CARDS.map((z) => (
@@ -284,7 +284,7 @@ function BrowseView() {
             id="alpha-theme-filter"
             value={themeFilter}
             onChange={(e) => setThemeFilter(e.target.value)}
-            className="w-full px-3 py-2 rounded-lg border border-border/60 bg-background text-sm focus:outline-none focus:ring-2 focus:ring-primary/30"
+            className="w-full px-3 py-2 rounded-lg border border-border/60 bg-background text-sm focus:outline-none focus:ring-2 focus:ring-brand/30"
           >
             <option value="">{i18n.t("alphaZoo.allThemes")}</option>
             {themeOptions.map((tname) => (
@@ -302,7 +302,7 @@ function BrowseView() {
             id="alpha-universe-filter"
             value={universeFilter}
             onChange={(e) => setUniverseFilter(e.target.value)}
-            className="w-full px-3 py-2 rounded-lg border border-border/60 bg-background text-sm focus:outline-none focus:ring-2 focus:ring-primary/30"
+            className="w-full px-3 py-2 rounded-lg border border-border/60 bg-background text-sm focus:outline-none focus:ring-2 focus:ring-brand/30"
           >
             <option value="">{i18n.t("alphaZoo.allUniverses")}</option>
             {FILTER_UNIVERSE_OPTIONS.map((u) => (
@@ -377,7 +377,7 @@ function BrowseView() {
                     key={`${a.zoo}:${a.id}`}
                     className={cn(
                       "border-b last:border-0 hover:bg-muted/40",
-                      selected.has(a.id) && "bg-primary/10",
+                      selected.has(a.id) && "bg-brand/10",
                     )}
                   >
                     <td className="px-3 py-2">
@@ -392,7 +392,7 @@ function BrowseView() {
                     <td className="px-4 py-2 font-mono text-xs">
                       <Link
                         to={`/alpha-zoo/${encodeURIComponent(a.id)}`}
-                        className="text-primary hover:underline"
+                        className="text-brand hover:underline"
                       >
                         {a.id}
                       </Link>
@@ -537,7 +537,7 @@ function DetailView({ alphaId }: DetailProps) {
           <h1 className="font-mono text-2xl font-semibold tracking-tight">
             {a.id}
           </h1>
-          <span className="text-xs px-2 py-0.5 rounded-full bg-primary/10 text-primary font-medium">
+          <span className="text-xs px-2 py-0.5 rounded-full bg-brand/10 text-brand font-medium">
             {a.zoo}
           </span>
         </div>
@@ -690,7 +690,7 @@ function BenchView() {
             value={zoo}
             onChange={(e) => setZoo(e.target.value)}
             disabled={busy || Boolean(alphaId)}
-            className="w-full px-3 py-2 rounded-lg border border-border/60 bg-background text-sm focus:outline-none focus:ring-2 focus:ring-primary/30 disabled:opacity-50"
+            className="w-full px-3 py-2 rounded-lg border border-border/60 bg-background text-sm focus:outline-none focus:ring-2 focus:ring-brand/30 disabled:opacity-50"
           >
             {ZOO_CARDS.map((z) => (
               <option key={z.id} value={z.id}>
@@ -706,7 +706,7 @@ function BenchView() {
             value={universe}
             onChange={(e) => setUniverse(e.target.value)}
             disabled={busy}
-            className="w-full px-3 py-2 rounded-lg border border-border/60 bg-background text-sm focus:outline-none focus:ring-2 focus:ring-primary/30 disabled:opacity-50"
+            className="w-full px-3 py-2 rounded-lg border border-border/60 bg-background text-sm focus:outline-none focus:ring-2 focus:ring-brand/30 disabled:opacity-50"
           >
             <UniverseOptions readiness={readiness} selected={universe} />
           </select>
@@ -719,7 +719,7 @@ function BenchView() {
             onChange={(e) => setPeriod(e.target.value)}
             disabled={busy}
             placeholder="2020-2025"
-            className="w-full px-3 py-2 rounded-lg border border-border/60 bg-background text-sm focus:outline-none focus:ring-2 focus:ring-primary/30 disabled:opacity-50"
+            className="w-full px-3 py-2 rounded-lg border border-border/60 bg-background text-sm focus:outline-none focus:ring-2 focus:ring-brand/30 disabled:opacity-50"
           />
         </div>
         <div>
@@ -736,7 +736,7 @@ function BenchView() {
               setTop(e.target.value === "" ? 20 : Number(e.target.value))
             }
             disabled={busy}
-            className="w-full px-3 py-2 rounded-lg border border-border/60 bg-background text-sm focus:outline-none focus:ring-2 focus:ring-primary/30 disabled:opacity-50"
+            className="w-full px-3 py-2 rounded-lg border border-border/60 bg-background text-sm focus:outline-none focus:ring-2 focus:ring-brand/30 disabled:opacity-50"
           />
         </div>
         <div className="flex flex-col gap-1">
@@ -768,7 +768,7 @@ function BenchView() {
 
       {zoo === "fundamental" && <p className="text-sm text-muted-foreground">{i18n.t("analysis.fundamentalsRequirement")}</p>}
       <ReadinessPanel readiness={readiness} universe={universe} count={alphaId ? 1 : readiness.data?.zoo_counts[zoo]} />
-      {status === "disconnected" && <button type="button" onClick={job.reconnect} className="text-primary underline">{i18n.t("analysis.resumeJob")}</button>}
+      {status === "disconnected" && <button type="button" onClick={job.reconnect} className="text-brand underline">{i18n.t("analysis.resumeJob")}</button>}
       {/* Progress */}
       {(status === "submitting" || status === "streaming" || status === "disconnected") && (
         <ProgressPanel jobId={jobId} progress={progress} />
@@ -808,7 +808,7 @@ function ProgressPanel({
       </div>
       <div className="h-2 rounded-full bg-muted overflow-hidden">
         <div
-          className="h-full bg-primary transition-all duration-300"
+          className="h-full bg-brand transition-all duration-300"
           style={{ width: `${pct}%` }}
         />
       </div>
@@ -933,7 +933,7 @@ function TopTable({ title, rows }: { title: string; rows: AlphaBenchTopRow[] }) 
                   <td className="px-4 py-2">
                     <Link
                       to={`/alpha-zoo/${encodeURIComponent(r.id)}`}
-                      className="text-primary hover:underline font-mono text-xs"
+                      className="text-brand hover:underline font-mono text-xs"
                     >
                       {r.id}
                     </Link>
@@ -1068,7 +1068,7 @@ function CompareView() {
             disabled={busy}
             rows={2}
             placeholder="alpha101_1, alpha101_2, gtja191_5"
-            className="w-full px-3 py-2 rounded-lg border border-border/60 bg-background text-sm font-mono focus:outline-none focus:ring-2 focus:ring-primary/30 disabled:opacity-50"
+            className="w-full px-3 py-2 rounded-lg border border-border/60 bg-background text-sm font-mono focus:outline-none focus:ring-2 focus:ring-brand/30 disabled:opacity-50"
           />
           <p className="text-[11px] text-muted-foreground mt-1">
             {i18n.t("alphaZoo.alphaIdsHint")}
@@ -1083,7 +1083,7 @@ function CompareView() {
               value={universe}
               onChange={(e) => setUniverse(e.target.value)}
               disabled={busy}
-              className="w-full px-3 py-2 rounded-lg border border-border/60 bg-background text-sm focus:outline-none focus:ring-2 focus:ring-primary/30 disabled:opacity-50"
+              className="w-full px-3 py-2 rounded-lg border border-border/60 bg-background text-sm focus:outline-none focus:ring-2 focus:ring-brand/30 disabled:opacity-50"
             >
               <UniverseOptions readiness={readiness} selected={universe} />
             </select>
@@ -1096,7 +1096,7 @@ function CompareView() {
               onChange={(e) => setPeriod(e.target.value)}
               disabled={busy}
               placeholder="2020-2025"
-              className="w-full px-3 py-2 rounded-lg border border-border/60 bg-background text-sm focus:outline-none focus:ring-2 focus:ring-primary/30 disabled:opacity-50"
+              className="w-full px-3 py-2 rounded-lg border border-border/60 bg-background text-sm focus:outline-none focus:ring-2 focus:ring-brand/30 disabled:opacity-50"
             />
           </div>
           <div>
@@ -1106,7 +1106,7 @@ function CompareView() {
               value={sort}
               onChange={(e) => setSort(e.target.value)}
               disabled={busy}
-              className="w-full px-3 py-2 rounded-lg border border-border/60 bg-background text-sm focus:outline-none focus:ring-2 focus:ring-primary/30 disabled:opacity-50"
+              className="w-full px-3 py-2 rounded-lg border border-border/60 bg-background text-sm focus:outline-none focus:ring-2 focus:ring-brand/30 disabled:opacity-50"
             >
               {SORT_OPTIONS.map((s) => (
                 <option key={s.value} value={s.value}>
@@ -1146,7 +1146,7 @@ function CompareView() {
       </form>
 
       <ReadinessPanel readiness={readiness} universe={universe} count={ids.length} />
-      {status === "disconnected" && <button type="button" onClick={job.reconnect} className="text-primary underline">{i18n.t("analysis.resumeJob")}</button>}
+      {status === "disconnected" && <button type="button" onClick={job.reconnect} className="text-brand underline">{i18n.t("analysis.resumeJob")}</button>}
       {(status === "submitting" || status === "streaming" || status === "disconnected") && (
         <ProgressPanel jobId={jobId} progress={progress} />
       )}
@@ -1210,7 +1210,7 @@ function CompareResultPanel({ result }: { result: AlphaCompareResult }) {
                   <td className="px-3 py-2 font-mono text-xs">
                     <Link
                       to={`/alpha-zoo/${encodeURIComponent(r.id)}`}
-                      className="text-primary hover:underline"
+                      className="text-brand hover:underline"
                     >
                       {r.id}
                     </Link>
@@ -1312,8 +1312,8 @@ function ReadinessPanel({ readiness, universe, count }: { readiness: Readiness; 
   return <div className="space-y-2 rounded-xl border bg-card p-4 text-sm" role="status">
     <p>{i18n.t("analysis.evaluationScope", { count: count ?? "–" })}</p>
     <p className={info?.ready ? "text-muted-foreground" : "text-warning"}>{message}</p>
-    {readiness.error && <button onClick={readiness.retry} className="text-primary underline">{i18n.t("connection.retry")}</button>}
-    {info && !info.ready && info.reason !== "single_asset" && <Link to="/settings" className="inline-block text-primary underline">{i18n.t("layout.settings")}</Link>}
+    {readiness.error && <button onClick={readiness.retry} className="text-brand underline">{i18n.t("connection.retry")}</button>}
+    {info && !info.ready && info.reason !== "single_asset" && <Link to="/settings" className="inline-block text-brand underline">{i18n.t("layout.settings")}</Link>}
   </div>;
 }
 

@@ -20,7 +20,7 @@ interface Props {
 }
 
 const INPUT_CLS =
-  "w-full rounded-md border border-border/60 bg-background px-2 py-1.5 text-sm outline-none focus:ring-2 focus:ring-primary/40";
+  "w-full rounded-md border border-border/60 bg-background px-2 py-1.5 text-sm outline-none focus:ring-2 focus:ring-brand/40";
 
 export function StrategyBuilder({
   legs,
@@ -172,7 +172,7 @@ export function StrategyBuilder({
           onClick={addLeg}
           disabled={legs.length >= MAX_OPTION_LEGS}
           title={t("options.builder.legLimit", { count: MAX_OPTION_LEGS })}
-          className="flex min-h-11 items-center gap-1 rounded-md border border-dashed border-muted-foreground/40 px-2.5 py-1 text-xs text-muted-foreground transition-colors hover:border-primary hover:text-foreground disabled:cursor-not-allowed disabled:opacity-40 md:min-h-0"
+          className="flex min-h-11 items-center gap-1 rounded-md border border-dashed border-muted-foreground/40 px-2.5 py-1 text-xs text-muted-foreground transition-colors hover:border-brand hover:text-foreground disabled:cursor-not-allowed disabled:opacity-40 md:min-h-0"
         >
           <Plus className="h-3 w-3" />
           {t("options.builder.addLeg")}

@@ -59,7 +59,6 @@
       "send": "Kirim",
       "thinking": "Nineth sedang bekerja…",
       "runFailed": "Nineth tidak dapat menyelesaikan permintaan itu.",
-      "disclaimer": "Nineth bisa saja keliru. Periksa hasil penting sebelum berdagang.",
       "openFull": "Buka obrolan penuh",
       "sessionTitle": "Nineth — grafik",
       "suggestion1": "Backtest breakout 20 hari di BTCUSDT dengan stop 1R",
@@ -116,6 +115,40 @@
       "noReplayData": "Data chart belum siap untuk replay.",
       "panelTabs": "Alat chart",
       "customScript": "Skrip Pine khusus"
+    },
+    "studio": {
+      "addToChart": "Add to chart",
+      "chartScripts": "On this chart",
+      "chartTab": "On chart",
+      "delete": "Delete script",
+      "duplicate": "Duplicate script",
+      "equity": "Equity",
+      "flat": "Flat",
+      "hide": "Hide",
+      "hideScript": "Hide script",
+      "indicator": "Indicator",
+      "netPnl": "Net P&L",
+      "newScript": "New script",
+      "noChartScripts": "No Pine scripts on this chart yet. Run one from the editor or add one from the library.",
+      "openInEditor": "Open in editor",
+      "openPnl": "Open P&L",
+      "planTab": "Trade plan",
+      "position": "Position",
+      "removeFromChart": "Remove from chart",
+      "removeScript": "Remove script",
+      "save": "Save",
+      "saved": "Saved",
+      "scriptDeclaration": "The script needs an indicator() or strategy() declaration.",
+      "scriptEmpty": "Write a script first.",
+      "scriptImports": "Imports are not available in this studio: {{libraries}}",
+      "scriptLabel": "Script",
+      "show": "Show",
+      "showScript": "Show script",
+      "strategy": "Strategy",
+      "unsavedChanges": "Unsaved changes",
+      "unsavedScript": "Unsaved script",
+      "updateScript": "Update",
+      "created": "Created a new script"
     }
   },
   "navigation": {
@@ -684,7 +717,7 @@
     "clearApiKey": "Hapus API key tersimpan",
     "channels": {
       "title": "Channel IM",
-      "description": "Hubungkan adapter chat ke runtime sesi Vibe-Trading yang sama dengan yang digunakan oleh Web UI dan CLI.",
+      "description": "Hubungkan adapter chat ke runtime sesi Omega AI yang sama dengan yang digunakan oleh Web UI dan CLI.",
       "runtime": "Runtime",
       "running": "Berjalan",
       "stopped": "Berhenti",
@@ -974,7 +1007,7 @@
           },
           "token_issue_secret": {
             "label": "Rahasia penerbitan token",
-            "help": "Rahasia Bearer yang diminta rute penerbitan (Authorization: Bearer atau X-Vibe-Trading-Auth). Disimpan di sisi server dan tidak pernah dikirim kembali ke browser."
+            "help": "Rahasia Bearer yang diminta rute penerbitan (Authorization: Bearer atau X-Omega-AI-Auth). Disimpan di sisi server dan tidak pernah dikirim kembali ke browser."
           },
           "token_ttl_s": {
             "label": "TTL token terbitan (dtk)",
@@ -1197,7 +1230,7 @@
           "step3": "Isi kredensial IMAP dan SMTP di atas, atur alamat pengirim, dan tambahkan alamat Anda ke «Pengirim yang diizinkan».",
           "step4": "Klik «Uji koneksi»; pengujian memeriksa login IMAP, folder kotak surat, dan login SMTP.",
           "step5": "Centang «Persetujuan diberikan» lalu aktifkan kanal; balasan otomatis akan sampai ke pengirim yang lolos pemeriksaan DKIM/SPF.",
-          "docsLabel": "Buka dokumentasi Vibe-Trading"
+          "docsLabel": "Buka dokumentasi Omega AI"
         },
         "websocket": {
           "title": "Panduan penyiapan WebSocket",
@@ -1207,7 +1240,7 @@
           "step3": "Hubungkan klien dengan ws://host:port/path?client_id=...&token=...",
           "step4": "Menyimpan saat kanal berjalan akan menukar server secara panas: klien yang terhubung (termasuk obrolan Web UI ini) sempat terputus lalu tersambung kembali.",
           "step5": "Klik «Uji koneksi»; pengujian memvalidasi materi sertifikat/kunci SSL dan ketersediaan alamat secara lokal.",
-          "docsLabel": "Buka dokumentasi Vibe-Trading"
+          "docsLabel": "Buka dokumentasi Omega AI"
         },
         "feishu": {
           "title": "Penyiapan bot Feishu / Lark",
@@ -2476,6 +2509,7 @@
       "fxFresh": "USD/CNY {{rate}} · kurs referensi",
       "fxCached": "USD/CNY {{rate}} · kurs cache",
       "manageAccounts": "Kelola akun",
+      "export": "Ekspor",
       "exportCsv": "Ekspor CSV",
       "refreshAll": "Segarkan semua",
       "refreshing": "Menyegarkan",
@@ -3055,7 +3089,17 @@
     "marketOpen": "Buka di TradingView",
     "marketAttribution": "Grafik oleh TradingView",
     "marketDelayed": "Data pasar mungkin tertunda.",
-    "marketPrivacy": "Widget pasar aktif secara default. Selama aktif, TradingView memuat iframe dan dapat menyetel cookie sendiri; pilih “Hanya penting” untuk menghapus iframe dan menghentikan permintaan pihak ketiga. Anda dapat mengubahnya kapan saja di kontrol cookie.",
+    "marketEyebrow": "Pasar",
+    "marketCoverage": "Indeks · Valas · Kripto",
+    "marketTapeTitle": "Pita harga TradingView",
+    "marketChartTitle": "Grafik TradingView untuk ETF S&P 500",
+    "marketOverviewTitle": "Ikhtisar pasar TradingView",
+    "marketOffBadge": "Hanya yang penting",
+    "marketOffTitle": "Widget pasar dimatikan di perangkat ini.",
+    "marketOffBody": "Perangkat ini diatur ke hanya yang penting, jadi pita dan grafik TradingView tidak diminta. Menyalakannya kembali akan memuat iframe langsung dan membiarkan TradingView menyetel cookie-nya sendiri.",
+    "marketOffEnable": "Nyalakan widget pasar",
+    "marketOffPolicy": "Baca kebijakan cookie",
+    "marketOffFootnote": "Grafik oleh TradingView · data tertunda",
     "audienceEyebrow": "Untuk siapa",
     "sectionAudience": "Dibangun untuk cara orang bekerja sehari-hari",
     "audience1Title": "Trader swing",
@@ -3067,6 +3111,8 @@
     "accessEyebrow": "Akses",
     "sectionAccess": "Gratis, terbuka, dan milikmu",
     "accessNote": "Tanpa lisensi kursi dan tanpa kunci untuk memulai.",
+    "accessPull": "Kunci Anda. Ruang kerja Anda. Keputusan Anda.",
+    "accessPullBody": "Tanpa lisensi kursi, tanpa akun, dan tanpa order ke broker tanpa persetujuan eksplisit Anda. Meja ini adalah perangkat lunak yang Anda kendalikan, bukan layanan yang mengendalikan Anda.",
     "access1Title": "Sumber terbuka",
     "access1Body": "Lisensi MIT dan gratis selamanya. Agen, backtester, grafik, dan gudang strategi semuanya berada dalam satu repositori yang bisa Anda baca hari ini.",
     "access2Title": "Bawa kunci sendiri",
@@ -3165,7 +3211,6 @@
     }
   },
   "journal": {
-    "badge": "Ruang kerja",
     "title": "Jurnal trading",
     "subtitle": "Setiap fill dalam satu buku: round trip, metrik, dan jurnal harian yang bisa dibaca agen.",
     "importCta": "Impor CSV",

@@ -1,6 +1,6 @@
-# Vibe-Trading Desktop (Unofficial Community Build)
+# Omega AI Desktop (Unofficial Community Build)
 
-This directory contains an Electron host for the existing Vibe-Trading FastAPI
+This directory contains an Electron host for the existing Omega AI FastAPI
 and React application. The Windows packaging layer can assemble an unsigned
 NSIS review artifact or require and verify Authenticode signing for a
 publishable installer. Both use an isolated Python runtime and encrypted
@@ -41,7 +41,7 @@ boundary and build commands.
 
 ## Run from source
 
-From a complete Vibe-Trading checkout:
+From a complete Omega AI checkout:
 
 ```powershell
 python -m venv .venv

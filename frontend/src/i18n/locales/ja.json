@@ -583,7 +583,7 @@
     "clearApiKey": "保存済み API キーをクリア",
     "channels": {
       "title": "IM チャンネル",
-      "description": "チャットアダプターを Web UI と CLI が使う同じ Vibe-Trading セッションランタイムへ接続します。",
+      "description": "チャットアダプターを Web UI と CLI が使う同じ Omega AI セッションランタイムへ接続します。",
       "runtime": "ランタイム",
       "running": "実行中",
       "stopped": "停止中",
@@ -873,7 +873,7 @@
           },
           "token_issue_secret": {
             "label": "トークン発行シークレット",
-            "help": "トークン発行ルートが要求する Bearer シークレット（Authorization: Bearer または X-Vibe-Trading-Auth）。サーバー側にのみ保存され、ブラウザーには返されません。"
+            "help": "トークン発行ルートが要求する Bearer シークレット（Authorization: Bearer または X-Omega-AI-Auth）。サーバー側にのみ保存され、ブラウザーには返されません。"
           },
           "token_ttl_s": {
             "label": "発行トークンの TTL（秒）",
@@ -1096,7 +1096,7 @@
           "step3": "上の IMAP / SMTP 認証情報を入力し、送信元アドレスを設定して、自分のアドレスを「許可する送信者」に追加します。",
           "step4": "「接続テスト」をクリックします。IMAP ログイン、メールボックスフォルダー、SMTP ログインの順に確認されます。",
           "step5": "「同意済み」にチェックを入れてチャンネルを有効にすると、DKIM/SPF 検証を通過した送信者に自動返信が届きます。",
-          "docsLabel": "Vibe-Trading のドキュメントを開く"
+          "docsLabel": "Omega AI のドキュメントを開く"
         },
         "websocket": {
           "title": "WebSocket 設定ガイド",
@@ -1106,7 +1106,7 @@
           "step3": "クライアントは ws://host:port/path?client_id=...&token=... で接続します。",
           "step4": "チャンネル実行中に保存するとサーバーがホットスワップされます。接続中のクライアント（この Web UI チャットを含む）は一時的に切断され、自動的に再接続します。",
           "step5": "「接続テスト」をクリックすると、SSL 証明書/鍵の素材とアドレスの可用性をローカルで検証します。",
-          "docsLabel": "Vibe-Trading のドキュメントを開く"
+          "docsLabel": "Omega AI のドキュメントを開く"
         },
         "feishu": {
           "title": "Feishu / Lark ボット設定ガイド",
@@ -2205,7 +2205,6 @@
       "send": "送信",
       "thinking": "Nineth が作業中…",
       "runFailed": "Nineth はそのリクエストを完了できませんでした。",
-      "disclaimer": "Nineth は誤ることがあります。取引前に重要な結果を確認してください。",
       "openFull": "チャットを開く",
       "sessionTitle": "Nineth — チャート",
       "suggestion1": "BTCUSDT で 20 日ブレイクアウト（1R ストップ）をバックテストして",
@@ -2262,6 +2261,40 @@
       "noReplayData": "リプレイ用のチャートデータがありません。",
       "panelTabs": "チャートツール",
       "customScript": "カスタム Pine スクリプト"
+    },
+    "studio": {
+      "addToChart": "Add to chart",
+      "chartScripts": "On this chart",
+      "chartTab": "On chart",
+      "delete": "Delete script",
+      "duplicate": "Duplicate script",
+      "equity": "Equity",
+      "flat": "Flat",
+      "hide": "Hide",
+      "hideScript": "Hide script",
+      "indicator": "Indicator",
+      "netPnl": "Net P&L",
+      "newScript": "New script",
+      "noChartScripts": "No Pine scripts on this chart yet. Run one from the editor or add one from the library.",
+      "openInEditor": "Open in editor",
+      "openPnl": "Open P&L",
+      "planTab": "Trade plan",
+      "position": "Position",
+      "removeFromChart": "Remove from chart",
+      "removeScript": "Remove script",
+      "save": "Save",
+      "saved": "Saved",
+      "scriptDeclaration": "The script needs an indicator() or strategy() declaration.",
+      "scriptEmpty": "Write a script first.",
+      "scriptImports": "Imports are not available in this studio: {{libraries}}",
+      "scriptLabel": "Script",
+      "show": "Show",
+      "showScript": "Show script",
+      "strategy": "Strategy",
+      "unsavedChanges": "Unsaved changes",
+      "unsavedScript": "Unsaved script",
+      "updateScript": "Update",
+      "created": "Created a new script"
     }
   },
   "toolProgress": {
@@ -2476,6 +2509,7 @@
       "fxFresh": "USD/CNY {{rate}} · 参考為替レート",
       "fxCached": "USD/CNY {{rate}} · キャッシュされたレート",
       "manageAccounts": "口座を管理",
+      "export": "エクスポート",
       "exportCsv": "CSV を書き出す",
       "refreshAll": "すべて更新",
       "refreshing": "更新中",
@@ -3055,7 +3089,17 @@
     "marketOpen": "TradingView で開く",
     "marketAttribution": "チャート提供: TradingView",
     "marketDelayed": "市場データは遅延する場合があります。",
-    "marketPrivacy": "マーケットウィジェットは既定でオンです。有効な間は TradingView が iframe を読み込み、独自の Cookie を設定する場合があります。「必須のみ」を選ぶと iframe が削除され、サードパーティへのリクエストが止まります。Cookie 設定でいつでも変更できます。",
+    "marketEyebrow": "市場",
+    "marketCoverage": "指数 · 為替 · 暗号資産",
+    "marketTapeTitle": "TradingView のティッカーテープ",
+    "marketChartTitle": "TradingView の S&P 500 ETF チャート",
+    "marketOverviewTitle": "TradingView の市場概況",
+    "marketOffBadge": "必要最小限のみ",
+    "marketOffTitle": "この端末では市場ウィジェットを停止しています。",
+    "marketOffBody": "この端末は必要最小限のみに設定されているため、TradingView のティッカーとチャートは読み込まれません。再度オンにするとライブの iframe が読み込まれ、TradingView が独自の Cookie を設定できるようになります。",
+    "marketOffEnable": "市場ウィジェットをオンにする",
+    "marketOffPolicy": "Cookie ポリシーを読む",
+    "marketOffFootnote": "チャート提供 TradingView · 遅延データ",
     "audienceEyebrow": "対象ユーザー",
     "sectionAudience": "実際に働くスタイルに合わせて設計",
     "audience1Title": "スイングトレーダー",
@@ -3067,6 +3111,8 @@
     "accessEyebrow": "アクセス",
     "sectionAccess": "無料でオープン、あなたのもの",
     "accessNote": "座席ライセンスも、始めるためのキーも不要です。",
+    "accessPull": "あなたのキー。あなたのワークスペース。あなたの判断。",
+    "accessPullBody": "座席ライセンスもアカウントも不要で、明示的に承認しない限りブローカーへの注文も発生しません。このデスクは、あなたが管理するソフトウェアであり、あなたを管理するサービスではありません。",
     "access1Title": "オープンソース",
     "access1Body": "MIT ライセンスで永久無料。エージェント、バックテスター、チャート、戦略ストアは、すべて今あなたが読めるひとつのリポジトリにあります。",
     "access2Title": "自分のAPIキーを使う",
@@ -3165,7 +3211,6 @@
     }
   },
   "journal": {
-    "badge": "ワークスペース",
     "title": "トレードジャーナル",
     "subtitle": "すべての約定を一つの台帳に。ラウンドトリップ、指標、そしてエージェントが読める日誌。",
     "importCta": "CSVを取り込む",

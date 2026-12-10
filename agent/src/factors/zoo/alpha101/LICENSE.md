@@ -4,7 +4,7 @@
 
 **Kakushadze 101 Formulaic Alphas**
 
-This is the display name used throughout the Vibe-Trading codebase, manifests,
+This is the display name used throughout the Omega AI codebase, manifests,
 wiki, and documentation when referring to the 101 alphas implemented under
 `agent/src/factors/zoo/alpha101/`. No other branding is used.
 

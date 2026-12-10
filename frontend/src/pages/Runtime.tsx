@@ -97,7 +97,7 @@ export function Runtime() {
               type="button"
               onClick={() => loadStatus("refresh")}
               disabled={refreshing}
-              className="inline-flex min-h-11 items-center gap-2 rounded-md border border-border/60 px-4 py-2 text-sm font-medium transition hover:bg-muted/60 disabled:opacity-50 md:min-h-9"
+              className="inline-flex min-h-11 items-center gap-2 rounded-full border border-border/60 bg-card px-4 py-2 text-sm font-medium shadow-sm transition-[background-color,border-color,opacity] duration-150 ease-out hover:bg-muted/60 disabled:opacity-50 md:min-h-9"
             >
               {refreshing ? <Loader2 className="h-4 w-4 animate-spin" /> : <RefreshCw className="h-4 w-4" />}
               {t("runtime.refresh")}
@@ -108,19 +108,25 @@ export function Runtime() {
         {loading ? (
           <div className="grid gap-3 md:grid-cols-4">
             {[1, 2, 3, 4].map((item) => (
-              <div key={item} className="h-24 animate-pulse rounded-xl border border-border/60 bg-card shadow-sm" />
+              <div
+                key={item}
+                aria-hidden="true"
+                className="h-24 animate-pulse rounded-xl border border-border/60 bg-card shadow-sm"
+              />
             ))}
           </div>
         ) : null}
 
         {!loading && error ? (
           <section className="rounded-xl border border-warning/30 bg-warning/5 p-5 shadow-sm">
-            <div className="flex items-center gap-2 font-medium text-warning">
-              <AlertTriangle className="h-5 w-5" />
-              {t("runtime.unavailableTitle")}
+            <div className="flex items-center gap-2 text-warning">
+              <AlertTriangle className="h-5 w-5" aria-hidden="true" />
+              <h2 className="font-serif text-lg leading-tight tracking-[-0.01em]">{t("runtime.unavailableTitle")}</h2>
             </div>
             <p className="mt-2 text-sm text-muted-foreground">{error}</p>
-            <p className="mt-2 text-xs text-muted-foreground">{t("runtime.unavailableHint")}</p>
+            <p className="mt-2 font-mono text-[11px] uppercase tracking-[0.14em] text-muted-foreground">
+              {t("runtime.unavailableHint")}
+            </p>
           </section>
         ) : null}
 
@@ -149,9 +155,11 @@ export function Runtime() {
             </section>
 
             {status.brokers.length === 0 ? (
-              <section className="rounded-xl border border-dashed border-border/60 bg-card p-5 text-center shadow-sm">
-                <ShieldOff className="mx-auto h-8 w-8 text-muted-foreground" />
-                <h2 className="mt-3 text-sm font-semibold">{t("runtime.noProfilesTitle")}</h2>
+              <section className="rounded-xl border border-dashed border-border/60 bg-card p-8 text-center shadow-sm">
+                <ShieldOff className="mx-auto h-8 w-8 text-muted-foreground" aria-hidden="true" />
+                <h2 className="mt-3 font-serif text-lg leading-tight tracking-[-0.01em]">
+                  {t("runtime.noProfilesTitle")}
+                </h2>
                 <p className="mt-1 text-sm text-muted-foreground">{t("runtime.noProfilesBody")}</p>
               </section>
             ) : (
@@ -192,10 +200,11 @@ function isCurrentStatusRequest(
 
 function SummaryTile({ label, value, tone, icon: Icon }: SummaryTileProps) {
   return (
-    <div className="rounded-xl border border-border/60 bg-card p-4 shadow-sm">
+    <div className="rounded-xl border border-border/60 bg-card p-4 shadow-sm transition-colors duration-150 ease-out">
       <div className="flex items-center justify-between gap-3">
-        <span className="text-[11px] font-medium uppercase tracking-wide text-muted-foreground">{label}</span>
+        <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-muted-foreground">{label}</span>
         <Icon
+          aria-hidden="true"
           className={cn(
             "h-4 w-4",
             tone === "success" && "text-success",
@@ -206,7 +215,7 @@ function SummaryTile({ label, value, tone, icon: Icon }: SummaryTileProps) {
       </div>
       <div
         className={cn(
-          "mt-3 text-2xl font-semibold",
+          "mt-3 font-serif text-3xl leading-none tracking-[-0.02em] tabular-nums",
           tone === "success" && "text-success",
           tone === "danger" && "text-danger",
         )}
@@ -246,7 +255,7 @@ function BrokerRuntimeCard({
       <div className="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2">
-            <h2 className="text-sm font-semibold capitalize">{brokerKey}</h2>
+            <h2 className="font-serif text-lg leading-tight tracking-[-0.01em] capitalize">{brokerKey}</h2>
             <StatusPill
               label={broker.auth.oauth_token_present ? t("runtime.authPresent") : t("runtime.authMissing")}
               tone={broker.auth.oauth_token_present ? "success" : "neutral"}
@@ -318,7 +327,7 @@ function SdkBrokerRuntimeCard({ broker, t, onRefresh }: { broker: LiveBrokerStat
       <div className="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2">
-            <h2 className="text-sm font-semibold capitalize">{auth.broker}</h2>
+            <h2 className="font-serif text-lg leading-tight tracking-[-0.01em] capitalize">{auth.broker}</h2>
             <StatusPill label={state.label} tone={state.tone} />
           </div>
           {isReadOnlyCompatible(auth) ? (
@@ -330,7 +339,7 @@ function SdkBrokerRuntimeCard({ broker, t, onRefresh }: { broker: LiveBrokerStat
             type="button"
             onClick={verify}
             disabled={verifying}
-            className="inline-flex min-h-11 items-center gap-2 rounded-md border border-border/60 px-4 py-2 text-sm font-medium transition hover:bg-muted/60 disabled:opacity-50 md:min-h-0"
+            className="inline-flex min-h-11 items-center gap-2 rounded-full border border-border/60 px-4 py-2 text-sm font-medium transition-[background-color,border-color,opacity] duration-150 ease-out hover:bg-muted/60 disabled:opacity-50 md:min-h-0"
           >
             {verifying ? <Loader2 className="h-4 w-4 animate-spin" /> : <RefreshCw className="h-4 w-4" />}
             {t(state.action)}
@@ -488,8 +497,8 @@ function formatCapabilities(auth: LiveBrokerStatus["auth"], t: TFunction): strin
 function RuntimePanel({ title, icon: Icon, children }: { title: string; icon: typeof Activity; children: ReactNode }) {
   return (
     <section className="min-w-0 rounded-xl border border-border/60 bg-muted/40 p-4 shadow-sm">
-      <div className="mb-3 flex items-center gap-2 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
-        <Icon className="h-3.5 w-3.5" />
+      <div className="mb-3 flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.14em] text-muted-foreground">
+        <Icon className="h-3.5 w-3.5" aria-hidden="true" />
         {title}
       </div>
       <div className="space-y-2">{children}</div>
@@ -500,8 +509,8 @@ function RuntimePanel({ title, icon: Icon, children }: { title: string; icon: ty
 function KeyValue({ label, value }: { label: string; value: string }) {
   return (
     <div>
-      <div className="text-[11px] uppercase text-muted-foreground">{label}</div>
-      <div className="break-words font-mono text-sm [overflow-wrap:anywhere]">{value || "-"}</div>
+      <div className="font-mono text-[10px] uppercase tracking-[0.14em] text-muted-foreground">{label}</div>
+      <div className="break-words font-mono text-sm tabular-nums [overflow-wrap:anywhere]">{value || "-"}</div>
     </div>
   );
 }
@@ -510,7 +519,7 @@ function StatusPill({ label, tone }: { label: string; tone: "success" | "danger"
   return (
     <span
       className={cn(
-        "inline-flex items-center rounded px-2 py-0.5 text-xs font-medium",
+        "inline-flex items-center rounded-full px-2.5 py-0.5 font-mono text-[10px] uppercase tracking-[0.12em] tabular-nums",
         tone === "success" && "bg-success/10 text-success",
         tone === "danger" && "bg-danger/10 text-danger",
         tone === "warning" && "bg-warning/10 text-warning",

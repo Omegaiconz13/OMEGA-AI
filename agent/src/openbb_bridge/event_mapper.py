@@ -1,12 +1,12 @@
-"""Map Vibe-Trading internal events to OpenBB Workspace SSE events.
+"""Map Omega AI internal events to OpenBB Workspace SSE events.
 
-Vibe-Trading's session kernel emits durable item events through the session
+Omega AI's session kernel emits durable item events through the session
 event stream (``item.delta``, ``item.started``, ``item.completed``). OpenBB
 Workspace expects a different, smaller vocabulary of Server-Sent Events built
 with the ``openbb_ai`` helper functions (``message_chunk``, ``reasoning_step``,
 ...).
 
-:class:`SSEEventMapper` translates one Vibe-Trading event into zero or more
+:class:`SSEEventMapper` translates one Omega AI event into zero or more
 ``openbb_ai`` SSE objects. Returning an empty list means "swallow this event"
 (used for high-frequency progress / bookkeeping events that would only add
 noise to the Workspace transcript).
@@ -28,10 +28,10 @@ def _clip(value: Any, limit: int = 500) -> str:
 
 
 class SSEEventMapper:
-    """Translate Vibe-Trading events into ``openbb_ai`` SSE objects."""
+    """Translate Omega AI events into ``openbb_ai`` SSE objects."""
 
     def map(self, event_type: str, data: Dict[str, Any]) -> List[Any]:
-        """Translate one Vibe-Trading event into ``openbb_ai`` SSE objects.
+        """Translate one Omega AI event into ``openbb_ai`` SSE objects.
 
         Args:
             event_type: The session-bus event type.
@@ -115,13 +115,13 @@ class SSEEventMapper:
             if event_type == "run.started":
                 return [
                     reasoning_step(
-                        message="Vibe-Trading agent started.",
+                        message="Omega AI agent started.",
                         event_type="INFO",
                     )
                 ]
 
             # Unknown event: swallow it rather than leaking internal noise.
-            logger.debug("Unmapped Vibe-Trading event: %s/%s", event_type, kind)
+            logger.debug("Unmapped Omega AI event: %s/%s", event_type, kind)
             return []
         except Exception as exc:  # never break the stream on a mapping error
             logger.warning("Failed to map event %s: %s", event_type, exc)

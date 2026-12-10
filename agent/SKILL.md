@@ -21,7 +21,7 @@ mcp:
   args: []
 ---
 
-# Vibe-Trading
+# Omega AI
 
 Professional finance research toolkit with AI-powered backtesting (13 engines), multi-agent teams, 91 specialized skills, the **Alpha Zoo** (478 pre-built quantitative alphas across qlib158 / alpha101 / gtja191 / academic / fundamental with one-line CLI benchmarking), and the Shadow Account loop — extract your implicit trading rules from a journal, backtest them across A股/港股/美股/crypto, then see where they would have served you better.
 
@@ -288,7 +288,7 @@ That's it — no API keys needed for HK/US/Canada/crypto markets. Start using `b
 
 The built-in agent can load tools from your own external MCP servers in addition to its local toolset.
 
-> **Note:** This is the *MCP client* path — the opposite of the MCP plugin listed above. The plugin above makes Vibe-Trading's tools available to your agents. This section lets Vibe-Trading's own agent call tools from *your* servers.
+> **Note:** This is the *MCP client* path — the opposite of the MCP plugin listed above. The plugin above makes Omega AI's tools available to your agents. This section lets Omega AI's own agent call tools from *your* servers.
 
 ### Setup
 
@@ -322,7 +322,7 @@ Add Interactive Brokers' official MCP endpoint as a read-only external server:
       "auth": {
         "type": "oauth",
         "scopes": ["mcp.read"],
-        "clientName": "Vibe-Trading",
+        "clientName": "Omega AI",
         "cacheDir": "~/.vibe-trading/live/ibkr/oauth"
       },
       "enabledTools": ["*"]
@@ -333,7 +333,7 @@ Add Interactive Brokers' official MCP endpoint as a read-only external server:
 
 Authorize it with `vibe-trading connector authorize ibkr-live-official-mcp-readonly`. The wildcard is accepted
 only for this `mcp.read` probe. Generic `trading_account` and `trading_positions`
-calls stay disabled until IBKR publishes stable read tool names that Vibe-Trading
+calls stay disabled until IBKR publishes stable read tool names that Omega AI
 can map safely; `mcp.write` requires an explicit tool allowlist and live
 order-guard handling. If IBKR issues a pre-registered OAuth client, add
 `clientId` and `clientSecret` inside `auth`.
@@ -343,7 +343,7 @@ order-guard handling. If IBKR issues a pre-registered OAuth client, add
 eToro ships a hosted MCP at `https://mcp.public-api.etoro.com` with live OpenAPI
 route discovery (`get-all-routes`, `get-route-spec`) and optional execution
 (`execute-read`, `execute-write`). Use it for **API exploration and codegen** —
-production agent trading in Vibe-Trading goes through the built-in `etoro-*`
+production agent trading in Omega AI goes through the built-in `etoro-*`
 connector profiles and `trading_*` / `etoro_*` tools (mandate gate on live writes).
 
 Add to `~/.vibe-trading/agent.json` (credentials on the connection, not in chat):
@@ -365,7 +365,7 @@ Add to `~/.vibe-trading/agent.json` (credentials on the connection, not in chat)
 ```
 
 Omit `execute-write` unless you want the MCP to place trades directly (bypasses
-Vibe-Trading's live mandate gate). Install skill:
+Omega AI's live mandate gate). Install skill:
 `https://mcp.public-api.etoro.com/skill`
 
 ### Trading connector profiles

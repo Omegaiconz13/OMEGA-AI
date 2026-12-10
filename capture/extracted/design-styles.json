@@ -1,0 +1,234 @@
+{
+  "typography": [
+    {
+      "role": "display",
+      "fontFamily": "Georgia",
+      "fontSize": "92px",
+      "fontWeight": "400",
+      "lineHeight": "84.64px",
+      "letterSpacing": "-4.14px",
+      "color": "#EEF4EE",
+      "sampleText": "Your personaltrading agent"
+    },
+    {
+      "role": "heading",
+      "fontFamily": "Georgia",
+      "fontSize": "58px",
+      "fontWeight": "400",
+      "lineHeight": "58.58px",
+      "letterSpacing": "-2.32px",
+      "color": "#EEF4EE",
+      "sampleText": "What Omega AI offers"
+    },
+    {
+      "role": "heading-2",
+      "fontFamily": "Georgia",
+      "fontSize": "54px",
+      "fontWeight": "400",
+      "lineHeight": "55.08px",
+      "letterSpacing": "-1.89px",
+      "color": "#EEF4EE",
+      "sampleText": "Start from the market, not the model"
+    },
+    {
+      "role": "heading-3",
+      "fontFamily": "Inter",
+      "fontSize": "17.5px",
+      "fontWeight": "500",
+      "lineHeight": "26.25px",
+      "letterSpacing": "normal",
+      "color": "#EEF4EE",
+      "sampleText": "Market research"
+    },
+    {
+      "role": "body",
+      "fontFamily": "Inter",
+      "fontSize": "17px",
+      "fontWeight": "400",
+      "lineHeight": "26.35px",
+      "letterSpacing": "-0.17px",
+      "color": "#CFDBD1",
+      "sampleText": "Omega AI turns finance questions into research reports, runn"
+    },
+    {
+      "role": "body-small",
+      "fontFamily": "Inter",
+      "fontSize": "16px",
+      "fontWeight": "400",
+      "lineHeight": "24px",
+      "letterSpacing": "normal",
+      "color": "#EEF4EE",
+      "sampleText": "The Omega AI agent, a hooded figure with a glowing green vis"
+    },
+    {
+      "role": "heading-3",
+      "fontFamily": "Inter",
+      "fontSize": "15.5px",
+      "fontWeight": "500",
+      "lineHeight": "23.25px",
+      "letterSpacing": "normal",
+      "color": "#EEF4EE",
+      "sampleText": "Strategy Replay"
+    }
+  ],
+  "spacing": {
+    "observed": [
+      1,
+      6,
+      8,
+      10,
+      12,
+      16,
+      20,
+      24,
+      28,
+      32,
+      40,
+      64,
+      112,
+      128
+    ],
+    "baseUnit": 8
+  },
+  "radius": [
+    "4px",
+    "10px",
+    "9999px"
+  ],
+  "shadows": [
+    {
+      "value": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0.55) 0px 18px 60px 0px",
+      "count": 1
+    },
+    {
+      "value": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0.45) 0px 12px 40px 0px",
+      "count": 1
+    }
+  ],
+  "buttons": [
+    {
+      "label": "button",
+      "background": "#FFFFFF",
+      "backgroundImage": "",
+      "backdropFilter": "",
+      "color": "#EEF4EE",
+      "padding": "0px",
+      "borderRadius": "10px",
+      "border": "1px solid rgba(255, 255, 255, 0.14)",
+      "boxShadow": "none",
+      "fontSize": "16px",
+      "fontWeight": "500",
+      "height": "36px"
+    },
+    {
+      "label": "Open the workspace",
+      "background": "#E50914",
+      "backgroundImage": "",
+      "backdropFilter": "",
+      "color": "#FFFFFF",
+      "padding": "0px 16px",
+      "borderRadius": "10px",
+      "border": "1px solid rgba(0, 0, 0, 0)",
+      "boxShadow": "none",
+      "fontSize": "13.5px",
+      "fontWeight": "500",
+      "height": "36px"
+    },
+    {
+      "label": "Copy link",
+      "background": "transparent",
+      "backgroundImage": "",
+      "backdropFilter": "",
+      "color": "#7F9184",
+      "padding": "0px",
+      "borderRadius": "4px",
+      "border": "0px solid rgb(48, 64, 50)",
+      "boxShadow": "none",
+      "fontSize": "12.5px",
+      "fontWeight": "400",
+      "height": "18.75px"
+    },
+    {
+      "label": "Keep market widgets",
+      "background": "#7DE068",
+      "backgroundImage": "",
+      "backdropFilter": "",
+      "color": "#000000",
+      "padding": "0px 16px",
+      "borderRadius": "10px",
+      "border": "1px solid rgba(0, 0, 0, 0)",
+      "boxShadow": "none",
+      "fontSize": "13.5px",
+      "fontWeight": "500",
+      "height": "44px"
+    },
+    {
+      "label": "Contact",
+      "background": "#0C150F",
+      "backgroundImage": "",
+      "backdropFilter": "",
+      "color": "#EEF4EE",
+      "padding": "0px 16px",
+      "borderRadius": "9999px",
+      "border": "1px solid rgba(255, 255, 255, 0.16)",
+      "boxShadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0.45) 0px 12px 40px 0px",
+      "fontSize": "13px",
+      "fontWeight": "500",
+      "height": "48px"
+    }
+  ],
+  "cards": [
+    {
+      "label": "card",
+      "background": "#0C150F",
+      "backgroundImage": "",
+      "backdropFilter": "",
+      "color": "#EEF4EE",
+      "padding": "28px",
+      "borderRadius": "0px",
+      "border": "0px solid rgba(255, 255, 255, 0.08)",
+      "boxShadow": "none",
+      "fontSize": "16px",
+      "fontWeight": "400",
+      "height": "188.938px"
+    },
+    {
+      "label": "card",
+      "background": "#0C150F",
+      "backgroundImage": "",
+      "backdropFilter": "",
+      "color": "#EEF4EE",
+      "padding": "20px",
+      "borderRadius": "12px",
+      "border": "1px solid rgba(255, 255, 255, 0.08)",
+      "boxShadow": "none",
+      "fontSize": "16px",
+      "fontWeight": "400",
+      "height": "143.5px"
+    }
+  ],
+  "nav": {
+    "label": "navigation",
+    "background": "#050906",
+    "backgroundImage": "",
+    "backdropFilter": "",
+    "color": "#EEF4EE",
+    "padding": "0px",
+    "borderRadius": "0px",
+    "border": "",
+    "boxShadow": "none",
+    "fontSize": "16px",
+    "fontWeight": "400",
+    "height": "65px"
+  },
+  "chips": [],
+  "statCells": [],
+  "tabs": [],
+  "backgrounds": [
+    {
+      "value": "radial-gradient(120% 90% at 72% 24%, rgb(17, 29, 21) 0%, rgb(7, 16, 10) 46%, rgb(5, 9, 6) 82%)",
+      "area": 1781760
+    }
+  ],
+  "glass": []
+}

@@ -14,7 +14,7 @@ interface Draft {
 }
 
 const emptyDraft: Draft = { id: "", label: "", base_url: "", model: "", api_key: "" };
-const fieldClass = "w-full rounded-md border bg-background px-3 py-2 text-sm outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/20 disabled:cursor-not-allowed disabled:opacity-60";
+const fieldClass = "w-full rounded-md border bg-background px-3 py-2 text-sm outline-none transition focus:border-brand focus:ring-2 focus:ring-brand/20 disabled:cursor-not-allowed disabled:opacity-60";
 const labelClass = "text-sm font-medium";
 const hintClass = "text-xs text-muted-foreground";
 
@@ -117,7 +117,7 @@ export function CustomProviderManager({ onActivated }: { onActivated?: () => voi
       <div className="mb-5 flex flex-col gap-3 md:flex-row md:items-start md:justify-between">
         <div className="space-y-1">
           <div className="flex items-center gap-2">
-            <ShieldCheck className="h-4 w-4 text-primary" aria-hidden="true" />
+            <ShieldCheck className="h-4 w-4 text-brand" aria-hidden="true" />
             <h2 className="text-base font-semibold">{t("customProviders.title")}</h2>
           </div>
           <p className="max-w-3xl text-sm text-muted-foreground">
@@ -153,7 +153,7 @@ export function CustomProviderManager({ onActivated }: { onActivated?: () => voi
       )}
 
       <div className="mb-4 flex items-center gap-2 border-t pt-5">
-        <Plus className="h-4 w-4 text-primary" aria-hidden="true" />
+        <Plus className="h-4 w-4 text-brand" aria-hidden="true" />
         <h3 className="text-sm font-semibold">{t("customProviders.add")}</h3>
       </div>
       <div className="grid gap-4 md:grid-cols-2">

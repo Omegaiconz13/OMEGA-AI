@@ -59,7 +59,6 @@
       "send": "Enviar",
       "thinking": "Nineth está trabajando…",
       "runFailed": "Nineth no pudo completar esa solicitud.",
-      "disclaimer": "Nineth puede cometer errores. Revisa los resultados importantes antes de operar.",
       "openFull": "Abrir el chat completo",
       "sessionTitle": "Nineth — gráficos",
       "suggestion1": "Haz un backtest de ruptura de 20 días en BTCUSDT con stop de 1R",
@@ -116,6 +115,40 @@
       "noReplayData": "Los datos del gráfico aún no están listos para reproducirse.",
       "panelTabs": "Herramientas del gráfico",
       "customScript": "Script Pine personalizado"
+    },
+    "studio": {
+      "addToChart": "Add to chart",
+      "chartScripts": "On this chart",
+      "chartTab": "On chart",
+      "delete": "Delete script",
+      "duplicate": "Duplicate script",
+      "equity": "Equity",
+      "flat": "Flat",
+      "hide": "Hide",
+      "hideScript": "Hide script",
+      "indicator": "Indicator",
+      "netPnl": "Net P&L",
+      "newScript": "New script",
+      "noChartScripts": "No Pine scripts on this chart yet. Run one from the editor or add one from the library.",
+      "openInEditor": "Open in editor",
+      "openPnl": "Open P&L",
+      "planTab": "Trade plan",
+      "position": "Position",
+      "removeFromChart": "Remove from chart",
+      "removeScript": "Remove script",
+      "save": "Save",
+      "saved": "Saved",
+      "scriptDeclaration": "The script needs an indicator() or strategy() declaration.",
+      "scriptEmpty": "Write a script first.",
+      "scriptImports": "Imports are not available in this studio: {{libraries}}",
+      "scriptLabel": "Script",
+      "show": "Show",
+      "showScript": "Show script",
+      "strategy": "Strategy",
+      "unsavedChanges": "Unsaved changes",
+      "unsavedScript": "Unsaved script",
+      "updateScript": "Update",
+      "created": "Created a new script"
     }
   },
   "navigation": {
@@ -684,7 +717,7 @@
     "clearApiKey": "Borrar clave de API guardada",
     "channels": {
       "title": "Canales de mensajería",
-      "description": "Conecta adaptadores de chat al mismo runtime de sesión de Vibe-Trading usado por la interfaz web y la CLI.",
+      "description": "Conecta adaptadores de chat al mismo runtime de sesión de Omega AI usado por la interfaz web y la CLI.",
       "runtime": "Runtime",
       "running": "En ejecución",
       "stopped": "Detenido",
@@ -974,7 +1007,7 @@
           },
           "token_issue_secret": {
             "label": "Secreto de emisión",
-            "help": "Secreto Bearer que exige la ruta de emisión (Authorization: Bearer o X-Vibe-Trading-Auth). Se guarda en el servidor y nunca se devuelve al navegador."
+            "help": "Secreto Bearer que exige la ruta de emisión (Authorization: Bearer o X-Omega-AI-Auth). Se guarda en el servidor y nunca se devuelve al navegador."
           },
           "token_ttl_s": {
             "label": "TTL del token emitido (s)",
@@ -1197,7 +1230,7 @@
           "step3": "Rellena las credenciales de IMAP y SMTP de arriba, define la dirección de remitente y añade tu propia dirección a «Remitentes permitidos».",
           "step4": "Haz clic en «Probar conexión»: comprueba el inicio de sesión IMAP, la carpeta del buzón y el inicio de sesión SMTP.",
           "step5": "Marca «Consentimiento otorgado» y activa el canal; las respuestas automáticas llegarán a los remitentes que superen las comprobaciones DKIM/SPF.",
-          "docsLabel": "Abrir la documentación de Vibe-Trading"
+          "docsLabel": "Abrir la documentación de Omega AI"
         },
         "websocket": {
           "title": "Guía de configuración de WebSocket",
@@ -1207,7 +1240,7 @@
           "step3": "Conecta los clientes con ws://host:port/path?client_id=...&token=...",
           "step4": "Guardar con el canal en marcha cambia el servidor en caliente: los clientes conectados (incluido este chat de la interfaz web) se desconectan un momento y vuelven a conectarse.",
           "step5": "Haz clic en «Probar conexión»: valida localmente el certificado y la clave SSL y la disponibilidad de la dirección.",
-          "docsLabel": "Abrir la documentación de Vibe-Trading"
+          "docsLabel": "Abrir la documentación de Omega AI"
         },
         "feishu": {
           "title": "Configuración del bot de Feishu / Lark",
@@ -2476,6 +2509,7 @@
       "fxFresh": "USD/CNY {{rate}} · tipo de referencia",
       "fxCached": "USD/CNY {{rate}} · tipo en caché",
       "manageAccounts": "Gestionar cuentas",
+      "export": "Exportar",
       "exportCsv": "Exportar CSV",
       "refreshAll": "Actualizar todo",
       "refreshing": "Actualizando",
@@ -3055,7 +3089,17 @@
     "marketOpen": "Abrir en TradingView",
     "marketAttribution": "Gráfico de TradingView",
     "marketDelayed": "Los datos de mercado pueden estar retrasados.",
-    "marketPrivacy": "Los widgets de mercado están activados de forma predeterminada. Mientras estén activados, TradingView carga los iframes y puede establecer sus propias cookies; elige «Solo esencial» para quitarlos y detener las solicitudes de terceros. Puedes cambiarlo en cualquier momento en los controles de cookies.",
+    "marketEyebrow": "Mercado",
+    "marketCoverage": "Índices · Divisas · Cripto",
+    "marketTapeTitle": "Cinta de cotizaciones de TradingView",
+    "marketChartTitle": "Gráfico de TradingView del ETF del S&P 500",
+    "marketOverviewTitle": "Resumen de mercado de TradingView",
+    "marketOffBadge": "Solo lo esencial",
+    "marketOffTitle": "Los widgets de mercado están desactivados en este dispositivo.",
+    "marketOffBody": "Este dispositivo está configurado en solo lo esencial, así que no se solicitan la cinta ni el gráfico de TradingView. Volver a activarlos carga los iframes en vivo y permite que TradingView establezca sus propias cookies.",
+    "marketOffEnable": "Activar los widgets de mercado",
+    "marketOffPolicy": "Leer la política de cookies",
+    "marketOffFootnote": "Gráficos de TradingView · datos con retraso",
     "audienceEyebrow": "Para quién es",
     "sectionAudience": "Pensado para la forma en que se trabaja de verdad",
     "audience1Title": "El trader de swing",
@@ -3067,6 +3111,8 @@
     "accessEyebrow": "Acceso",
     "sectionAccess": "Gratis, abierto y tuyo",
     "accessNote": "Sin licencias por puesto y sin claves para empezar.",
+    "accessPull": "Tus claves. Tu espacio de trabajo. Tu decisión.",
+    "accessPullBody": "Sin licencias por puesto, sin cuenta y sin ninguna orden al bróker sin tu aprobación explícita. El escritorio es software que tú controlas, no un servicio que te controla.",
     "access1Title": "Código abierto",
     "access1Body": "Con licencia MIT y gratis para siempre. El agente, el backtester, los gráficos y el almacén de estrategias viven en un único repositorio que puedes leer hoy.",
     "access2Title": "Tus propias claves",
@@ -3165,7 +3211,6 @@
     }
   },
   "journal": {
-    "badge": "Espacio",
     "title": "Diario de trading",
     "subtitle": "Cada operación en un registro: ciclos completos, métricas y un diario que el agente puede leer.",
     "importCta": "Importar CSV",

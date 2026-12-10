@@ -67,7 +67,7 @@ export function PixelOffice() {
   }
 
   const input =
-    "mt-1 w-full rounded-md border border-border bg-background px-3 py-2 text-sm text-foreground outline-none transition-colors focus-visible:border-signal/60 focus-visible:ring-2 focus-visible:ring-signal/20";
+    "mt-1 w-full rounded-lg border border-border/60 bg-background px-3 py-2 text-sm tabular-nums text-foreground outline-none transition-[border-color,box-shadow] duration-150 ease-out focus:border-brand/60 focus-visible:ring-2 focus-visible:ring-brand/20";
   const agents = snapshot?.agents ?? [];
   const agentName = (id: string | null) =>
     agents.find((agent) => agent.id === id)?.name ?? t("pixelOffice.unassigned");
@@ -78,11 +78,11 @@ export function PixelOffice() {
       <div className="mx-auto max-w-7xl space-y-4 sm:space-y-5">
         <header className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
           <div className="min-w-0">
-            <p className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.16em] text-signal">
+            <p className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.16em] text-muted-foreground">
               <span className="size-1.5 rounded-full bg-signal" aria-hidden="true" />
               {t("navigation.groups.workspace")}
             </p>
-            <h1 className="mt-2 flex items-center gap-2 text-xl font-semibold sm:text-2xl">
+            <h1 className="mt-2 flex items-center gap-2 font-serif text-xl leading-tight tracking-[-0.01em] sm:text-2xl">
               <Building2 className="size-5 shrink-0 text-signal" aria-hidden="true" />
               {t("pixelOffice.title")}
             </h1>
@@ -94,7 +94,7 @@ export function PixelOffice() {
             type="button"
             disabled={pending}
             onClick={() => void refresh()}
-            className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 self-start rounded-md border border-border px-3 py-2 text-sm text-foreground transition-colors hover:border-signal/50 hover:bg-signal/10 hover:text-signal disabled:opacity-50 sm:min-h-9"
+            className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 self-start rounded-full border border-border/60 bg-card px-3.5 py-2 text-sm shadow-sm transition-[background-color,border-color,color,opacity] duration-150 ease-out hover:bg-muted disabled:opacity-50 sm:min-h-9"
           >
             {pending ? <Loader2 className="size-4 animate-spin" aria-hidden="true" /> : <RefreshCw className="size-4" aria-hidden="true" />}
             {t("pixelOffice.refresh")}
@@ -102,13 +102,13 @@ export function PixelOffice() {
         </header>
 
         {error && (
-          <p role="alert" className="rounded-lg border border-destructive/30 bg-destructive/10 p-3 text-sm text-destructive">
+          <p role="alert" className="rounded-xl border border-destructive/30 bg-destructive/10 p-3 text-sm text-destructive">
             {error}
           </p>
         )}
 
         {!snapshot && (
-          <p role="status" className="rounded-xl border border-border/70 bg-card p-6 text-sm text-muted-foreground">
+          <p role="status" className="rounded-xl border border-border/60 bg-card p-6 text-sm text-muted-foreground shadow-sm">
             {t(pending ? "pixelOffice.loading" : "pixelOffice.unavailable")}
           </p>
         )}
@@ -116,12 +116,14 @@ export function PixelOffice() {
         {snapshot && (
           <>
             <section
-              className="pixel-office-floor rounded-xl border border-border p-3 sm:p-6"
+              className="pixel-office-floor rounded-xl border border-border/60 p-3 shadow-sm sm:p-6"
               aria-label={t("pixelOffice.floor")}
             >
               <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2 sm:mb-4">
-                <h2 className="font-semibold">{t("pixelOffice.floor")}</h2>
-                <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-muted-foreground">
+                <h2 className="font-serif text-lg leading-tight tracking-[-0.01em]">
+                  {t("pixelOffice.floor")}
+                </h2>
+                <span className="font-mono text-[10px] uppercase tracking-[0.14em] tabular-nums text-muted-foreground">
                   {snapshot.agents.length} agents · {pendingTasks} open
                 </span>
               </div>
@@ -135,10 +137,10 @@ export function PixelOffice() {
                       onClick={() => setAgentId(agent.id)}
                       aria-pressed={selected}
                       className={cn(
-                        "pixel-desk rounded-lg border p-3 text-start transition-colors sm:p-4",
+                        "pixel-desk rounded-lg border p-3 text-start transition-[border-color,background-color] duration-150 ease-out sm:p-4",
                         selected
                           ? "border-signal/60 ring-2 ring-signal/20"
-                          : "border-border/70 hover:border-border",
+                          : "border-border/60 hover:border-border",
                       )}
                     >
                       <div className="flex items-start justify-between gap-3">
@@ -157,11 +159,11 @@ export function PixelOffice() {
                             <span className="pixel-character__leg pixel-character__leg--right" />
                           </div>
                         </div>
-                        <span className="rounded-full bg-background/80 px-2 py-1 text-xs text-muted-foreground">
+                        <span className="rounded-full bg-background/80 px-2 py-1 text-xs tabular-nums text-muted-foreground">
                           {t("pixelOffice.taskCount", { count: agent.load })}
                         </span>
                       </div>
-                      <p className="mt-3 font-semibold">{agent.name}</p>
+                      <p className="mt-3 font-serif text-base leading-snug">{agent.name}</p>
                       <p className="text-xs text-muted-foreground">{t(`pixelOffice.ranks.${agent.rank}`)}</p>
                     </button>
                   );
@@ -170,34 +172,36 @@ export function PixelOffice() {
             </section>
 
             <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_360px]">
-              <section className="min-w-0 rounded-xl border border-border bg-card p-3 sm:p-4">
+              <section className="min-w-0 rounded-xl border border-border/60 bg-card p-3 shadow-sm sm:p-4">
                 <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2 sm:mb-4">
-                  <h2 className="font-semibold">{t("pixelOffice.board")}</h2>
-                  <span className="text-xs text-muted-foreground">{pendingTasks} open</span>
+                  <h2 className="font-serif text-lg leading-tight tracking-[-0.01em]">
+                    {t("pixelOffice.board")}
+                  </h2>
+                  <span className="text-xs tabular-nums text-muted-foreground">{pendingTasks} open</span>
                 </div>
                 {!snapshot.tasks.length && (
-                  <p className="rounded-lg border border-dashed p-6 text-center text-sm text-muted-foreground">
+                  <p className="rounded-lg border border-dashed border-border/60 p-6 text-center text-sm text-muted-foreground">
                     {t("pixelOffice.empty")}
                   </p>
                 )}
                 <div className="space-y-3">
                   {snapshot.tasks.map((task) => (
-                    <article key={task.id} className="min-w-0 rounded-lg border border-border/70 p-3">
+                    <article key={task.id} className="min-w-0 rounded-lg border border-border/60 p-3">
                       <div className="flex min-w-0 flex-wrap justify-between gap-2">
-                        <h3 className="min-w-0 break-words font-medium">{task.title}</h3>
-                        <span className="text-xs text-muted-foreground">
+                        <h3 className="min-w-0 break-words font-serif text-base leading-snug">{task.title}</h3>
+                        <span className="text-xs tabular-nums text-muted-foreground">
                           {t(`pixelOffice.priorities.${task.priority}`)} · {t(`pixelOffice.statuses.${task.status}`)}
                         </span>
                       </div>
                       <p className="mt-1 whitespace-pre-wrap break-words text-sm text-muted-foreground">
                         {task.description}
                       </p>
-                      <p className="mt-2 text-xs font-medium text-signal">{agentName(task.assigned_to)}</p>
+                      <p className="mt-2 text-xs font-medium text-brand">{agentName(task.assigned_to)}</p>
                       {task.status === "completed" ? (
                         <p className="mt-2 whitespace-pre-wrap break-words text-sm">{task.result}</p>
                       ) : (
                         <fieldset disabled={pending} className="mt-3 space-y-2 disabled:opacity-50">
-                          <label className="block text-xs">
+                          <label className="block text-xs font-medium text-muted-foreground">
                             {t("pixelOffice.assignee")}
                             <select
                               className={input}
@@ -220,7 +224,7 @@ export function PixelOffice() {
                               void mutate("complete", { task_id: task.id, result: results[task.id] ?? "" });
                             }}
                           >
-                            <label className="block text-xs">
+                            <label className="block text-xs font-medium text-muted-foreground">
                               {t("pixelOffice.result")}
                               <textarea
                                 className={input}
@@ -236,7 +240,7 @@ export function PixelOffice() {
                             <button
                               type="submit"
                               disabled={!results[task.id]?.trim()}
-                              className="mt-2 min-h-11 rounded-md border border-border px-3 py-1.5 text-xs transition-colors hover:border-signal/50 hover:text-signal disabled:opacity-50 md:min-h-9"
+                              className="mt-2 min-h-11 rounded-full border border-border/60 bg-card px-3.5 py-1.5 text-xs font-medium shadow-sm transition-[background-color,border-color,color,opacity] duration-150 ease-out hover:border-border hover:bg-muted disabled:opacity-50 md:min-h-9"
                             >
                               {t("pixelOffice.complete")}
                             </button>
@@ -248,11 +252,13 @@ export function PixelOffice() {
                 </div>
               </section>
 
-              <section className="h-fit rounded-xl border border-border bg-card p-3 sm:p-4 xl:sticky xl:top-4">
-                <h2 className="mb-4 font-semibold">{t("pixelOffice.create")}</h2>
+              <section className="h-fit rounded-xl border border-border/60 bg-card p-3 shadow-sm sm:p-4 xl:sticky xl:top-4">
+                <h2 className="mb-4 font-serif text-lg leading-tight tracking-[-0.01em]">
+                  {t("pixelOffice.create")}
+                </h2>
                 <form onSubmit={(event) => void create(event)}>
                   <fieldset disabled={pending} className="space-y-3 disabled:opacity-50">
-                    <label className="block text-xs">
+                    <label className="block text-xs font-medium text-muted-foreground">
                       {t("pixelOffice.assignee")}
                       <select className={input} value={agentId} onChange={(event) => setAgentId(event.target.value)}>
                         <option value="">{t("pixelOffice.unassigned")}</option>
@@ -263,7 +269,7 @@ export function PixelOffice() {
                         ))}
                       </select>
                     </label>
-                    <label className="block text-xs">
+                    <label className="block text-xs font-medium text-muted-foreground">
                       {t("pixelOffice.taskTitle")}
                       <input
                         className={input}
@@ -273,7 +279,7 @@ export function PixelOffice() {
                         onChange={(event) => setTitle(event.target.value)}
                       />
                     </label>
-                    <label className="block text-xs">
+                    <label className="block text-xs font-medium text-muted-foreground">
                       {t("pixelOffice.instructions")}
                       <textarea
                         className={input}
@@ -283,7 +289,7 @@ export function PixelOffice() {
                         onChange={(event) => setDescription(event.target.value)}
                       />
                     </label>
-                    <label className="block text-xs">
+                    <label className="block text-xs font-medium text-muted-foreground">
                       {t("pixelOffice.priority")}
                       <select className={input} value={priority} onChange={(event) => setPriority(event.target.value)}>
                         {(["low", "normal", "high"] as const).map((value) => (
@@ -296,7 +302,7 @@ export function PixelOffice() {
                     <button
                       type="submit"
                       disabled={!title.trim()}
-                      className="min-h-11 w-full rounded-md bg-signal px-3 py-2 text-sm font-medium text-signal-foreground transition-opacity hover:opacity-90 disabled:opacity-50"
+                      className="min-h-11 w-full rounded-full bg-signal px-3.5 py-2 text-sm font-medium text-signal-foreground shadow-sm transition-opacity duration-150 ease-out hover:bg-signal-hover disabled:opacity-50"
                     >
                       {t("pixelOffice.create")}
                     </button>
@@ -305,8 +311,10 @@ export function PixelOffice() {
               </section>
             </div>
 
-            <section className="rounded-xl border border-border bg-card p-3 sm:p-4">
-              <h2 className="mb-3 font-semibold">{t("pixelOffice.ranksTitle")}</h2>
+            <section className="rounded-xl border border-border/60 bg-card p-3 shadow-sm sm:p-4">
+              <h2 className="mb-3 font-serif text-lg leading-tight tracking-[-0.01em]">
+                {t("pixelOffice.ranksTitle")}
+              </h2>
               <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
                 {agents.map((agent) => (
                   <label key={agent.id} className="block text-sm">

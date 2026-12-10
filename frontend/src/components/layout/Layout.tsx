@@ -1,9 +1,8 @@
 import { useTranslation } from "react-i18next";
 import { useCallback, useEffect, useId, useRef, useState, type FocusEvent, type KeyboardEvent as ReactKeyboardEvent } from "react";
 import { Link, Outlet, useLocation, useSearchParams } from "react-router";
-import { Check, ChevronDown, ChevronUp, Languages, Moon, Plus, Sun, Trash2, Pencil, MessageSquare, PanelLeftClose, Loader2, X, Info, Settings } from "lucide-react";
+import { Check, ChevronDown, ChevronUp, Languages, Plus, Trash2, Pencil, MessageSquare, PanelLeftClose, Loader2, X, Info, Settings } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { useDarkMode } from "@/hooks/useDarkMode";
 import { safeGet, safeSet } from "@/lib/storage";
 import { useAgentStore } from "@/stores/agent";
 import { useSessionsStore } from "@/stores/sessions";
@@ -26,9 +25,8 @@ export function Layout() {
   const { pathname } = useLocation();
   const [searchParams] = useSearchParams();
 
-  // Apply the saved light/dark/system preference and keep theme subscribers
-  // (charts, highlighters) in sync when it changes.
-  const { dark, toggle: toggleTheme } = useDarkMode();
+  // The app ships one appearance. Charts and highlighters read the `.dark`
+  // class set before first paint, so nothing here has to publish a change.
   const sessions = useSessionsStore(s => s.sessions);
   const sessionsPhase = useSessionsStore(s => s.phase);
   const sessionsError = useSessionsStore(s => s.error);
@@ -276,7 +274,7 @@ export function Layout() {
               ? <PanelLeftClose className="size-[18px]" aria-hidden="true" />
               // Collapsed, the toggle itself carries the app mark: one icon,
               // and the click that opens the rail is where the eye already is.
-              : <BrandMark className="h-6 w-6" />}
+              : <BrandMark className="h-7 w-7" />}
           </button>
           {expanded && (
             <Link
@@ -284,8 +282,10 @@ export function Layout() {
               aria-label="Omega AI"
               className="flex min-w-0 items-center gap-2 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring max-md:min-h-11 max-md:min-w-11 max-md:justify-center"
             >
-              <BrandMark className="h-6 w-6 shrink-0" />
-              <span className="truncate text-[19px] font-medium tracking-[-0.04em] max-md:hidden">Omega AI</span>
+              <BrandMark className="h-7 w-7 shrink-0" />
+              <span className="truncate text-[19px] font-medium tracking-[-0.04em] max-md:hidden">
+                Omega <span className="text-signal">AI</span>
+              </span>
             </Link>
           )}
         </div>
@@ -313,7 +313,7 @@ export function Layout() {
             id="sidebar-sessions"
             aria-label={t("layout.sessions")}
             className={cn("overflow-auto flex flex-col border-border/60", sessionsOpen
-              ? "fixed inset-y-0 start-[52px] z-40 w-[min(18rem,calc(100vw-52px))] border-e bg-card shadow-xl"
+              ? "fixed inset-y-0 start-[52px] z-40 w-[min(16rem,calc(100vw-52px))] border-e bg-card shadow-xl"
               : "flex-1 border-t mt-2 max-md:hidden")}
           >
             <div className="flex items-center justify-between px-4 py-2">
@@ -371,7 +371,7 @@ export function Layout() {
                         to={`/agent/chat?session=${s.session_id}`}
                         onClick={() => setSessionsOpen(false)}
                         className={cn(
-                          "flex-1 min-h-11 min-w-0 ps-3 pe-24 py-1.5 rounded-md text-xs transition-colors truncate block border-s md:min-h-0 md:pe-14",
+                          "flex-1 min-h-11 min-w-0 ps-3 pe-20 py-2 rounded-md text-[13px] transition-colors truncate block border-s md:min-h-0 md:pe-14",
                           isActive
                             ? "border-s-brand bg-muted/70 text-foreground font-medium"
                             : "border-s-transparent text-muted-foreground hover:bg-muted hover:text-foreground"
@@ -446,15 +446,6 @@ export function Layout() {
               <button type="button" aria-label={t("layout.about")} title={t("layout.about")} onClick={openAbout} className="rounded p-1.5 text-muted-foreground hover:bg-muted hover:text-foreground">
                 <Info className="size-3.5" aria-hidden="true" />
               </button>
-              <button
-                type="button"
-                onClick={toggleTheme}
-                aria-label={dark ? "Switch to light theme" : "Switch to dark theme"}
-                title={dark ? "Switch to light theme" : "Switch to dark theme"}
-                className="rounded p-1.5 text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring max-md:flex max-md:size-11 max-md:items-center max-md:justify-center max-md:p-0"
-              >
-                {dark ? <Sun className="size-3.5" aria-hidden="true" /> : <Moon className="size-3.5" aria-hidden="true" />}
-              </button>
               <LanguageSwitcher compact />
               <span className="sr-only">{t("app.version")}</span>
             </>
@@ -465,16 +456,6 @@ export function Layout() {
                   className="flex min-h-11 items-center gap-2 rounded-md p-1.5 text-xs text-muted-foreground transition-colors hover:bg-muted hover:text-foreground max-md:hidden">
                   <Settings className="size-3.5 shrink-0" aria-hidden="true" /><span className="max-md:hidden">{t("layout.settings")}</span>
                 </Link>
-                <button
-                  type="button"
-                  onClick={toggleTheme}
-                  aria-label={dark ? "Switch to light theme" : "Switch to dark theme"}
-                  title={dark ? "Switch to light theme" : "Switch to dark theme"}
-                  className="flex min-h-11 items-center gap-2 rounded-md p-1.5 text-xs text-muted-foreground transition-colors hover:bg-muted hover:text-foreground max-md:size-11 max-md:justify-center max-md:p-0"
-                >
-                  {dark ? <Sun className="size-3.5 shrink-0" aria-hidden="true" /> : <Moon className="size-3.5 shrink-0" aria-hidden="true" />}
-                  <span className="max-md:hidden">{dark ? "Light mode" : "Dark mode"}</span>
-                </button>
                 <LanguageSwitcher />
                 <div className="flex items-center gap-1.5 text-[10px] text-muted-foreground/80 max-md:hidden">
                   <span>{t('app.version')}</span><span aria-hidden="true">·</span>
@@ -512,7 +493,7 @@ export function Layout() {
         <div className="fixed inset-0 z-[80] flex items-center justify-center bg-black/60 p-4" onMouseDown={(event) => { if (event.target === event.currentTarget) closeAbout(); }}>
           <section ref={aboutDialogRef} role="dialog" aria-modal="true" aria-labelledby="about-title" onKeyDown={trapAboutFocus} className="w-full max-w-sm rounded-xl border border-border bg-card p-5 shadow-2xl">
             <div className="flex items-start gap-3">
-              <BrandMark className="mt-0.5 size-8 shrink-0" />
+              <BrandMark className="mt-0.5 size-9 shrink-0" />
               <div><h2 id="about-title" className="font-semibold">{t("layout.aboutTitle")}</h2><p className="mt-1 text-sm text-muted-foreground">{t("layout.aboutDescription")}</p></div>
             </div>
             <p className="mt-4 border-t border-border pt-3 text-xs text-muted-foreground">{t("app.version")}</p>

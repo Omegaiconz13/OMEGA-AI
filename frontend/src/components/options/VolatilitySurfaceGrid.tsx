@@ -176,7 +176,7 @@ export function VolatilitySurfaceGrid() {
                     const point = points.get(`${strike}:${expiry}`);
                     if (!point) return <td key={strike}>N/A</td>;
                     return (
-                      <td className={cn("rounded-md p-2 tabular-nums", point.source === "observed" && "ring-1 ring-inset ring-primary/40")} key={strike} style={cellStyle(point)}>
+                      <td className={cn("rounded-md p-2 tabular-nums", point.source === "observed" && "ring-1 ring-inset ring-brand/40")} key={strike} style={cellStyle(point)}>
                         <div className="font-semibold">{formatPercent(point.implied_volatility)}</div>
                         <div className="mt-0.5 text-[10px] opacity-80">{t(`options.surface.${point.source}`)}</div>
                       </td>

@@ -9,15 +9,15 @@ export const DOCS_STRUCTURE = [
     pages: [
       {
         id: "getting-started/vibe-trading-overview",
-        title: "Vibe-Trading 简介",
-        description: "Vibe-Trading 是什么、能做什么、守住哪些边界。",
-        lead: "Vibe-Trading 是一个开源的金融研究智能体。你用自然语言提问，它去取行情数据、跑回测和分析工具，再根据这些结果作答，每个答案背后的工具轨迹和运行文件都会保留下来。",
+        title: "Omega AI 简介",
+        description: "Omega AI 是什么、能做什么、守住哪些边界。",
+        lead: "Omega AI 是一个开源的金融研究智能体。你用自然语言提问，它去取行情数据、跑回测和分析工具，再根据这些结果作答，每个答案背后的工具轨迹和运行文件都会保留下来。",
         sections: [
           {
             id: "what-it-is",
             title: "它是什么",
             body: `
-              <p>Vibe-Trading 把一个智能体循环接到一整套金融工具上：行情加载器、策略生成、回测引擎、文档阅读、交割单分析、持久记忆，以及多智能体研究团队。</p>
+              <p>Omega AI 把一个智能体循环接到一整套金融工具上：行情加载器、策略生成、回测引擎、文档阅读、交割单分析、持久记忆，以及多智能体研究团队。</p>
               <p>同一个智能体有四个入口：</p>
               <ul>
                 <li><strong>终端</strong>——<code>vibe-trading</code> 进入交互会话；<code>vibe-trading run -p "…"</code> 执行单条指令。</li>
@@ -59,7 +59,7 @@ export const DOCS_STRUCTURE = [
             id: "research-only",
             title: "边界",
             body: `
-              <p>Vibe-Trading 面向研究、模拟和回测。实盘交易需要你主动开启，默认只读：只通过你自己授权的券商执行，只在你设定上限的交易授权（mandate）之内运行，紧急停止（kill switch）可以立刻叫停。Vibe-Trading 不托管资金，不运营交易场所，也不构成投资建议。</p>
+              <p>Omega AI 面向研究、模拟和回测。实盘交易需要你主动开启，默认只读：只通过你自己授权的券商执行，只在你设定上限的交易授权（mandate）之内运行，紧急停止（kill switch）可以立刻叫停。Omega AI 不托管资金，不运营交易场所，也不构成投资建议。</p>
             `
           }
         ]
@@ -96,13 +96,13 @@ vibe-trading</code></pre>
             body: `
               <p><strong>用 Docker</strong>——本机不需要装 Python 或 Node：</p>
               <pre><code>git clone https://github.com/HKUDS/Vibe-Trading.git
-cd Vibe-Trading
+cd Omega AI
 cp agent/.env.example agent/.env   # 取消注释你的服务商，填入 key
 docker compose up --build</code></pre>
               <p>然后打开 <code>http://127.0.0.1:8899</code>。记忆、会话、运行记录和连接器配置都存在 Docker 卷里，<code>git pull &amp;&amp; docker compose up --build</code> 之后仍然保留。</p>
               <p><strong>从源码运行</strong>——需要 Node.js 22.22 或更高版本：</p>
               <pre><code>git clone https://github.com/HKUDS/Vibe-Trading.git
-cd Vibe-Trading
+cd Omega AI
 pip install -e .
 vibe-trading setup                 # 安装依赖并构建前端
 vibe-trading serve --port 8899</code></pre>
@@ -137,7 +137,7 @@ vibe-trading --version</code></pre>
             id: "env",
             title: "配置从哪里读取",
             body: `
-              <p>Vibe-Trading 按下面的顺序找第一个存在的文件，并且只读这一个：</p>
+              <p>Omega AI 按下面的顺序找第一个存在的文件，并且只读这一个：</p>
               <ol>
                 <li><code>~/.vibe-trading/.env</code>——由 <code>vibe-trading init</code> 生成</li>
                 <li>源码目录里的 <code>agent/.env</code></li>
@@ -895,7 +895,7 @@ vibe-trading --max-iter 40 -p "指令"</code></pre>
       {
         id: "reference/mcp-server",
         title: "MCP 服务",
-        description: "把 Vibe-Trading 的工具提供给 Claude Desktop、Cursor、OpenClaw 等 MCP 客户端。",
+        description: "把 Omega AI 的工具提供给 Claude Desktop、Cursor、OpenClaw 等 MCP 客户端。",
         lead: "vibe-trading-mcp 作为 MCP 客户端的 stdio 子进程运行，提供 86 个工具。研究类工具不需要模型 key；run_swarm 需要。",
         sections: [
           {

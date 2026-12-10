@@ -1,7 +1,7 @@
-import { ArrowUpRight, BarChart3, ExternalLink, LockKeyhole, ShieldCheck } from "lucide-react";
+import { ArrowUpRight, BarChart3, ExternalLink, LockKeyhole } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
-import { Reveal } from "@/components/landing/Reveal";
+import { stagger } from "@/components/landing/LandingMotion";
 import { useCookieChoice } from "@/hooks/useCookieChoice";
 import { setCookieChoice } from "@/lib/cookieConsent";
 
@@ -125,34 +125,34 @@ export function LandingMarket() {
   });
 
   return (
-    <section id="market" aria-labelledby="landing-market-title" className="scroll-mt-20 border-b border-landing-line py-20 md:py-28">
+    <section id="market" aria-labelledby="landing-market-title" className="scroll-mt-20 border-b border-landing-line py-16 md:py-24">
       <div className="mx-auto w-full max-w-7xl px-5 sm:px-8">
-        <div className="grid items-start gap-12 lg:grid-cols-[0.78fr_1.22fr] lg:gap-16">
-          <Reveal>
-            <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-landing-faint">04 / Market</p>
-            <h2 id="landing-market-title" className="mt-4 max-w-lg font-serif text-[clamp(32px,4vw,54px)] font-normal leading-[1.02] tracking-[-0.035em]">
+        <div className="grid items-start gap-12 lg:grid-cols-[0.78fr_1.22fr] lg:items-stretch lg:gap-16">
+          <div className="flex flex-col">
+            <p data-reveal className="flex items-center gap-3 font-mono text-[11px] uppercase tracking-[0.16em] text-landing-faint">
+              <span className="text-landing-leaf-text">04</span>
+              <span aria-hidden className="landing-rule h-px w-8 bg-landing-line-strong" />
+              {t("landing.marketEyebrow")}
+            </p>
+            <h2 data-reveal="mask" style={stagger(1)} id="landing-market-title" className="mt-4 max-w-lg font-serif text-[clamp(32px,4vw,54px)] font-normal leading-[1.02] tracking-[-0.035em]">
               {t("landing.marketTitle")}
             </h2>
-            <p className="mt-5 max-w-md text-[16px] leading-relaxed text-landing-muted">
+            <p data-reveal style={stagger(2)} className="mt-5 max-w-md text-[16px] leading-relaxed text-landing-muted">
               {t("landing.marketBody")}
             </p>
-            <Link to="/agent/charts" className="landing-btn landing-btn-ghost mt-7 h-12 px-6 text-[15px]">
+            <Link data-reveal style={stagger(3)} to="/agent/charts" className="landing-btn landing-btn-ghost mt-7 h-12 self-start px-6 text-[15px]">
               {t("landing.marketCta")}
               <ArrowUpRight className="h-4 w-4 rtl:flip-x" aria-hidden="true" />
             </Link>
-            <p className="mt-7 flex max-w-sm items-start gap-2.5 text-[12.5px] leading-relaxed text-landing-faint">
-              <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-landing-muted" aria-hidden="true" />
-              {t("landing.marketPrivacy")}
-            </p>
-          </Reveal>
+          </div>
 
-          <Reveal delay={90}>
+          <div data-reveal style={stagger(2)}>
             {marketAllowed ? (
               <div className="space-y-6">
                 <div className="overflow-hidden rounded-xl border border-landing-line">
                   <iframe
                     src={tape}
-                    title="TradingView ticker tape"
+                    title={t("landing.marketTapeTitle")}
                     loading="lazy"
                     style={{ colorScheme: "normal" }}
                     className="block h-[62px] w-full"
@@ -169,7 +169,7 @@ export function LandingMarket() {
                   </div>
                   <iframe
                     src={chart}
-                    title="TradingView S&P 500 ETF chart"
+                    title={t("landing.marketChartTitle")}
                     loading="lazy"
                     style={{ colorScheme: "normal" }}
                     className="block h-[360px] w-full sm:h-[420px]"
@@ -185,12 +185,12 @@ export function LandingMarket() {
 
                 <div className="overflow-hidden rounded-[20px] border border-landing-line bg-landing-night">
                   <div className="flex items-center justify-between gap-3 border-b border-landing-line px-4 py-3 sm:px-5">
-                    <span className="font-mono text-[11px] text-landing-soft">Indices · Forex · Crypto</span>
+                    <span className="font-mono text-[11px] text-landing-soft">{t("landing.marketCoverage")}</span>
                     <span className="font-mono text-[11px] text-landing-faint">TradingView</span>
                   </div>
                   <iframe
                     src={overview}
-                    title="TradingView market overview"
+                    title={t("landing.marketOverviewTitle")}
                     loading="lazy"
                     style={{ colorScheme: "normal" }}
                     className="block h-[400px] w-full sm:h-[440px]"
@@ -205,35 +205,33 @@ export function LandingMarket() {
                 <div aria-hidden className="absolute inset-0 -z-10 opacity-[0.16] [background-image:linear-gradient(rgba(255,255,255,.16)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,.16)_1px,transparent_1px)] [background-size:44px_44px]" />
                 <span className="inline-flex items-center gap-2 rounded-full border border-landing-line px-3 py-1 font-mono text-[10.5px] uppercase tracking-[0.14em] text-landing-faint">
                   <LockKeyhole className="h-3.5 w-3.5" aria-hidden="true" />
-                  Essential only
+                  {t("landing.marketOffBadge")}
                 </span>
                 <h3 className="mt-6 max-w-md font-serif text-[clamp(26px,3vw,38px)] leading-[1.05] tracking-[-0.03em]">
-                  Market widgets are off on this device.
+                  {t("landing.marketOffTitle")}
                 </h3>
                 <p className="mt-4 max-w-md text-[14.5px] leading-relaxed text-landing-muted">
-                  This device is set to essential-only, so the TradingView tape and chart are not
-                  requested. Turning them back on loads the live iframes and lets TradingView set
-                  its own cookies.
+                  {t("landing.marketOffBody")}
                 </p>
                 <div className="mt-6 flex flex-col gap-2 sm:flex-row">
                   <button
                     type="button"
                     onClick={() => setCookieChoice("market")}
-                    className="landing-btn landing-btn-signal h-11 px-5 text-[13.5px] font-medium"
+                    className="landing-btn landing-btn-brand h-11 px-5 text-[13.5px] font-medium"
                   >
-                    Turn market widgets on
+                    {t("landing.marketOffEnable")}
                   </button>
                   <Link to="/cookies" className="landing-btn landing-btn-ghost h-11 px-5 text-[13.5px]">
-                    Read the cookie policy
+                    {t("landing.marketOffPolicy")}
                   </Link>
                 </div>
                 <div className="mt-7 flex items-center gap-2 text-[11.5px] text-landing-faint">
                   <BarChart3 className="h-4 w-4" aria-hidden="true" />
-                  Charting by TradingView · delayed data
+                  {t("landing.marketOffFootnote")}
                 </div>
               </div>
             )}
-          </Reveal>
+          </div>
         </div>
       </div>
     </section>

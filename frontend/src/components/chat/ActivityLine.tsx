@@ -207,7 +207,7 @@ export const ActivityLine = memo(function ActivityLine({
             thought; disappears once the attempt leaves its active states. */}
         {isActive && reasoningTail && (
           <div className="border-t border-border/30 px-3 py-2" aria-hidden="true">
-            <p className="line-clamp-3 border-s-2 border-border/40 ps-2 font-serif text-xs italic leading-relaxed text-muted-foreground/80">
+            <p className="line-clamp-3 border-s-2 border-border/40 ps-2 text-xs leading-relaxed text-muted-foreground/80">
               {reasoningTail}
             </p>
           </div>

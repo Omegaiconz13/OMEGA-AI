@@ -2,7 +2,7 @@
 
 ## 🔌 MCP Plugin
 
-Vibe-Trading exposes 86 MCP tools for any MCP-compatible client. Runs as a stdio subprocess — no server setup needed. Core research tools work with zero API keys for HK/US/crypto; trading connector tools use the selected connector profile, and `run_swarm` needs an LLM key.
+Omega AI exposes 86 MCP tools for any MCP-compatible client. Runs as a stdio subprocess — no server setup needed. Core research tools work with zero API keys for HK/US/crypto; trading connector tools use the selected connector profile, and `run_swarm` needs an LLM key.
 
 **Environment variables:** the client spawns the server itself, so a shell `export` never reaches it — set them in the client's `env` block. Generated backtest code is sandboxed to the allowed run roots, so writing results into a workspace of your own needs `VIBE_TRADING_ALLOWED_RUN_ROOTS`:
 
@@ -136,15 +136,36 @@ To use with OpenSpace, add both MCP servers to your agent config:
 }
 ```
 
-OpenSpace will auto-discover all 91 skills, enabling auto-fix, auto-improve, and community sharing. Search for Vibe-Trading skills via `search_skills("finance backtest")` in any OpenSpace-connected agent.
+OpenSpace will auto-discover all 91 skills, enabling auto-fix, auto-improve, and community sharing. Search for Omega AI skills via `search_skills("finance backtest")` in any OpenSpace-connected agent.
 
 </details>
 
 ## 🔌 Loading Tools from External MCP Servers (MCP Client Mode)
 
 > **This is the opposite direction from the MCP Plugin above.**
-> The MCP Plugin lets *other* agents call Vibe-Trading tools.
-> This section lets the *built-in* Vibe-Trading agent call tools from *your* external MCP servers.
+> The MCP Plugin lets *other* agents call Omega AI tools.
+> This section lets the *built-in* Omega AI agent call tools from *your* external MCP servers.
+
+### Quick add from a link (Settings)
+
+Settings → Extensions → *External MCP servers* → **Add one from a link**. Paste
+any of these and press **Find server**:
+
+| What you paste | What it becomes |
+| --- | --- |
+| `https://github.com/LuxAlgo/luxalgo-mcp-server.git` | the hosted endpoint when the README publishes one, otherwise the repository's own `npx` / `uvx` command |
+| `https://mcp.luxalgo.com/mcp` | a remote server over streamable HTTP |
+| `npx -y @luxalgo/mcp` | a stdio server running that command |
+| a `mcpServers` JSON block | one draft per server in the block |
+
+**Test connection** starts the draft once and lists the tools it exposes, so a
+wrong command or a missing key shows up before anything is saved. **Fill the
+form** copies the draft into the manual form — name, transport, and any required
+env or header keys — and **Save server** writes it to the agent config, where it
+applies to new agent sessions.
+
+The LuxAlgo example needs no key: its hosted endpoint answers anonymously with
+the Library, prop-firm and market-record tools.
 
 ### Quick start
 
@@ -169,7 +190,7 @@ vibe-trading run "use my-server to do X"
 
 ### Official IBKR MCP read-only probe
 
-Vibe-Trading can connect directly to Interactive Brokers' official remote MCP
+Omega AI can connect directly to Interactive Brokers' official remote MCP
 endpoint in read-only mode. Add this to `~/.vibe-trading/agent.json`:
 
 ```json
@@ -181,7 +202,7 @@ endpoint in read-only mode. Add this to `~/.vibe-trading/agent.json`:
       "auth": {
         "type": "oauth",
         "scopes": ["mcp.read"],
-        "clientName": "Vibe-Trading",
+        "clientName": "Omega AI",
         "cacheDir": "~/.vibe-trading/live/ibkr/oauth"
       },
       "enabledTools": ["*"]
@@ -199,7 +220,7 @@ vibe-trading connector authorize ibkr-live-official-mcp-readonly
 The wildcard is accepted only for IBKR's `mcp.read` probe. Authorizing this
 profile confirms access to IBKR's official read scope; generic `trading_account`
 and `trading_positions` calls stay disabled until IBKR publishes stable read
-tool names that Vibe-Trading can map safely. A config that adds `mcp.write` must
+tool names that Omega AI can map safely. A config that adds `mcp.write` must
 pin an explicit tool allowlist and still passes through the live order guard.
 
 If IBKR issues a pre-registered OAuth client, add `clientId` and `clientSecret`

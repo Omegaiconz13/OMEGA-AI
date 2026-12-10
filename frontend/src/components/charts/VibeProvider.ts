@@ -5,6 +5,14 @@ import { SYMBOL_CATALOG as FULL_CATALOG, symbolRow } from "./symbols";
 export { SYMBOL_CATALOG } from "./symbols";
 
 /**
+ * Catalog rows this gateway serves. Crypto (``type: "crypto"``) is left to
+ * the Binance provider, which streams it live: if this static index also
+ * claimed those tickers it would win the race to resolve ``BTCUSDT`` on the
+ * first paint simply by answering synchronously.
+ */
+const GATEWAY_CATALOG = FULL_CATALOG.filter((row) => row.type !== "crypto");
+
+/**
  * Bridges Vela's provider port to the app's own `/charts/bars` gateway, so the
  * chart workspace can fetch any symbol the backend serves (auto source
  * fallback, provenance and API keys all stay server-side).
@@ -230,7 +238,7 @@ export class VibeProvider implements DataProvider {
     const extras = this.extraSymbols
       .filter((raw) => raw && !known.has(gatewayTicker(raw).toUpperCase()))
       .map((raw) => symbolRow(gatewayTicker(raw)) as SymbolDescriptor);
-    return [...FULL_CATALOG, ...extras];
+    return [...GATEWAY_CATALOG, ...extras];
   }
 
   /** One gateway read, with a single retry for a transient source failure. */

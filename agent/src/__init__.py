@@ -1,1 +1,1 @@
-"""Vibe-Trading core package."""
+"""Omega AI core package."""

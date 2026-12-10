@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, type ReactNode } from "react";
 import { ArrowRight, Bot, History, LineChart, Lock, MessageSquareText, Plus, Search, Sigma, Wallet } from "lucide-react";
 import { Link, useLocation } from "react-router";
 import { useTranslation } from "react-i18next";
@@ -8,8 +8,8 @@ import { LandingAudience } from "@/components/landing/LandingAudience";
 import { LandingFooter } from "@/components/landing/LandingFooter";
 import { LandingHero } from "@/components/landing/LandingHero";
 import { LandingMarket } from "@/components/landing/LandingMarket";
+import { LandingMotion, stagger } from "@/components/landing/LandingMotion";
 import { LandingNav } from "@/components/landing/LandingNav";
-import { Reveal } from "@/components/landing/Reveal";
 import { SiteTools } from "@/components/site/SiteTools";
 import { usePageMeta } from "@/hooks/usePageMeta";
 
@@ -71,6 +71,20 @@ const FAQ = [
   { q: "landing.faqQ4", a: "landing.faqA4" },
 ] as const;
 
+/** One index rule for every section: mono number, hairline, left aligned. */
+function SectionIndex({ number, children }: { number: string; children: ReactNode }) {
+  return (
+    <p
+      data-reveal
+      className="flex items-center gap-3 font-mono text-[11px] uppercase tracking-[0.16em] text-landing-faint"
+    >
+      <span className="text-landing-leaf-text">{number}</span>
+      <span aria-hidden className="landing-rule h-px w-8 origin-left bg-landing-line-strong" />
+      {children}
+    </p>
+  );
+}
+
 export function Home() {
   const { t } = useTranslation();
   const { hash } = useLocation();
@@ -102,52 +116,57 @@ export function Home() {
       </a>
 
       <LandingNav />
+      <LandingMotion />
+      <div className="landing-cursor-light" aria-hidden="true" />
 
       <main id="main">
         <LandingHero />
 
         {/* Features */}
-        <section id="features" className="scroll-mt-20 border-b border-landing-line py-14 md:py-28">
+        <section id="features" className="scroll-mt-20 border-b border-landing-line py-16 md:py-24">
           <div className="mx-auto w-full max-w-7xl px-5 sm:px-8">
-            <Reveal>
-              <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-landing-faint">01 / {t("landing.featuresEyebrow")}</p>
-              <h2 className="mt-4 max-w-2xl font-serif text-[clamp(34px,4.2vw,58px)] font-normal leading-[1.01] tracking-[-0.04em]">
-                {t("landing.sectionFeatures")}
-              </h2>
-            </Reveal>
+            <SectionIndex number="01">{t("landing.featuresEyebrow")}</SectionIndex>
+            <h2
+              data-reveal="mask"
+              style={stagger(1)}
+              className="mt-4 max-w-2xl font-serif text-[clamp(34px,4.2vw,58px)] font-normal leading-[1.01] tracking-[-0.04em]"
+            >
+              {t("landing.sectionFeatures")}
+            </h2>
 
-            <div className="mt-14 grid gap-px overflow-hidden rounded-xl border border-landing-line bg-landing-line md:grid-cols-2">
-              {FEATURES.map(({ icon: Icon, title, body }, index) => (
-                <Reveal key={title} delay={index * 70}>
-                  <article className="landing-panel landing-hover h-full rounded-none !border-0 p-7">
-                    <span className="flex items-center gap-3">
-                      <Icon className="h-5 w-5 shrink-0 text-landing-muted" aria-hidden="true" />
-                      <h3 className="text-[17.5px] font-medium">{t(title)}</h3>
-                    </span>
-                    <ul className="mt-4 grid gap-2.5">
-                      {t(body).split("\n").map((line, lineIndex) => (
-                        <li key={lineIndex} className="flex gap-2.5 text-[14.5px] leading-relaxed text-landing-muted">
-                          <span aria-hidden className="mt-[9px] h-1 w-1 shrink-0 rounded-full bg-landing-leaf" />
-                          {line}
-                        </li>
-                      ))}
-                    </ul>
-                  </article>
-                </Reveal>
+            <div
+              data-reveal
+              style={stagger(2)}
+              className="mt-12 grid gap-px overflow-hidden rounded-xl border border-landing-line bg-landing-line md:grid-cols-2"
+            >
+              {FEATURES.map(({ icon: Icon, title, body }) => (
+                <article key={title} className="landing-panel landing-hover h-full rounded-none !border-0 p-7">
+                  <span className="flex items-center gap-3">
+                    <Icon className="h-5 w-5 shrink-0 text-landing-muted" aria-hidden="true" />
+                    <h3 className="text-[17.5px] font-medium">{t(title)}</h3>
+                  </span>
+                  <ul className="mt-4 grid gap-2.5">
+                    {t(body).split("\n").map((line, lineIndex) => (
+                      <li key={lineIndex} className="flex gap-2.5 text-[14.5px] leading-relaxed text-landing-muted">
+                        <span aria-hidden className="mt-[9px] h-1 w-1 shrink-0 rounded-full bg-landing-leaf" />
+                        {line}
+                      </li>
+                    ))}
+                  </ul>
+                </article>
               ))}
             </div>
-            <ul className="mt-5 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+
+            <ul className="mt-5 grid items-stretch gap-5 sm:grid-cols-2 lg:grid-cols-4">
               {FEATURE_EXTRAS.map(({ icon: Icon, title, body }, index) => (
-                <li key={title}>
-                  <Reveal delay={index * 60}>
-                    <article className="landing-panel landing-hover h-full rounded-xl p-5">
-                      <span className="flex items-center gap-2.5">
-                        <Icon className="h-[18px] w-[18px] shrink-0 text-landing-muted" aria-hidden="true" />
-                        <h3 className="text-[15.5px] font-medium">{t(title)}</h3>
-                      </span>
-                      <p className="mt-2.5 text-[14px] leading-relaxed text-landing-muted">{t(body)}</p>
-                    </article>
-                  </Reveal>
+                <li key={title} data-reveal style={stagger(index)} className="h-full">
+                  <article className="landing-panel landing-hover flex h-full flex-col rounded-xl p-5">
+                    <span className="flex items-center gap-2.5">
+                      <Icon className="h-[18px] w-[18px] shrink-0 text-landing-muted" aria-hidden="true" />
+                      <h3 className="text-[15.5px] font-medium">{t(title)}</h3>
+                    </span>
+                    <p className="mt-2.5 text-[14px] leading-relaxed text-landing-muted">{t(body)}</p>
+                  </article>
                 </li>
               ))}
             </ul>
@@ -155,47 +174,54 @@ export function Home() {
         </section>
 
         {/* How it works */}
-        <section id="how-it-works" className="scroll-mt-20 border-b border-landing-line bg-landing-night py-14 md:py-28">
-          <div className="mx-auto w-full max-w-3xl px-5 sm:px-8">
+        <section id="how-it-works" className="scroll-mt-20 border-b border-landing-line bg-landing-night py-16 md:py-24">
+          <div className="mx-auto grid w-full max-w-7xl gap-10 px-5 sm:px-8 lg:grid-cols-[0.8fr_1.2fr] lg:gap-16">
             <div>
-              <Reveal>
-                <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-landing-faint">02 / {t("landing.howEyebrow")}</p>
-                <h2 className="mt-4 font-serif text-[clamp(34px,4.2vw,58px)] font-normal leading-[1.01] tracking-[-0.04em]">
-                  {t("home.howItWorksTitle")}
-                </h2>
-              </Reveal>
-
-              <ol className="mt-10 grid gap-7">
-                {FLOWS.map((step, index) => (
-                  <Reveal key={step.title} delay={index * 70}>
-                    <li className="grid grid-cols-[46px_1fr] gap-5">
-                      <span className="font-mono text-[13px] leading-6 text-landing-faint">
-                        {String(index + 1).padStart(2, "0")}
-                      </span>
-                      <div>
-                        <h3 className="text-[18px] font-medium">{t(step.title)}</h3>
-                        <p className="mt-1.5 text-[14.5px] leading-relaxed text-landing-muted">{t(step.body)}</p>
-                      </div>
-                    </li>
-                  </Reveal>
-                ))}
-              </ol>
+              <SectionIndex number="02">{t("landing.howEyebrow")}</SectionIndex>
+              <h2
+                data-reveal="mask"
+                style={stagger(1)}
+                className="mt-4 font-serif text-[clamp(34px,4.2vw,58px)] font-normal leading-[1.01] tracking-[-0.04em]"
+              >
+                {t("home.howItWorksTitle")}
+              </h2>
             </div>
+
+            <ol className="grid gap-7">
+              {FLOWS.map((step, index) => (
+                <li
+                  key={step.title}
+                  data-reveal
+                  style={stagger(index + 1)}
+                  className="grid grid-cols-[46px_1fr] gap-5"
+                >
+                  <span className="font-mono text-[13px] leading-6 text-landing-faint">
+                    {String(index + 1).padStart(2, "0")}
+                  </span>
+                  <div>
+                    <h3 className="text-[18px] font-medium">{t(step.title)}</h3>
+                    <p className="mt-1.5 text-[14.5px] leading-relaxed text-landing-muted">{t(step.body)}</p>
+                  </div>
+                </li>
+              ))}
+            </ol>
           </div>
         </section>
 
         {/* Principles — replaces the old numeric claims band. */}
-        <section id="principles" className="scroll-mt-20 border-b border-landing-line bg-landing-night py-14 md:py-28">
+        <section id="principles" className="scroll-mt-20 border-b border-landing-line bg-landing-night py-16 md:py-24">
           <div className="mx-auto w-full max-w-7xl px-5 sm:px-8">
-            <Reveal>
-              <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-landing-faint">03 / Operating principles</p>
-              <blockquote className="mt-6 max-w-4xl font-serif text-[clamp(36px,5vw,70px)] font-normal leading-[0.98] tracking-[-0.04em] text-landing-fg">
-                Every number names its source. Every order waits for a person.
-              </blockquote>
-            </Reveal>
-            <div className="mt-14 grid gap-8 border-t border-landing-line pt-8 md:grid-cols-3">
-              {PRINCIPLES.map((principle) => (
-                <div key={principle.number} className="grid gap-3">
+            <SectionIndex number="03">Operating principles</SectionIndex>
+            <blockquote
+              data-reveal
+              style={stagger(1)}
+              className="mt-6 max-w-4xl font-serif text-[clamp(36px,5vw,70px)] font-normal leading-[0.98] tracking-[-0.04em] text-landing-fg"
+            >
+              Every number names its source. Every order waits for a person.
+            </blockquote>
+            <div className="mt-12 grid gap-8 border-t border-landing-line pt-8 md:grid-cols-3">
+              {PRINCIPLES.map((principle, index) => (
+                <div key={principle.number} data-reveal style={stagger(index + 1)} className="grid gap-3">
                   <span className="font-mono text-[11px] text-landing-leaf-text">{principle.number}</span>
                   <h3 className="text-[17px] font-medium">{t(principle.title)}</h3>
                   <p className="max-w-sm text-[14.5px] leading-relaxed text-landing-muted">{t(principle.body)}</p>
@@ -215,17 +241,25 @@ export function Home() {
         <LandingAccess />
 
         {/* FAQ */}
-        <section id="faq" className="scroll-mt-20 border-b border-landing-line py-14 md:py-28">
-          <div className="mx-auto grid w-full max-w-7xl gap-10 px-5 sm:px-8 lg:grid-cols-[0.8fr_1.2fr] lg:gap-12">
-            <Reveal>
-              <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-landing-faint">07 / {t("landing.faqEyebrow")}</p>
-              <h2 className="mt-4 font-serif text-[clamp(34px,4.2vw,58px)] font-normal leading-[1.01] tracking-[-0.04em]">
+        <section id="faq" className="scroll-mt-20 border-b border-landing-line py-16 md:py-24">
+          <div className="mx-auto grid w-full max-w-7xl gap-10 px-5 sm:px-8 lg:grid-cols-[0.8fr_1.2fr] lg:gap-16">
+            <div>
+              <SectionIndex number="07">{t("landing.faqEyebrow")}</SectionIndex>
+              <h2
+                data-reveal="mask"
+                style={stagger(1)}
+                className="mt-4 font-serif text-[clamp(34px,4.2vw,58px)] font-normal leading-[1.01] tracking-[-0.04em]"
+              >
                 {t("landing.sectionFaq")}
               </h2>
-            </Reveal>
+            </div>
 
-            <Reveal delay={80}>
-              <dl className="divide-y divide-landing-line border-y border-landing-line">
+            <div>
+              <dl
+                data-reveal
+                style={stagger(2)}
+                className="divide-y divide-landing-line border-y border-landing-line"
+              >
                 {FAQ.map(({ q, a }, index) => (
                   <details id={`faq-${index + 1}`} key={q} className="group scroll-mt-24 py-5">
                     <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-6 rounded-lg text-[16px] font-medium text-landing-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-landing-leaf/50 [&::-webkit-details-marker]:hidden">
@@ -238,7 +272,11 @@ export function Home() {
               </dl>
               {/* Ask-the-desk card: the factual answer to "more questions" —
                   the agent itself, grounded in this project's own guides. */}
-              <div className="landing-panel mt-6 flex flex-col gap-3 rounded-2xl p-6 sm:flex-row sm:items-center sm:justify-between">
+              <div
+                data-reveal
+                style={stagger(3)}
+                className="landing-panel mt-6 flex flex-col gap-3 rounded-xl p-6 sm:flex-row sm:items-center sm:justify-between"
+              >
                 <div>
                   <h3 className="text-[15.5px] font-medium">{t("landing.faqMoreTitle")}</h3>
                   <p className="mt-1.5 max-w-md text-[14px] leading-relaxed text-landing-muted">{t("landing.faqMoreBody")}</p>
@@ -248,15 +286,18 @@ export function Home() {
                   {t("landing.faqMoreCta")}
                 </Link>
               </div>
-            </Reveal>
+            </div>
           </div>
         </section>
 
         {/* Call to action — a quiet panel; the copy carries it. */}
-        <section className="pb-16 pt-8 md:pb-24 md:pt-12">
-          <Reveal className="mx-auto w-full max-w-6xl px-5 sm:px-8">
-            <div className="rounded-[20px] border border-landing-line bg-landing-panel px-7 py-14 sm:px-12 md:py-20">
-              <h2 className="max-w-xl font-serif text-[clamp(34px,4.4vw,58px)] font-normal leading-[1] tracking-[-0.04em]">
+        <section className="py-12 md:py-16">
+          <div className="mx-auto w-full max-w-7xl px-5 sm:px-8">
+            <div data-reveal className="rounded-2xl border border-landing-line bg-landing-panel px-7 py-12 sm:px-12 md:py-16">
+              <h2
+                data-reveal="mask"
+                className="max-w-xl font-serif text-[clamp(34px,4.4vw,58px)] font-normal leading-[1] tracking-[-0.04em]"
+              >
                 {t("landing.ctaTitle")}
               </h2>
               <p className="mt-5 max-w-xl text-[16px] leading-relaxed text-landing-soft">
@@ -273,7 +314,7 @@ export function Home() {
                 </Link>
               </div>
             </div>
-          </Reveal>
+          </div>
         </section>
       </main>
 

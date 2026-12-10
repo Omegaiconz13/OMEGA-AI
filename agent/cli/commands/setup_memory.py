@@ -171,7 +171,7 @@ def cmd_init() -> int:
     Returns:
         Zero after saving the settings or declining to overwrite an existing configuration.
     """
-    common.console.print(common.Panel("[bold cyan]Vibe-Trading setup[/bold cyan]\n[dim]Configure the default LLM provider and data tokens.[/dim]", border_style="cyan"))
+    common.console.print(common.Panel("[bold cyan]Omega AI setup[/bold cyan]\n[dim]Configure the default LLM provider and data tokens.[/dim]", border_style="cyan"))
 
     if common._INIT_ENV_PATH.exists():
         common.console.print(f"[yellow]Config already exists:[/yellow] {common._INIT_ENV_PATH}")
@@ -339,7 +339,7 @@ def cmd_setup(frontend_dir: common.Path) -> int:
     """
     common.console.print(
         common.Panel(
-            f"[bold cyan]Vibe-Trading frontend setup[/bold cyan]\n"
+            f"[bold cyan]Omega AI frontend setup[/bold cyan]\n"
             f"[dim]{frontend_dir}[/dim]",
             border_style="cyan",
             padding=(0, 1),
@@ -446,7 +446,7 @@ def cmd_dev(
 
     common.console.print(
         common.Panel(
-            f"[bold cyan]Vibe-Trading dev[/bold cyan]\n"
+            f"[bold cyan]Omega AI dev[/bold cyan]\n"
             f"  Backend  → [cyan]http://127.0.0.1:{backend_port}[/cyan]  "
             f"(cwd: {common.AGENT_DIR})\n"
             f"  Frontend → [cyan]http://localhost:{frontend_port}[/cyan]  "

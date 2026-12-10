@@ -26,7 +26,7 @@ from src.session.input_rules import SAFE_ID_RE as _SAFE_PATH_PARAM_RE
 # Path constants
 # ============================================================================
 
-# helpers.py lives at agent/src/api/helpers.py — 4 levels up to Vibe-Trading/.
+# helpers.py lives at agent/src/api/helpers.py — 4 levels up to Omega AI/.
 # AGENT_DIR stays a code location; state dirs resolve under the user-level
 # runtime root (#904).
 _AGENT_DIR = Path(__file__).resolve().parent.parent.parent  # agent/

@@ -66,7 +66,7 @@ def _ensure_agent_env_file(path: Path | None = None) -> Path:
     env_path = path or (Path.home() / ".vibe-trading" / ".env")
     env_path.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
     if not env_path.exists():
-        _atomic_write_secret(env_path, "# Created by Vibe-Trading Web UI settings.\n")
+        _atomic_write_secret(env_path, "# Created by Omega AI Web UI settings.\n")
     return env_path
 
 

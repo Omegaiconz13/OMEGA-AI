@@ -1,7 +1,7 @@
 # Agent Contributor Guide
 
 This guide is for AI-assisted and automation-assisted contributors working on
-Vibe-Trading. It does not replace `CONTRIBUTING.md`, `SECURITY.md`, or the pull
+Omega AI. It does not replace `CONTRIBUTING.md`, `SECURITY.md`, or the pull
 request template. It makes the repo's agent-facing safety and verification
 expectations explicit.
 

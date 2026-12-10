@@ -1,11 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
+  Database,
   Download,
   FileQuestion,
-  NotebookPen,
   Plus,
-  Sparkles,
   Trash2,
   Upload,
 } from "lucide-react";
@@ -160,8 +159,8 @@ export function Journal() {
   });
 
   const statusTone: Record<string, string> = {
-    win: "text-emerald-500",
-    loss: "text-red-500",
+    win: "text-success",
+    loss: "text-danger",
     breakeven: "text-muted-foreground",
     open: "text-sky-500",
   };
@@ -170,19 +169,18 @@ export function Journal() {
     <div className="min-h-screen p-4 sm:p-6 lg:p-8">
       <div className="mx-auto flex w-full max-w-6xl flex-col gap-6">
         <PageHeader
-          badge={<><NotebookPen className="h-3.5 w-3.5" aria-hidden="true" />{t("journal.badge")}</>}
           title={t("journal.title")}
           description={t("journal.subtitle")}
           actions={
             <>
-              <button type="button" className="inline-flex h-9 items-center gap-1.5 rounded-md border border-border/70 bg-card px-3 text-[13px] hover:bg-muted disabled:opacity-50" disabled={busy || executions.length === 0} onClick={onExport}>
+              <button type="button" className="inline-flex h-9 items-center gap-1.5 rounded-md border border-border/70 bg-card px-3 text-[13px] text-muted-foreground hover:bg-muted hover:text-foreground disabled:opacity-50" disabled={busy || executions.length === 0} onClick={onExport}>
                 <Download className="h-3.5 w-3.5" aria-hidden="true" />{t("journal.exportCta")}
               </button>
-              <button type="button" className="inline-flex h-9 items-center gap-1.5 rounded-md border border-border/70 bg-card px-3 text-[13px] hover:bg-muted disabled:opacity-50" disabled={busy} onClick={() => fileRef.current?.click()}>
+              <button type="button" className="inline-flex h-9 items-center gap-1.5 rounded-md border border-border/70 bg-card px-3 text-[13px] text-muted-foreground hover:bg-muted hover:text-foreground disabled:opacity-50" disabled={busy} onClick={() => fileRef.current?.click()}>
                 <Upload className="h-3.5 w-3.5" aria-hidden="true" />{t("journal.importCta")}
               </button>
-              <button type="button" className="inline-flex h-9 items-center gap-1.5 rounded-md bg-primary px-3 text-[13px] font-medium text-primary-foreground hover:bg-primary/90 disabled:opacity-50" disabled={busy} onClick={onDemo}>
-                <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />{t("journal.demoCta")}
+              <button type="button" className="inline-flex h-9 items-center gap-1.5 rounded-md px-3 text-[13px] text-muted-foreground hover:bg-muted hover:text-foreground disabled:opacity-50" disabled={busy} onClick={onDemo}>
+                <Database className="h-3.5 w-3.5" aria-hidden="true" />{t("journal.demoCta")}
               </button>
             </>
           }
@@ -210,11 +208,11 @@ export function Journal() {
           <>
             {/* Metrics */}
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
-              <Metric label={t("journal.metricNetPnl")} value={fmtMoney(m.netPnl)} tone={m.netPnl > 0 ? "text-emerald-500" : m.netPnl < 0 ? "text-red-500" : undefined} />
+              <Metric label={t("journal.metricNetPnl")} value={fmtMoney(m.netPnl)} tone={m.netPnl > 0 ? "text-success" : m.netPnl < 0 ? "text-danger" : undefined} />
               <Metric label={t("journal.metricWinRate")} value={fmtPct(m.winRate)} />
               <Metric label={t("journal.metricProfitFactor")} value={m.profitFactorIsInfinite ? "∞" : fmtNum(m.profitFactor)} />
               <Metric label={t("journal.metricExpectancy")} value={m.expectancy === null ? "—" : fmtMoney(m.expectancy)} />
-              <Metric label={t("journal.metricMaxDd")} value={fmtMoney(-m.maxDrawdown)} tone={m.maxDrawdown > 0 ? "text-red-500" : undefined} />
+              <Metric label={t("journal.metricMaxDd")} value={fmtMoney(-m.maxDrawdown)} tone={m.maxDrawdown > 0 ? "text-danger" : undefined} />
               <Metric label={t("journal.metricTrades")} value={`${m.closedTrades} / ${m.totalTrades}`} />
             </div>
 
@@ -231,19 +229,20 @@ export function Journal() {
                 <span className="text-xs text-muted-foreground">{closedSorted.length} / {trades.length}</span>
               </header>
               <Table
+                numeric={[2, 3, 4, 7, 8]}
                 head={[t("journal.colSymbol"), t("journal.colSide"), t("journal.colQty"), t("journal.colEntry"), t("journal.colExit"), t("journal.colDate"), t("journal.colHold"), t("journal.colNet"), t("journal.colReturn"), t("journal.colStatus")]}
               >
                 {closedSorted.slice(0, 30).map((tr) => (
                   <tr key={tr.key} className="border-t border-border/40">
                     <Td mono>{tr.symbol}</Td>
                     <Td>{tr.direction}</Td>
-                    <Td mono>{fmtNum(tr.quantity, 0)}</Td>
-                    <Td mono>{fmtNum(tr.avgEntry)}</Td>
-                    <Td mono>{tr.avgExit === undefined ? "—" : fmtNum(tr.avgExit)}</Td>
+                    <Td mono end>{fmtNum(tr.quantity, 0)}</Td>
+                    <Td mono end>{fmtNum(tr.avgEntry)}</Td>
+                    <Td mono end>{tr.avgExit === undefined ? "—" : fmtNum(tr.avgExit)}</Td>
                     <Td mono>{(tr.closedAt ?? "").slice(0, 10)}</Td>
                     <Td mono>{tr.durationMs === undefined ? "—" : `${Math.round(tr.durationMs / 86400000)}d`}</Td>
-                    <Td mono tone={tr.netPnl > 0 ? "text-emerald-500" : tr.netPnl < 0 ? "text-red-500" : undefined}>{fmtMoney(tr.netPnl)}</Td>
-                    <Td mono>{fmtPct(tr.avgEntry && tr.quantity ? tr.netPnl / (tr.avgEntry * tr.quantity) : null)}</Td>
+                    <Td mono end tone={tr.netPnl > 0 ? "text-success" : tr.netPnl < 0 ? "text-danger" : undefined}>{fmtMoney(tr.netPnl)}</Td>
+                    <Td mono end>{fmtPct(tr.avgEntry && tr.quantity ? tr.netPnl / (tr.avgEntry * tr.quantity) : null)}</Td>
                     <Td><span className={cn("text-xs font-medium", statusTone[tr.status])}>{t(`journal.status_${tr.status}`)}</span></Td>
                   </tr>
                 ))}
@@ -265,6 +264,7 @@ export function Journal() {
               </header>
               <AddFillForm form={form} setForm={setForm} onSubmit={onAddFill} busy={busy} />
               <Table
+                numeric={[3, 4, 5]}
                 head={[t("journal.colTime"), t("journal.colSymbol"), t("journal.colSide"), t("journal.colQty"), t("journal.colPrice"), t("journal.colFee"), t("journal.colSource"), ""]}
               >
                 {[...executions].sort((a, b) => b.executed_at.localeCompare(a.executed_at)).slice(0, 40).map((r) => (
@@ -272,9 +272,9 @@ export function Journal() {
                     <Td mono>{r.executed_at.slice(0, 16).replace("T", " ")}</Td>
                     <Td mono>{r.symbol}</Td>
                     <Td>{t(`journal.${r.side}`)}</Td>
-                    <Td mono>{fmtNum(r.quantity, 0)}</Td>
-                    <Td mono>{fmtNum(r.price)}</Td>
-                    <Td mono>{fmtNum(r.fee)}</Td>
+                    <Td mono end>{fmtNum(r.quantity, 0)}</Td>
+                    <Td mono end>{fmtNum(r.price)}</Td>
+                    <Td mono end>{fmtNum(r.fee)}</Td>
                     <Td><span className="text-xs text-muted-foreground">{r.source}</span></Td>
                     <Td>
                       <button
@@ -345,14 +345,16 @@ export function Journal() {
 function EmptyState({ onDemo, busy }: { onDemo: () => void; busy: boolean }) {
   const { t } = useTranslation();
   return (
-    <div className="flex flex-col items-center gap-4 rounded-xl border border-dashed border-border/70 py-20 text-center">
-      <FileQuestion className="h-8 w-8 text-muted-foreground" aria-hidden="true" />
+    <div className="flex flex-col items-center gap-5 rounded-xl border border-border/60 bg-card px-6 py-16 text-center">
+      <span className="grid size-11 place-items-center rounded-full border border-border/60 bg-background">
+        <FileQuestion className="h-5 w-5 text-muted-foreground" aria-hidden="true" />
+      </span>
       <div>
         <h2 className="text-base font-medium">{t("journal.emptyTitle")}</h2>
-        <p className="mx-auto mt-1.5 max-w-md text-sm text-muted-foreground">{t("journal.emptyBody")}</p>
+        <p className="mx-auto mt-1.5 max-w-md text-sm leading-relaxed text-muted-foreground">{t("journal.emptyBody")}</p>
       </div>
-      <button type="button" className="inline-flex h-9 items-center gap-1.5 rounded-md bg-primary px-3 text-[13px] font-medium text-primary-foreground hover:bg-primary/90 disabled:opacity-50" disabled={busy} onClick={onDemo}>
-        <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />{t("journal.demoCta")}
+      <button type="button" className="inline-flex h-10 items-center gap-1.5 rounded-md bg-primary px-4 text-[13px] font-medium text-primary-foreground hover:bg-primary/90 disabled:opacity-50" disabled={busy} onClick={onDemo}>
+        <Database className="h-3.5 w-3.5" aria-hidden="true" />{t("journal.demoCta")}
       </button>
     </div>
   );
@@ -391,13 +393,15 @@ function EquityCurve({ points }: { points: { t: string; cumNetPnl: number }[] })
   );
 }
 
-function Table({ head, children }: { head: string[]; children: React.ReactNode }) {
+function Table({ head, numeric = [], children }: { head: string[]; numeric?: number[]; children: React.ReactNode }) {
   return (
     <div className="overflow-x-auto">
       <table className="w-full text-[13px]">
         <thead>
-          <tr className="text-start text-[11.5px] text-muted-foreground">
-            {head.map((h, i) => <th key={i} className="px-4 py-2 text-start font-medium">{h}</th>)}
+          <tr className="text-[11.5px] text-muted-foreground">
+            {head.map((h, i) => (
+              <th key={i} className={cn("px-4 py-2 font-medium", numeric.includes(i) ? "text-end" : "text-start")}>{h}</th>
+            ))}
           </tr>
         </thead>
         <tbody>{children}</tbody>
@@ -406,8 +410,8 @@ function Table({ head, children }: { head: string[]; children: React.ReactNode }
   );
 }
 
-function Td({ children, mono, tone, className }: { children: React.ReactNode; mono?: boolean; tone?: string; className?: string }) {
-  return <td className={cn("px-4 py-2 align-middle", mono && "font-mono text-[12.5px]", tone, className)}>{children}</td>;
+function Td({ children, mono, end, tone, className }: { children: React.ReactNode; mono?: boolean; end?: boolean; tone?: string; className?: string }) {
+  return <td className={cn("px-4 py-2 align-middle", mono && "font-mono text-[12.5px] tabular-nums", end && "text-end", tone, className)}>{children}</td>;
 }
 
 function AddFillForm({ form, setForm, onSubmit, busy }: {

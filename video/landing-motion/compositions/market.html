@@ -1,0 +1,273 @@
+<template>
+  <style>
+    @font-face {
+      font-family: "Inter";
+      src: url("assets/fonts/inter-latin-400-normal.woff2") format("woff2");
+      font-weight: 400;
+      font-display: block;
+    }
+    @font-face {
+      font-family: "Inter";
+      src: url("assets/fonts/inter-latin-500-normal.woff2") format("woff2");
+      font-weight: 500;
+      font-display: block;
+    }
+    @font-face {
+      font-family: "JetBrains Mono";
+      src: url("assets/fonts/jetbrains-mono-latin-400-normal.woff2") format("woff2");
+      font-weight: 400;
+      font-display: block;
+    }
+
+    #market {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      font-family: "Inter", sans-serif;
+      color: #eef4ee;
+      background: transparent;
+    }
+    #market-label {
+      position: absolute;
+      left: 352px;
+      top: 92px;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 13px;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: #7f9184;
+    }
+    #market-card {
+      position: absolute;
+      left: 352px;
+      top: 152px;
+      width: 1216px;
+      height: 612px;
+      border-radius: 12px;
+      border: 1px solid rgba(238, 244, 238, 0.12);
+      background: #0c150f;
+      overflow: hidden;
+      transform-origin: 50% 45%;
+    }
+    #market-head {
+      position: absolute;
+      left: 28px;
+      right: 28px;
+      top: 0;
+      height: 74px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid rgba(238, 244, 238, 0.08);
+    }
+    #market-sym {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 18px;
+      font-weight: 500;
+      letter-spacing: -0.01em;
+    }
+    #market-sym-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #7ee068;
+    }
+    #market-tf {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 13.5px;
+      letter-spacing: 0.06em;
+      color: #7f9184;
+    }
+    #market-foot {
+      position: absolute;
+      left: 28px;
+      right: 28px;
+      bottom: 0;
+      height: 60px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-top: 1px solid rgba(238, 244, 238, 0.08);
+      font-family: "JetBrains Mono", monospace;
+      font-size: 13.5px;
+      color: #7f9184;
+    }
+    #market-plot {
+      position: absolute;
+      left: 28px;
+      top: 96px;
+    }
+    .m-grid {
+      stroke: rgba(238, 244, 238, 0.07);
+      stroke-width: 1;
+    }
+    #market-glow {
+      position: absolute;
+      left: 280px;
+      top: 90px;
+      width: 560px;
+      height: 420px;
+      background: radial-gradient(circle, rgba(126, 224, 104, 0.1) 0%, rgba(126, 224, 104, 0) 68%);
+    }
+  </style>
+
+  <div id="market" data-composition-id="market" data-width="1920" data-height="1080">
+    <div id="market-label">04 / Market</div>
+
+    <div id="market-card">
+      <div id="market-glow"></div>
+      <div id="market-head">
+        <div id="market-sym"><span id="market-sym-dot"></span><span>S&amp;P 500 &middot; SPY</span></div>
+        <div id="market-tf">1D &middot; TradingView</div>
+      </div>
+
+      <svg id="market-plot" width="1080" height="420" viewBox="0 0 1080 420">
+        <line class="m-grid" x1="0" y1="109" x2="1076" y2="109" />
+        <line class="m-grid" x1="0" y1="208" x2="1076" y2="208" />
+        <line class="m-grid" x1="0" y1="307" x2="1076" y2="307" />
+        <line class="m-grid" x1="0" y1="406" x2="1076" y2="406" />
+<line class="m-wick" x1="47.3" y1="370.2" x2="47.3" y2="396.6" stroke="#93a396" stroke-opacity="0.5" stroke-width="1" />
+<rect class="m-body" x="42.8" y="372.6" width="9" height="10.3" rx="1" fill="#93a396" fill-opacity="0.5" />
+<line class="m-wick" x1="69.9" y1="334.8" x2="69.9" y2="383.3" stroke="#7ee068" stroke-opacity="0.85" stroke-width="1" />
+<rect class="m-body" x="65.4" y="347.4" width="9" height="35.5" rx="1" fill="#7ee068" fill-opacity="0.85" />
+<line class="m-wick" x1="92.5" y1="331.6" x2="92.5" y2="361.3" stroke="#7ee068" stroke-opacity="0.85" stroke-width="1" />
+<rect class="m-body" x="88.0" y="334.2" width="9" height="13.2" rx="1" fill="#7ee068" fill-opacity="0.85" />
+<line class="m-wick" x1="115.1" y1="324.1" x2="115.1" y2="338.3" stroke="#93a396" stroke-opacity="0.5" stroke-width="1" />
+<rect class="m-body" x="110.6" y="334.2" width="9" height="1.5" rx="1" fill="#93a396" fill-opacity="0.5" />
+<line class="m-wick" x1="137.7" y1="323.2" x2="137.7" y2="336.6" stroke="#7ee068" stroke-opacity="0.85" stroke-width="1" />
+<rect class="m-body" x="133.2" y="334.4" width="9" height="1.5" rx="1" fill="#7ee068" fill-opacity="0.85" />
+<line class="m-wick" x1="160.3" y1="334.0" x2="160.3" y2="343.1" stroke="#93a396" stroke-opacity="0.5" stroke-width="1" />
+<rect class="m-body" x="155.8" y="334.4" width="9" height="3.6" rx="1" fill="#93a396" fill-opacity="0.5" />
+<line class="m-wick" x1="183.0" y1="337.0" x2="183.0" y2="388.2" stroke="#93a396" stroke-opacity="0.5" stroke-width="1" />
+<rect class="m-body" x="178.5" y="337.9" width="9" height="34.8" rx="1" fill="#93a396" fill-opacity="0.5" />
+<line class="m-wick" x1="205.6" y1="359.6" x2="205.6" y2="394.5" stroke="#93a396" stroke-opacity="0.5" stroke-width="1" />
+<rect class="m-body" x="201.1" y="372.7" width="9" height="10.0" rx="1" fill="#93a396" fill-opacity="0.5" />
+<line class="m-wick" x1="228.2" y1="358.1" x2="228.2" y2="390.6" stroke="#7ee068" stroke-opacity="0.85" stroke-width="1" />
+<rect class="m-body" x="223.7" y="363.3" width="9" height="19.4" rx="1" fill="#7ee068" fill-opacity="0.85" />
+<line class="m-wick" x1="250.8" y1="359.3" x2="250.8" y2="384.8" stroke="#93a396" stroke-opacity="0.5" stroke-width="1" />
+<rect class="m-body" x="246.3" y="363.3" width="9" height="19.3" rx="1" fill="#93a396" fill-opacity="0.5" />
+<line class="m-wick" x1="273.4" y1="369.6" x2="273.4" y2="386.4" stroke="#7ee068" stroke-opacity="0.85" stroke-width="1" />
+<rect class="m-body" x="268.9" y="376.9" width="9" height="5.8" rx="1" fill="#7ee068" fill-opacity="0.85" />
+<line class="m-wick" x1="296.0" y1="329.8" x2="296.0" y2="398.0" stroke="#7ee068" stroke-opacity="0.85" stroke-width="1" />
+<rect class="m-body" x="291.5" y="336.8" width="9" height="40.1" rx="1" fill="#7ee068" fill-opacity="0.85" />
+<line class="m-wick" x1="318.6" y1="322.7" x2="318.6" y2="345.7" stroke="#7ee068" stroke-opacity="0.85" stroke-width="1" />
+<rect class="m-body" x="314.1" y="325.2" width="9" height="11.6" rx="1" fill="#7ee068" fill-opacity="0.85" />
+<line class="m-wick" x1="341.2" y1="292.1" x2="341.2" y2="326.8" stroke="#7ee068" stroke-opacity="0.85" stroke-width="1" />
+<rect class="m-body" x="336.7" y="303.2" width="9" height="21.9" rx="1" fill="#7ee068" fill-opacity="0.85" />
+<line class="m-wick" x1="363.8" y1="285.7" x2="363.8" y2="307.7" stroke="#7ee068" stroke-opacity="0.85" stroke-width="1" />
+<rect class="m-body" x="359.3" y="288.6" width="9" height="14.6" rx="1" fill="#7ee068" fill-opacity="0.85" />
+<line class="m-wick" x1="386.4" y1="267.0" x2="386.4" y2="299.4" stroke="#7ee068" stroke-opacity="0.85" stroke-width="1" />
+<rect class="m-body" x="381.9" y="286.9" width="9" height="1.7" rx="1" fill="#7ee068" fill-opacity="0.85" />
+<line class="m-wick" x1="409.0" y1="277.8" x2="409.0" y2="298.4" stroke="#7ee068" stroke-opacity="0.85" stroke-width="1" />
+<rect class="m-body" x="404.5" y="279.1" width="9" height="7.8" rx="1" fill="#7ee068" fill-opacity="0.85" />
+<line class="m-wick" x1="431.7" y1="256.0" x2="431.7" y2="279.6" stroke="#7ee068" stroke-opacity="0.85" stroke-width="1" />
+<rect class="m-body" x="427.2" y="260.5" width="9" height="18.6" rx="1" fill="#7ee068" fill-opacity="0.85" />
+<line class="m-wick" x1="454.3" y1="260.0" x2="454.3" y2="304.4" stroke="#93a396" stroke-opacity="0.5" stroke-width="1" />
+<rect class="m-body" x="449.8" y="260.5" width="9" height="34.5" rx="1" fill="#93a396" fill-opacity="0.5" />
+<line class="m-wick" x1="476.9" y1="275.9" x2="476.9" y2="298.6" stroke="#7ee068" stroke-opacity="0.85" stroke-width="1" />
+<rect class="m-body" x="472.4" y="278.9" width="9" height="16.1" rx="1" fill="#7ee068" fill-opacity="0.85" />
+<line class="m-wick" x1="499.5" y1="275.7" x2="499.5" y2="302.6" stroke="#93a396" stroke-opacity="0.5" stroke-width="1" />
+<rect class="m-body" x="495.0" y="278.9" width="9" height="2.9" rx="1" fill="#93a396" fill-opacity="0.5" />
+<line class="m-wick" x1="522.1" y1="269.0" x2="522.1" y2="308.6" stroke="#93a396" stroke-opacity="0.5" stroke-width="1" />
+<rect class="m-body" x="517.6" y="281.8" width="9" height="22.3" rx="1" fill="#93a396" fill-opacity="0.5" />
+<line class="m-wick" x1="544.7" y1="300.3" x2="544.7" y2="309.2" stroke="#93a396" stroke-opacity="0.5" stroke-width="1" />
+<rect class="m-body" x="540.2" y="304.1" width="9" height="1.5" rx="1" fill="#93a396" fill-opacity="0.5" />
+<line class="m-wick" x1="567.3" y1="233.1" x2="567.3" y2="305.3" stroke="#7ee068" stroke-opacity="0.85" stroke-width="1" />
+<rect class="m-body" x="562.8" y="238.5" width="9" height="66.7" rx="1" fill="#7ee068" fill-opacity="0.85" />
+<line class="m-wick" x1="589.9" y1="213.4" x2="589.9" y2="245.2" stroke="#93a396" stroke-opacity="0.5" stroke-width="1" />
+<rect class="m-body" x="585.4" y="238.5" width="9" height="5.4" rx="1" fill="#93a396" fill-opacity="0.5" />
+<line class="m-wick" x1="612.5" y1="201.7" x2="612.5" y2="246.7" stroke="#7ee068" stroke-opacity="0.85" stroke-width="1" />
+<rect class="m-body" x="608.0" y="211.5" width="9" height="32.4" rx="1" fill="#7ee068" fill-opacity="0.85" />
+<line class="m-wick" x1="635.1" y1="198.9" x2="635.1" y2="216.5" stroke="#93a396" stroke-opacity="0.5" stroke-width="1" />
+<rect class="m-body" x="630.6" y="211.5" width="9" height="4.2" rx="1" fill="#93a396" fill-opacity="0.5" />
+<line class="m-wick" x1="657.7" y1="203.5" x2="657.7" y2="233.9" stroke="#93a396" stroke-opacity="0.5" stroke-width="1" />
+<rect class="m-body" x="653.2" y="215.8" width="9" height="1.5" rx="1" fill="#93a396" fill-opacity="0.5" />
+<line class="m-wick" x1="680.3" y1="210.5" x2="680.3" y2="252.3" stroke="#93a396" stroke-opacity="0.5" stroke-width="1" />
+<rect class="m-body" x="675.8" y="216.4" width="9" height="10.4" rx="1" fill="#93a396" fill-opacity="0.5" />
+<line class="m-wick" x1="703.0" y1="186.7" x2="703.0" y2="227.7" stroke="#7ee068" stroke-opacity="0.85" stroke-width="1" />
+<rect class="m-body" x="698.5" y="188.5" width="9" height="38.3" rx="1" fill="#7ee068" fill-opacity="0.85" />
+<line class="m-wick" x1="725.6" y1="167.3" x2="725.6" y2="195.3" stroke="#7ee068" stroke-opacity="0.85" stroke-width="1" />
+<rect class="m-body" x="721.1" y="176.4" width="9" height="12.1" rx="1" fill="#7ee068" fill-opacity="0.85" />
+<line class="m-wick" x1="748.2" y1="155.2" x2="748.2" y2="179.7" stroke="#7ee068" stroke-opacity="0.85" stroke-width="1" />
+<rect class="m-body" x="743.7" y="164.1" width="9" height="12.3" rx="1" fill="#7ee068" fill-opacity="0.85" />
+<line class="m-wick" x1="770.8" y1="127.0" x2="770.8" y2="179.0" stroke="#7ee068" stroke-opacity="0.85" stroke-width="1" />
+<rect class="m-body" x="766.3" y="134.9" width="9" height="29.2" rx="1" fill="#7ee068" fill-opacity="0.85" />
+<line class="m-wick" x1="793.4" y1="90.0" x2="793.4" y2="137.9" stroke="#7ee068" stroke-opacity="0.85" stroke-width="1" />
+<rect class="m-body" x="788.9" y="108.3" width="9" height="26.6" rx="1" fill="#7ee068" fill-opacity="0.85" />
+<line class="m-wick" x1="816.0" y1="81.8" x2="816.0" y2="110.3" stroke="#7ee068" stroke-opacity="0.85" stroke-width="1" />
+<rect class="m-body" x="811.5" y="93.5" width="9" height="14.8" rx="1" fill="#7ee068" fill-opacity="0.85" />
+<line class="m-wick" x1="838.6" y1="92.6" x2="838.6" y2="111.1" stroke="#93a396" stroke-opacity="0.5" stroke-width="1" />
+<rect class="m-body" x="834.1" y="93.5" width="9" height="6.4" rx="1" fill="#93a396" fill-opacity="0.5" />
+<line class="m-wick" x1="861.2" y1="59.8" x2="861.2" y2="108.3" stroke="#7ee068" stroke-opacity="0.85" stroke-width="1" />
+<rect class="m-body" x="856.7" y="87.1" width="9" height="12.8" rx="1" fill="#7ee068" fill-opacity="0.85" />
+<line class="m-wick" x1="883.8" y1="63.1" x2="883.8" y2="95.0" stroke="#7ee068" stroke-opacity="0.85" stroke-width="1" />
+<rect class="m-body" x="879.3" y="69.6" width="9" height="17.5" rx="1" fill="#7ee068" fill-opacity="0.85" />
+<line class="m-wick" x1="906.4" y1="62.4" x2="906.4" y2="74.2" stroke="#7ee068" stroke-opacity="0.85" stroke-width="1" />
+<rect class="m-body" x="901.9" y="68.1" width="9" height="1.5" rx="1" fill="#7ee068" fill-opacity="0.85" />
+<line class="m-wick" x1="929.0" y1="40.6" x2="929.0" y2="82.0" stroke="#93a396" stroke-opacity="0.5" stroke-width="1" />
+<rect class="m-body" x="924.5" y="68.1" width="9" height="4.8" rx="1" fill="#93a396" fill-opacity="0.5" />
+<line class="m-wick" x1="951.7" y1="22.1" x2="951.7" y2="87.4" stroke="#7ee068" stroke-opacity="0.85" stroke-width="1" />
+<rect class="m-body" x="947.2" y="45.0" width="9" height="28.0" rx="1" fill="#7ee068" fill-opacity="0.85" />
+<line class="m-wick" x1="974.3" y1="36.3" x2="974.3" y2="45.2" stroke="#7ee068" stroke-opacity="0.85" stroke-width="1" />
+<rect class="m-body" x="969.8" y="40.0" width="9" height="4.9" rx="1" fill="#7ee068" fill-opacity="0.85" />
+<line class="m-wick" x1="996.9" y1="18.0" x2="996.9" y2="61.3" stroke="#7ee068" stroke-opacity="0.85" stroke-width="1" />
+<rect class="m-body" x="992.4" y="28.2" width="9" height="11.8" rx="1" fill="#7ee068" fill-opacity="0.85" />
+<line class="m-wick" x1="1019.5" y1="24.6" x2="1019.5" y2="56.8" stroke="#93a396" stroke-opacity="0.5" stroke-width="1" />
+<rect class="m-body" x="1015.0" y="28.2" width="9" height="23.9" rx="1" fill="#93a396" fill-opacity="0.5" />
+<line class="m-wick" x1="1042.1" y1="50.0" x2="1042.1" y2="66.0" stroke="#93a396" stroke-opacity="0.5" stroke-width="1" />
+<rect class="m-body" x="1037.6" y="52.2" width="9" height="2.2" rx="1" fill="#93a396" fill-opacity="0.5" />
+<line class="m-wick" x1="1064.7" y1="33.7" x2="1064.7" y2="58.0" stroke="#7ee068" stroke-opacity="0.85" stroke-width="1" />
+<rect class="m-body" x="1060.2" y="35.1" width="9" height="19.3" rx="1" fill="#7ee068" fill-opacity="0.85" />
+        <circle id="m-live-halo" cx="1064.7" cy="35.1" r="11" fill="rgba(126,224,104,0.14)" />
+        <circle id="m-live" cx="1064.7" cy="35.1" r="3.5" fill="#7ee068" />
+      </svg>
+
+      <div id="market-foot">
+        <span>Chart by TradingView</span>
+        <span>Market data may be delayed.</span>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const tl = gsap.timeline({ paused: true });
+
+    tl.fromTo("#market-label", { opacity: 0, filter: "blur(6px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.4, ease: "power3.out" }, 0.05);
+    tl.fromTo(
+      "#market-card",
+      { opacity: 0, y: 46, scale: 0.975, filter: "blur(9px)" },
+      { opacity: 1, y: 0, scale: 1, filter: "blur(0px)", duration: 0.7, ease: "power3.out" },
+      0.1,
+    );
+    tl.fromTo("#market-head > *", { opacity: 0, y: -8 }, { opacity: 1, y: 0, duration: 0.4, stagger: 0.06, ease: "power3.out" }, 0.42);
+    tl.fromTo(".m-grid", { opacity: 0 }, { opacity: 1, duration: 0.5, stagger: 0.06, ease: "power2.out" }, 0.55);
+    tl.fromTo("#market-glow", { opacity: 0, scale: 0.8 }, { opacity: 1, scale: 1, duration: 1, ease: "power2.out" }, 0.7);
+
+    tl.fromTo(
+      ".m-wick",
+      { scaleY: 0, transformOrigin: "50% 50%", opacity: 0 },
+      { scaleY: 1, opacity: 1, duration: 0.32, stagger: 0.017, ease: "power2.out" },
+      0.8,
+    );
+    tl.fromTo(
+      ".m-body",
+      { scaleY: 0, transformOrigin: "50% 100%", opacity: 0 },
+      { scaleY: 1, opacity: 1, duration: 0.32, stagger: 0.017, ease: "power2.out" },
+      0.82,
+    );
+    tl.fromTo("#market-foot > *", { opacity: 0 }, { opacity: 1, duration: 0.4, stagger: 0.06, ease: "power2.out" }, 1.9);
+
+    // the last close is marked, and the price line runs out to the edge
+    tl.fromTo("#m-live", { opacity: 0, scale: 0 }, { opacity: 1, scale: 1, duration: 0.4, ease: "back.out(2)", transformOrigin: "50% 50%" }, 2.5);
+    tl.fromTo("#m-live-halo", { opacity: 0, scale: 0.4 }, { opacity: 1, scale: 1, duration: 0.45, ease: "power3.out", transformOrigin: "50% 50%" }, 2.5);
+    tl.to("#m-live-halo", { opacity: 0.5, scale: 1.25, duration: 0.6, ease: "power2.out", transformOrigin: "50% 50%" }, 3.4);
+
+    // the card opens up into the end card
+    tl.to("#market-card", { scale: 1.9, filter: "blur(8px)", duration: 0.62, ease: "power3.in" }, 6.3);
+    tl.to("#market-label, #market-head, #market-foot", { opacity: 0, duration: 0.3, ease: "power2.in" }, 6.3);
+
+    window.__timelines["market"] = tl;
+  </script>
+</template>

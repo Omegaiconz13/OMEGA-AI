@@ -59,10 +59,6 @@ vi.mock("react-i18next", () => ({
   }),
 }));
 
-vi.mock("@/hooks/useDarkMode", () => ({
-  useDarkMode: () => ({ dark: false, toggle: vi.fn() }),
-}));
-
 vi.mock("@/lib/api", () => ({
   api: {
     listSessions: vi.fn().mockResolvedValue([

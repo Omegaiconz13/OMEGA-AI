@@ -61,28 +61,39 @@ export function LegalLayout({
             Back to home
           </Link>
 
-          <h1 className="mt-6 text-[clamp(32px,4.2vw,52px)] font-normal leading-[1.02] tracking-[-0.05em]">
+          <p className="mt-8 font-mono text-[10px] uppercase tracking-[0.16em] text-landing-faint">
+            Legal
+          </p>
+          <h1 className="mt-3 font-serif text-[clamp(32px,4.2vw,52px)] font-normal leading-[1.02] tracking-[-0.045em]">
             {title}
           </h1>
           <p className="mt-5 text-[16px] leading-relaxed text-landing-soft">{intro}</p>
 
-          <dl className="mt-8 flex flex-wrap gap-x-8 gap-y-2 border-y border-landing-line py-4 text-[13px] text-landing-muted">
-            <div className="flex gap-2">
-              <dt className="text-landing-faint">Effective</dt>
-              <dd>{SITE.legalEffectiveDate}</dd>
+          <dl className="mt-8 flex flex-wrap gap-x-8 gap-y-3 rounded-xl border border-landing-line bg-landing-panel/40 px-4 py-3.5 text-[13px] text-landing-muted">
+            <div className="flex flex-col gap-0.5">
+              <dt className="font-mono text-[10px] uppercase tracking-[0.14em] text-landing-faint">
+                Effective
+              </dt>
+              <dd className="tabular-nums">{SITE.legalEffectiveDate}</dd>
             </div>
-            <div className="flex gap-2">
-              <dt className="text-landing-faint">Last updated</dt>
-              <dd>{SITE.legalUpdatedDate}</dd>
+            <div className="flex flex-col gap-0.5">
+              <dt className="font-mono text-[10px] uppercase tracking-[0.14em] text-landing-faint">
+                Last updated
+              </dt>
+              <dd className="tabular-nums">{SITE.legalUpdatedDate}</dd>
             </div>
-            <div className="flex gap-2">
-              <dt className="text-landing-faint">Applies to</dt>
+            <div className="flex flex-col gap-0.5">
+              <dt className="font-mono text-[10px] uppercase tracking-[0.14em] text-landing-faint">
+                Applies to
+              </dt>
               <dd>
                 {SITE.name} {SITE.version}
               </dd>
             </div>
-            <div className="flex gap-2">
-              <dt className="text-landing-faint">Licence</dt>
+            <div className="flex flex-col gap-0.5">
+              <dt className="font-mono text-[10px] uppercase tracking-[0.14em] text-landing-faint">
+                Licence
+              </dt>
               <dd>{SITE.license}</dd>
             </div>
           </dl>
@@ -125,7 +136,7 @@ export function LegalSection({
 }) {
   return (
     <section aria-labelledby={id} className="scroll-mt-24">
-      <h2 id={id} className="mt-10 text-[19px] font-medium tracking-[-0.02em] text-landing-fg">
+      <h2 id={id} className="mt-10 font-serif text-[20px] font-normal tracking-[-0.02em] text-landing-fg">
         {title}
       </h2>
       <div className="mt-3 space-y-3">{children}</div>

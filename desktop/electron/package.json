@@ -2,9 +2,9 @@
   "name": "vibe-trading-desktop-unofficial-community",
   "version": "0.3.1",
   "private": true,
-  "author": "Vibe-Trading Desktop Community Contributors",
+  "author": "Omega AI Desktop Community Contributors",
   "license": "MIT",
-  "description": "Vibe-Trading Desktop (Unofficial Community Build)",
+  "description": "Omega AI Desktop (Unofficial Community Build)",
   "main": "dist/main.js",
   "scripts": {
     "build": "tsc && node scripts/copy-static.mjs",
@@ -40,9 +40,9 @@
   },
   "build": {
     "appId": "io.github.vibetrading.community.desktop",
-    "productName": "Vibe-Trading Desktop (Unofficial Community Build)",
+    "productName": "Omega AI Desktop (Unofficial Community Build)",
     "compression": "normal",
-    "artifactName": "Vibe-Trading-Desktop-Unofficial-${version}-${arch}.${ext}",
+    "artifactName": "Omega-AI-Desktop-Unofficial-${version}-${arch}.${ext}",
     "asar": true,
     "electronLanguages": [
       "ar",

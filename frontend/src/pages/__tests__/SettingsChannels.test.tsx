@@ -127,6 +127,7 @@ function channelsConfig() {
 
 describe("Settings IM channels panel", () => {
   beforeEach(() => {
+    window.location.hash = "#settings-channels";
     apiMock.getLLMSettings.mockResolvedValue(llmSettings());
     apiMock.getDataSourceSettings.mockResolvedValue(dataSourceSettings());
     apiMock.getChannelStatus.mockResolvedValue(channelStatus());
@@ -172,11 +173,15 @@ describe("Settings IM channels panel", () => {
 
     render(<Settings />);
 
-    expect(await screen.findByText("LLM Settings")).toBeInTheDocument();
-    expect(screen.getByText("Data Source Settings")).toBeInTheDocument();
-    expect(screen.getByText("IM Channels")).toBeInTheDocument();
+    expect(await screen.findByText("IM Channels")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Refresh" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Start channels" })).toBeDisabled();
+
+    fireEvent.click(screen.getByRole("link", { name: "Models" }));
+    expect(await screen.findByText("LLM Settings")).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("link", { name: "Market data" }));
+    expect(await screen.findByText("Data Source Settings")).toBeInTheDocument();
   });
 
   it("renders SDK-managed provider authentication without editable transport fields", async () => {
@@ -202,6 +207,8 @@ describe("Settings IM channels panel", () => {
       ],
     });
 
+    window.location.hash = "#settings-models";
+
     render(<Settings />);
 
     expect(
@@ -214,6 +221,7 @@ describe("Settings IM channels panel", () => {
   });
 
   it("translates stable model-discovery warning codes in the frontend", async () => {
+    window.location.hash = "#settings-models";
     render(<Settings />);
     await screen.findByText("LLM Settings");
 

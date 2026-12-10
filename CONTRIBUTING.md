@@ -1,6 +1,6 @@
-# Contributing to Vibe-Trading
+# Contributing to Omega AI
 
-Vibe-Trading is a natural-language finance research AI agent (FastAPI + ReAct
+Omega AI is a natural-language finance research AI agent (FastAPI + ReAct
 agent backend, Vite+React frontend, vectorized daily and options backtesting).
 This guide covers contribution governance: the Developer Certificate of Origin
 (DCO) sign-off requirement, the reviewer checklist for Alpha Zoo factor
@@ -12,7 +12,7 @@ and feature requests, use the GitHub issue templates.
 
 ## Pull requests during the cleanup
 
-Thank you to everyone who has contributed to Vibe-Trading. The project is now
+Thank you to everyone who has contributed to Omega AI. The project is now
 going through a cleanup, and while it lasts I
 ([@warren618](https://github.com/warren618)) write every change myself and do
 not accept new pull requests. Pull requests that are already open stay open,

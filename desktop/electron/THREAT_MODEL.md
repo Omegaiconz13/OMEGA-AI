@@ -3,7 +3,7 @@
 ## Scope
 
 This document covers the Electron main process, its sandboxed renderer, and the
-single Vibe-Trading Python process started by the shell. The Windows packaging
+single Omega AI Python process started by the shell. The Windows packaging
 layer additionally covers local credential encryption, migration, and
 injection into that owned Python process. Auto-update, optional messaging
 adapters, personal WeChat pairing, broker configuration, and release ownership
@@ -17,7 +17,7 @@ or default-enabled updater exists.
 ## Assets
 
 - The per-launch API authentication secret.
-- Local Vibe-Trading sessions, reports, configuration, and research data.
+- Local Omega AI sessions, reports, configuration, and research data.
 - Any credentials already present in the environment inherited by the Python
   process.
 - LLM, Tushare, and Gildata credentials managed by the desktop host.

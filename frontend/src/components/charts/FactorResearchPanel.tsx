@@ -230,7 +230,7 @@ export function FactorResearchPanel({ report }: { report: FactorReportPayload })
                 className={cn(
                   "flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm transition-colors",
                   selected.name === factor.name
-                    ? "bg-primary/10 font-medium text-primary"
+                    ? "bg-brand/10 font-medium text-brand"
                     : "text-muted-foreground hover:bg-muted/60",
                 )}
               >

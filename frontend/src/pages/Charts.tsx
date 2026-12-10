@@ -21,7 +21,9 @@ export function Charts() {
   const dark = useThemeDark();
   const [searchParams, setSearchParams] = useSearchParams();
 
-  const symbol = (searchParams.get("symbol") ?? "AAPL").trim() || "AAPL";
+  // Bitcoin is the front page: crypto charts stream live from Binance, so the
+  // workspace opens on a market that ticks the moment it mounts.
+  const symbol = (searchParams.get("symbol") ?? "BTCUSDT").trim() || "BTCUSDT";
   const interval = readInterval(searchParams.get("interval"));
 
   // VelaChart reports app interval keys ("1m"…"1M"), already converted from

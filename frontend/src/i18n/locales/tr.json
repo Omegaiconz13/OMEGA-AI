@@ -59,7 +59,6 @@
       "send": "Gönder",
       "thinking": "Nineth çalışıyor…",
       "runFailed": "Nineth bu isteği tamamlayamadı.",
-      "disclaimer": "Nineth hata yapabilir. İşlem yapmadan önce önemli sonuçları kontrol edin.",
       "openFull": "Tam sohbeti aç",
       "sessionTitle": "Nineth — grafikler",
       "suggestion1": "BTCUSDT üzerinde 1R stop ile 20 günlük kırılım geri testi yap",
@@ -116,6 +115,40 @@
       "noReplayData": "Grafik verisi replay için henüz hazır değil.",
       "panelTabs": "Grafik araçları",
       "customScript": "Özel Pine betiği"
+    },
+    "studio": {
+      "addToChart": "Grafiğe ekle",
+      "chartScripts": "Bu grafikte",
+      "chartTab": "Grafikte",
+      "delete": "Betiği sil",
+      "duplicate": "Betiği çoğalt",
+      "equity": "Özsermaye",
+      "flat": "Pozisyon yok",
+      "hide": "Gizle",
+      "hideScript": "Betiği gizle",
+      "indicator": "Gösterge",
+      "netPnl": "Net K/Z",
+      "newScript": "Yeni betik",
+      "noChartScripts": "Bu grafikte henüz Pine betiği yok. Düzenleyiciden bir tane çalıştırın veya kütüphaneden ekleyin.",
+      "openInEditor": "Düzenleyicide aç",
+      "openPnl": "Açık K/Z",
+      "planTab": "İşlem planı",
+      "position": "Pozisyon",
+      "removeFromChart": "Grafikten kaldır",
+      "removeScript": "Betiği kaldır",
+      "save": "Kaydet",
+      "saved": "Kaydedildi",
+      "scriptDeclaration": "Betikte indicator() veya strategy() bildirimi olmalı.",
+      "scriptEmpty": "Önce bir betik yazın.",
+      "scriptImports": "Bu stüdyoda içe aktarma kullanılamaz: {{libraries}}",
+      "scriptLabel": "Betik",
+      "show": "Göster",
+      "showScript": "Betiği göster",
+      "strategy": "Strateji",
+      "unsavedChanges": "Kaydedilmemiş değişiklikler",
+      "unsavedScript": "Kaydedilmemiş betik",
+      "updateScript": "Güncelle",
+      "created": "Yeni betik oluşturuldu"
     }
   },
   "layout": {
@@ -635,7 +668,7 @@
     "clearApiKey": "Kaydedilmiş API anahtarını sil",
     "channels": {
       "title": "Mesajlaşma kanalları",
-      "description": "Sohbet bağdaştırıcılarını web arayüzü ve CLI ile aynı Vibe-Trading oturum çalışma ortamına bağlayın.",
+      "description": "Sohbet bağdaştırıcılarını web arayüzü ve CLI ile aynı Omega AI oturum çalışma ortamına bağlayın.",
       "runtime": "Çalışma Zamanı",
       "running": "Çalışıyor",
       "stopped": "Durduruldu",
@@ -925,7 +958,7 @@
           },
           "token_issue_secret": {
             "label": "Token verme sırrı",
-            "help": "Token verme yolunun gerektirdiği Bearer sırrı (Authorization: Bearer veya X-Vibe-Trading-Auth). Sunucuda saklanır ve tarayıcıya gönderilmez."
+            "help": "Token verme yolunun gerektirdiği Bearer sırrı (Authorization: Bearer veya X-Omega-AI-Auth). Sunucuda saklanır ve tarayıcıya gönderilmez."
           },
           "token_ttl_s": {
             "label": "Verilen tokenın ömrü (sn)",
@@ -1148,7 +1181,7 @@
           "step3": "Yukarıdaki IMAP ve SMTP kimlik bilgilerini doldurun, gönderen adresini ayarlayın ve kendi adresinizi izin verilen gönderenlere ekleyin.",
           "step4": "Bağlantıyı test et’e tıklayın; IMAP girişi, posta klasörü ve SMTP girişi kontrol edilir.",
           "step5": "Onay verildi kutusunu işaretleyip kanalı etkinleştirin; otomatik yanıtlar DKIM/SPF kontrollerini geçen iletilerin gönderenlerine ulaşır.",
-          "docsLabel": "Vibe-Trading belgelerini aç"
+          "docsLabel": "Omega AI belgelerini aç"
         },
         "websocket": {
           "title": "WebSocket kurulum rehberi",
@@ -1158,7 +1191,7 @@
           "step3": "İstemcileri ws://host:port/path?client_id=...&token=... ile bağlayın.",
           "step4": "Kanal çalışırken kaydetmek sunucuyu anında değiştirir; bağlı istemciler (bu web sohbeti dahil) kısa süreliğine kopup yeniden bağlanır.",
           "step5": "Bağlantıyı test et’e tıklayın; SSL sertifika/anahtar verileri ve adres kullanılabilirliği yerel olarak doğrulanır.",
-          "docsLabel": "Vibe-Trading belgelerini aç"
+          "docsLabel": "Omega AI belgelerini aç"
         },
         "feishu": {
           "title": "Feishu / Lark bot kurulumu",
@@ -2429,6 +2462,7 @@
       "fxFresh": "USD/CNY {{rate}} · referans kuru",
       "fxCached": "USD/CNY {{rate}} · önbellekteki kur",
       "manageAccounts": "Hesapları yönet",
+      "export": "Dışa aktar",
       "exportCsv": "CSV dışa aktar",
       "refreshAll": "Tümünü yenile",
       "refreshing": "Yenileniyor",
@@ -3055,7 +3089,17 @@
     "marketOpen": "TradingView'da aç",
     "marketAttribution": "Grafik: TradingView",
     "marketDelayed": "Piyasa verileri gecikmeli olabilir.",
-    "marketPrivacy": "Piyasa widget'ları varsayılan olarak açıktır. Etkin oldukları sürece TradingView iframe'leri yükler ve kendi çerezlerini ayarlayabilir; iframe'leri kaldırmak ve üçüncü taraf isteklerini durdurmak için “Yalnızca gerekli”yi seçin. Bunu çerez kontrollerinde istediğiniz zaman değiştirebilirsiniz.",
+    "marketEyebrow": "Piyasa",
+    "marketCoverage": "Endeksler · Döviz · Kripto",
+    "marketTapeTitle": "TradingView fiyat şeridi",
+    "marketChartTitle": "TradingView S&P 500 ETF grafiği",
+    "marketOverviewTitle": "TradingView piyasa görünümü",
+    "marketOffBadge": "Yalnızca gerekli",
+    "marketOffTitle": "Piyasa araçları bu cihazda kapalı.",
+    "marketOffBody": "Bu cihaz yalnızca gerekli olarak ayarlandığı için TradingView şeridi ve grafiği istenmiyor. Yeniden açtığınızda canlı iframe'ler yüklenir ve TradingView kendi çerezlerini yerleştirebilir.",
+    "marketOffEnable": "Piyasa araçlarını aç",
+    "marketOffPolicy": "Çerez politikasını oku",
+    "marketOffFootnote": "Grafikler TradingView · gecikmeli veri",
     "audienceEyebrow": "Kimler için",
     "sectionAudience": "Gerçekte çalışma biçiminize göre kuruldu",
     "audience1Title": "Swing trader",
@@ -3067,6 +3111,8 @@
     "accessEyebrow": "Erişim",
     "sectionAccess": "Ücretsiz, açık ve senin",
     "accessNote": "Koltuk lisansı yok, başlamak için anahtar da gerekmez.",
+    "accessPull": "Anahtarlar senin. Çalışma alanın senin. Karar senin.",
+    "accessPullBody": "Koltuk lisansı yok, hesap yok ve açık onayın olmadan aracı kuruma giden hiçbir emir yok. Bu masa senin kontrol ettiğin bir yazılım, seni kontrol eden bir hizmet değil.",
     "access1Title": "Açık kaynak",
     "access1Body": "MIT lisansıyla sonsuza kadar ücretsiz. Ajan, geri test aracı, grafikler ve strateji deposu; hepsi bugün okuyabileceğiniz tek bir depoda.",
     "access2Title": "Kendi anahtarlarını getir",
@@ -3165,7 +3211,6 @@
     }
   },
   "journal": {
-    "badge": "Çalışma alanı",
     "title": "İşlem günlüğü",
     "subtitle": "Her işlem tek defterde: tur döngüleri, metrikler ve ajanın okuyabildiği günlük.",
     "importCta": "CSV içe aktar",

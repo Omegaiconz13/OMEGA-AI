@@ -1,0 +1,311 @@
+<template>
+  <style>
+    @font-face {
+      font-family: "Gelasio";
+      src: url("assets/fonts/gelasio-400.woff2") format("woff2");
+      font-weight: 400;
+      font-display: block;
+    }
+    @font-face {
+      font-family: "Inter";
+      src: url("assets/fonts/inter-latin-400-normal.woff2") format("woff2");
+      font-weight: 400;
+      font-display: block;
+    }
+    @font-face {
+      font-family: "Inter";
+      src: url("assets/fonts/inter-latin-500-normal.woff2") format("woff2");
+      font-weight: 500;
+      font-display: block;
+    }
+    @font-face {
+      font-family: "JetBrains Mono";
+      src: url("assets/fonts/jetbrains-mono-latin-400-normal.woff2") format("woff2");
+      font-weight: 400;
+      font-display: block;
+    }
+
+    #features {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      font-family: "Inter", sans-serif;
+      color: #eef4ee;
+      background: transparent;
+    }
+    #features-stage {
+      position: absolute;
+      inset: 0;
+      transform-origin: 656px 560px;
+    }
+    #features-veil {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(80% 70% at 30% 40%, rgba(126, 224, 104, 0.05) 0%, rgba(126, 224, 104, 0) 70%);
+    }
+
+    .f-label {
+      position: absolute;
+      left: 352px;
+      top: 92px;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 12.5px;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: #7f9184;
+    }
+    .f-h2 {
+      position: absolute;
+      left: 352px;
+      top: 120px;
+      font-family: "Gelasio", Georgia, serif;
+      font-weight: 400;
+      font-size: 58px;
+      line-height: 1;
+      letter-spacing: -0.04em;
+      color: #eef4ee;
+    }
+    .f-h2 .f-w {
+      display: inline-block;
+    }
+
+    #features-panel {
+      position: absolute;
+      left: 352px;
+      top: 262px;
+      width: 1216px;
+      height: 400px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      grid-template-rows: 1fr 1fr;
+      background: #0c150f;
+      border: 1px solid rgba(238, 244, 238, 0.11);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+    .f-cell {
+      padding: 30px 34px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .f-cell:nth-child(1),
+    .f-cell:nth-child(3) {
+      border-right: 1px solid rgba(238, 244, 238, 0.08);
+    }
+    .f-cell:nth-child(1),
+    .f-cell:nth-child(2) {
+      border-bottom: 1px solid rgba(238, 244, 238, 0.08);
+    }
+    .f-cell-head {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .f-cell-icon {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      border: 1px solid rgba(126, 224, 104, 0.28);
+      background: rgba(126, 224, 104, 0.07);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex: none;
+    }
+    .f-cell-title {
+      font-size: 18px;
+      font-weight: 500;
+      letter-spacing: -0.01em;
+      color: #eef4ee;
+    }
+    .f-list {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      padding-left: 2px;
+    }
+    .f-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      font-size: 15px;
+      line-height: 1.45;
+      color: #b6c3b8;
+    }
+    .f-dot {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: #7ee068;
+      margin-top: 8px;
+      flex: none;
+    }
+
+    #features-small {
+      position: absolute;
+      left: 352px;
+      top: 700px;
+      width: 1216px;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+    }
+    .f-card {
+      height: 168px;
+      padding: 22px 20px;
+      border-radius: 10px;
+      border: 1px solid rgba(238, 244, 238, 0.1);
+      background: rgba(12, 21, 15, 0.72);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .f-card-title {
+      font-size: 15.5px;
+      font-weight: 500;
+      color: #eef4ee;
+    }
+    .f-card-body {
+      font-size: 14px;
+      line-height: 1.5;
+      color: #94a396;
+    }
+  </style>
+
+  <div id="features" data-composition-id="features" data-width="1920" data-height="1080">
+    <div id="features-stage">
+      <div id="features-veil"></div>
+
+      <div class="f-label" id="f-label">01 / Key features</div>
+      <h2 class="f-h2" id="f-h2">
+        <span class="f-w">What</span> <span class="f-w">Omega</span> <span class="f-w">AI</span> <span class="f-w">offers</span>
+      </h2>
+
+      <div id="features-panel">
+        <div class="f-cell" id="f-cell-0">
+          <div class="f-cell-head">
+            <span class="f-cell-icon">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#7ee068" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="8" /><path d="m21 21-4.34-4.34" /></svg>
+            </span>
+            <span class="f-cell-title">Market research</span>
+          </div>
+          <div class="f-list">
+            <div class="f-item"><span class="f-dot"></span><span>Explore prices, filings and ETF holdings.</span></div>
+            <div class="f-item"><span class="f-dot"></span><span>Value companies with DCF and peer multiples.</span></div>
+            <div class="f-item"><span class="f-dot"></span><span>Track earnings and schedule a premarket brief.</span></div>
+          </div>
+        </div>
+
+        <div class="f-cell" id="f-cell-1">
+          <div class="f-cell-head">
+            <span class="f-cell-icon">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#7ee068" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="8" width="16" height="12" rx="3" /><path d="M12 8V5M8 14h.01M16 14h.01" /></svg>
+            </span>
+            <span class="f-cell-title">Research teams</span>
+          </div>
+          <div class="f-list">
+            <div class="f-item"><span class="f-dot"></span><span>Preset research teams for equities, quant, crypto and risk.</span></div>
+            <div class="f-item"><span class="f-dot"></span><span>Follow the bull case, the bear case and the risk review.</span></div>
+            <div class="f-item"><span class="f-dot"></span><span>Assign research tasks in the workspace.</span></div>
+          </div>
+        </div>
+
+        <div class="f-cell" id="f-cell-2">
+          <div class="f-cell-head">
+            <span class="f-cell-icon">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#7ee068" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 4H6l6 7-6 9h12" /></svg>
+            </span>
+            <span class="f-cell-title">Quant lab</span>
+          </div>
+          <div class="f-list">
+            <div class="f-item"><span class="f-dot"></span><span>Benchmark alphas across five libraries.</span></div>
+            <div class="f-item"><span class="f-dot"></span><span>Backtest across markets and test out of sample.</span></div>
+            <div class="f-item"><span class="f-dot"></span><span>Model options payoffs, Greeks and portfolio risk.</span></div>
+          </div>
+        </div>
+
+        <div class="f-cell" id="f-cell-3">
+          <div class="f-cell-head">
+            <span class="f-cell-icon">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#7ee068" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h16v11H4z" /><path d="M16 8V5H8v3" /></svg>
+            </span>
+            <span class="f-cell-title">Trading &amp; portfolio</span>
+          </div>
+          <div class="f-list">
+            <div class="f-item"><span class="f-dot"></span><span>Broker connectors with per-broker permissions.</span></div>
+            <div class="f-item"><span class="f-dot"></span><span>Track paper fills or set limits for supported live trades.</span></div>
+            <div class="f-item"><span class="f-dot"></span><span>Replay your own trading rules with Shadow Account.</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div id="features-small">
+        <div class="f-card" id="f-card-0">
+          <span class="f-card-title">Strategy Replay</span>
+          <span class="f-card-body">Trade journal analyzer + Shadow Account — extract your rules, backtest them, attribute PnL delta.</span>
+        </div>
+        <div class="f-card" id="f-card-1">
+          <span class="f-card-title">Grounded answers</span>
+          <span class="f-card-body">Every answer names the data it read — provider, interval, engine.</span>
+        </div>
+        <div class="f-card" id="f-card-2">
+          <span class="f-card-title">Works out of the box</span>
+          <span class="f-card-body">Most data sources need no key at all. Add your own in Settings when a source asks for one.</span>
+        </div>
+        <div class="f-card" id="f-card-3">
+          <span class="f-card-title">Vela-grade charts</span>
+          <span class="f-card-body">Indicators, watchlists, object tree and bar replay on live data.</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const tl = gsap.timeline({ paused: true });
+
+    tl.fromTo(
+      "#features-stage",
+      { opacity: 0.35, y: 30, scale: 1.05, filter: "blur(12px)" },
+      { opacity: 1, y: 0, scale: 1, filter: "blur(0px)", duration: 0.62, ease: "power3.out" },
+      0,
+    );
+
+    tl.fromTo("#f-label", { opacity: 0, filter: "blur(6px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.4, ease: "power3.out" }, 0.26);
+    tl.fromTo(
+      "#f-h2 .f-w",
+      { opacity: 0, filter: "blur(7px)", y: 10 },
+      { opacity: 1, filter: "blur(0px)", y: 0, duration: 0.45, stagger: 0.08, ease: "expo.out" },
+      0.34,
+    );
+
+    tl.fromTo(
+      "#features-panel",
+      { clipPath: "inset(0% 0% 100% 0%)", borderColor: "rgba(238,244,238,0)" },
+      { clipPath: "inset(0% 0% 0% 0%)", borderColor: "rgba(238,244,238,0.11)", duration: 0.62, ease: "expo.out" },
+      0.8,
+    );
+
+    tl.fromTo(
+      ".f-cell",
+      { opacity: 0, y: 16, filter: "blur(6px)" },
+      { opacity: 1, y: 0, filter: "blur(0px)", duration: 0.5, stagger: 0.11, ease: "power3.out" },
+      1.0,
+    );
+    tl.fromTo(".f-dot", { scale: 0, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.32, stagger: 0.035, ease: "back.out(2)" }, 1.45);
+    tl.fromTo(".f-item span:last-child", { opacity: 0, x: -6 }, { opacity: 1, x: 0, duration: 0.35, stagger: 0.035, ease: "power2.out" }, 1.5);
+
+    tl.fromTo(
+      ".f-card",
+      { opacity: 0, y: 26, filter: "blur(7px)" },
+      { opacity: 1, y: 0, filter: "blur(0px)", duration: 0.55, stagger: 0.1, ease: "power3.out" },
+      2.4,
+    );
+
+    // punch into the Quant lab cell, carrying the cut
+    tl.to("#features-stage", { scale: 1.62, filter: "blur(7px)", duration: 0.62, ease: "power3.in" }, 5.45);
+    tl.to("#features-veil", { opacity: 0.9, duration: 0.62, ease: "power2.in" }, 5.45);
+
+    window.__timelines["features"] = tl;
+  </script>
+</template>

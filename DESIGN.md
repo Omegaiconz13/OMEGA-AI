@@ -18,6 +18,24 @@ Preserve the pitch-black background. Do not introduce warm paper surfaces, glass
 
 The third-party market widgets are a default-on object with an opt-out, not page chrome. Render the live iframes unless the visitor has saved “Essential only”; that state must make zero requests to TradingView. Keep the cookie controls available in the banner and on the cookie policy page.
 
+## The mark
+
+A rounded plate with **one square punched out of it**, and the decision sitting in the hole: the record, and
+the single thing that was checked. Three parts on a 256 grid — plate `32–224` at r 24, hole `88–168`, red core
+`96–160`.
+
+- **The plate is black (`#000`), never white**, with the opening cut through it and shown white; the core is
+  always the signal red (`--signal`, `#e50914`) — the one place red is allowed outside an action, because the
+  core *is* the decision. On the black shell the plate merges into the surface and only the opening and the core
+  read; on paper the plate reads as a black plaque.
+- **Clear space** is one hole-width (80/256 of the mark's height) on every side.
+- **Minimum size** 16 px on screen (use `icon-16.svg`, which thickens the plate wall so the hole survives) and
+  6 mm in print.
+- **Never** close the hole, drop the red core, recolour the plate to green, round the hole's corners, add a
+  shadow or outline, or rebuild the shape.
+- **Files**: masters and exports live in `design/logos-v3/`; the app component is
+  `frontend/src/components/common/BrandMark.tsx`, and the usage rules are in `design/logos-v3/BRAND-GUIDELINES.md`.
+
 ## Tokens
 
 | Token | Value | Use |

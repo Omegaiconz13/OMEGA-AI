@@ -3,7 +3,7 @@ import type { PortfolioConnectorCompatibility } from "@/lib/api";
 
 const STYLE = {
   native: "bg-positive/10 text-positive",
-  contract_tested: "bg-primary/10 text-primary",
+  contract_tested: "bg-brand/10 text-brand",
   experimental: "bg-warning/10 text-warning",
 } as const;
 

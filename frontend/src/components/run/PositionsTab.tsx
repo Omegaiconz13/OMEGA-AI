@@ -266,7 +266,7 @@ export function PositionsTab({ run }: { run: RunData }) {
                   className={cn(
                     "rounded px-2.5 py-1 text-xs transition-colors",
                     mode === m
-                      ? "bg-primary/10 font-medium text-primary"
+                      ? "bg-brand/10 font-medium text-brand"
                       : "text-muted-foreground hover:bg-muted/60",
                   )}
                 >

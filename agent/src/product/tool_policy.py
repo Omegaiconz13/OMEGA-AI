@@ -180,7 +180,7 @@ class ToolPolicy:
         """Preflight a call from the tool registry or a trusted invocation."""
         if self.denies(name):
             return False, f"{name} is disabled by the active tool policy", params
-        if name in {"bash", "background_run", "cancel_background"}:
+        if name == "bash" or name in _SHELL_PROCESS_TOOLS:
             accepted, notes = self.screen_calls([{"name": name, "arguments": params}], {name})
             if notes:
                 return False, notes[0], params

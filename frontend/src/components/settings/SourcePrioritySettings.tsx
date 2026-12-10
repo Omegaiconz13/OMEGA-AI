@@ -7,7 +7,7 @@ import { api, type SourceOrderEntry, type SourceOrderUpdate } from "@/lib/api";
 type Drafts = Record<string, string[]>;
 
 const fieldClass =
-  "w-full rounded-md border bg-background px-3 py-2 text-sm outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/20 disabled:cursor-not-allowed disabled:opacity-60";
+  "w-full rounded-md border bg-background px-3 py-2 text-sm outline-none transition focus:border-brand focus:ring-2 focus:ring-brand/20 disabled:cursor-not-allowed disabled:opacity-60";
 
 function draftsFromEntries(entries: SourceOrderEntry[]): Drafts {
   return Object.fromEntries(
@@ -148,10 +148,10 @@ export function SourcePrioritySettings() {
     <section className="rounded-lg border bg-card p-5 shadow-sm">
       <div className="mb-5 space-y-1">
         <div className="flex items-center gap-2">
-          <ListOrdered className="h-4 w-4 text-primary" />
+          <ListOrdered className="h-4 w-4 text-brand" />
           <h2 className="text-base font-semibold">{t("settings.sourcePriority.title")}</h2>
           {customCount > 0 ? (
-            <span className="rounded-full bg-primary/10 px-2 py-0.5 text-xs text-primary">
+            <span className="rounded-full bg-brand/10 px-2 py-0.5 text-xs text-brand">
               {t("settings.sourcePriority.customMarkets", { count: customCount })}
             </span>
           ) : null}
@@ -260,7 +260,7 @@ export function SourcePrioritySettings() {
                 {saving ? t("settings.saving") : t("settings.save")}
               </button>
               {!isDefaultOrder ? (
-                <span className="rounded-full bg-primary/10 px-2 py-0.5 text-xs text-primary">
+                <span className="rounded-full bg-brand/10 px-2 py-0.5 text-xs text-brand">
                   {t("settings.sourcePriority.badgeCustom")}
                 </span>
               ) : (

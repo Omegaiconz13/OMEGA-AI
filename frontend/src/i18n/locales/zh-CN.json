@@ -583,7 +583,7 @@
     "clearApiKey": "清除已保存的 API 密钥",
     "channels": {
       "title": "IM 通道",
-      "description": "将聊天适配器接入 Web UI 和 CLI 使用的同一套 Vibe-Trading 会话运行时。",
+      "description": "将聊天适配器接入 Web UI 和 CLI 使用的同一套 Omega AI 会话运行时。",
       "runtime": "运行时",
       "running": "运行中",
       "stopped": "已停止",
@@ -873,7 +873,7 @@
           },
           "token_issue_secret": {
             "label": "令牌下发密钥",
-            "help": "令牌下发路由要求的 Bearer 密钥（Authorization: Bearer 或 X-Vibe-Trading-Auth）。仅保存在服务端，不会回传给浏览器。"
+            "help": "令牌下发路由要求的 Bearer 密钥（Authorization: Bearer 或 X-Omega-AI-Auth）。仅保存在服务端，不会回传给浏览器。"
           },
           "token_ttl_s": {
             "label": "令牌有效期（秒）",
@@ -1096,7 +1096,7 @@
           "step3": "填写上方的 IMAP 与 SMTP 凭据，设置发件地址，并把你自己的邮箱加入“允许的发件人”。",
           "step4": "点击“测试连接”，它会依次探测 IMAP 登录、邮箱文件夹和 SMTP 登录。",
           "step5": "勾选“已授予同意”并启用渠道，自动回复即可送达通过 DKIM/SPF 校验的发件人。",
-          "docsLabel": "打开 Vibe-Trading 文档"
+          "docsLabel": "打开 Omega AI 文档"
         },
         "websocket": {
           "title": "WebSocket 配置指南",
@@ -1106,7 +1106,7 @@
           "step3": "客户端使用 ws://host:port/path?client_id=...&token=... 连接。",
           "step4": "渠道运行中保存会热切换服务：已连接的客户端（包括本 Web UI 聊天）会短暂断开并自动重连。",
           "step5": "点击“测试连接”，它会在本地校验 SSL 证书/私钥与地址可用性。",
-          "docsLabel": "打开 Vibe-Trading 文档"
+          "docsLabel": "打开 Omega AI 文档"
         },
         "feishu": {
           "title": "飞书 / Lark 机器人配置指南",
@@ -2205,7 +2205,6 @@
       "send": "发送",
       "thinking": "Nineth 正在工作…",
       "runFailed": "Nineth 未能完成该请求。",
-      "disclaimer": "Nineth 可能会出错。交易前请核对重要结果。",
       "openFull": "打开完整对话",
       "sessionTitle": "Nineth — 图表",
       "suggestion1": "在 BTCUSDT 上回测 20 日突破策略，止损 1R",
@@ -2262,6 +2261,40 @@
       "noReplayData": "图表数据尚未准备好回放。",
       "panelTabs": "图表工具",
       "customScript": "自定义 Pine 脚本"
+    },
+    "studio": {
+      "addToChart": "Add to chart",
+      "chartScripts": "On this chart",
+      "chartTab": "On chart",
+      "delete": "Delete script",
+      "duplicate": "Duplicate script",
+      "equity": "Equity",
+      "flat": "Flat",
+      "hide": "Hide",
+      "hideScript": "Hide script",
+      "indicator": "Indicator",
+      "netPnl": "Net P&L",
+      "newScript": "New script",
+      "noChartScripts": "No Pine scripts on this chart yet. Run one from the editor or add one from the library.",
+      "openInEditor": "Open in editor",
+      "openPnl": "Open P&L",
+      "planTab": "Trade plan",
+      "position": "Position",
+      "removeFromChart": "Remove from chart",
+      "removeScript": "Remove script",
+      "save": "Save",
+      "saved": "Saved",
+      "scriptDeclaration": "The script needs an indicator() or strategy() declaration.",
+      "scriptEmpty": "Write a script first.",
+      "scriptImports": "Imports are not available in this studio: {{libraries}}",
+      "scriptLabel": "Script",
+      "show": "Show",
+      "showScript": "Show script",
+      "strategy": "Strategy",
+      "unsavedChanges": "Unsaved changes",
+      "unsavedScript": "Unsaved script",
+      "updateScript": "Update",
+      "created": "Created a new script"
     }
   },
   "toolProgress": {
@@ -2476,6 +2509,7 @@
       "fxFresh": "USD/CNY {{rate}} · 参考汇率",
       "fxCached": "USD/CNY {{rate}} · 缓存汇率",
       "manageAccounts": "管理账户",
+      "export": "导出",
       "exportCsv": "导出 CSV",
       "refreshAll": "刷新全部账户",
       "refreshing": "正在刷新",
@@ -3055,7 +3089,17 @@
     "marketOpen": "在 TradingView 中打开",
     "marketAttribution": "图表由 TradingView 提供",
     "marketDelayed": "市场数据可能延迟。",
-    "marketPrivacy": "市场组件默认开启。启用期间，TradingView 会加载 iframe 并可能设置自己的 Cookie；选择“仅必要”可移除 iframe 并停止第三方请求。你可以随时在 Cookie 控件中更改。",
+    "marketEyebrow": "行情",
+    "marketCoverage": "指数 · 外汇 · 加密",
+    "marketTapeTitle": "TradingView 行情条",
+    "marketChartTitle": "TradingView 标普 500 ETF 图表",
+    "marketOverviewTitle": "TradingView 市场概览",
+    "marketOffBadge": "仅必要",
+    "marketOffTitle": "此设备已关闭行情组件。",
+    "marketOffBody": "此设备已设为“仅必要”，因此不会请求 TradingView 的行情条和图表。重新开启后会加载实时 iframe，并允许 TradingView 设置其自己的 Cookie。",
+    "marketOffEnable": "开启行情组件",
+    "marketOffPolicy": "阅读 Cookie 政策",
+    "marketOffFootnote": "图表由 TradingView 提供 · 数据可能延迟",
     "audienceEyebrow": "适合谁",
     "sectionAudience": "按真实的工作方式来建",
     "audience1Title": "波段交易者",
@@ -3067,6 +3111,8 @@
     "accessEyebrow": "获取方式",
     "sectionAccess": "免费、开放，且属于你",
     "accessNote": "没有席位授权，开始使用也不需要密钥。",
+    "accessPull": "你的密钥。你的工作区。你说了算。",
+    "accessPullBody": "没有席位授权，没有账户，未经你明确同意，也不会向券商发出任何订单。这套工作台是你掌控的软件，而不是掌控你的服务。",
     "access1Title": "开源",
     "access1Body": "MIT 许可，永远免费。智能体、回测器、图表和策略库都在同一个仓库里，你现在就能读。",
     "access2Title": "带上你自己的密钥",
@@ -3165,7 +3211,6 @@
     }
   },
   "journal": {
-    "badge": "工作区",
     "title": "交易日志",
     "subtitle": "每笔成交都在同一本账：回合交易、绩效指标，以及智能体能读到的每日日志。",
     "importCta": "导入 CSV",

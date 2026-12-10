@@ -1,0 +1,119 @@
+<template>
+  <style>
+    @font-face {
+      font-family: "Gelasio";
+      src: url("assets/fonts/gelasio-400.woff2") format("woff2");
+      font-weight: 400;
+      font-display: block;
+    }
+    @font-face {
+      font-family: "JetBrains Mono";
+      src: url("assets/fonts/jetbrains-mono-latin-400-normal.woff2") format("woff2");
+      font-weight: 400;
+      font-display: block;
+    }
+
+    #statement {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      font-family: "Inter", sans-serif;
+      color: #eef4ee;
+      background: transparent;
+    }
+    #statement-ring {
+      position: absolute;
+      left: 960px;
+      top: 540px;
+      width: 40px;
+      height: 40px;
+      margin-left: -20px;
+      margin-top: -20px;
+      border-radius: 50%;
+      border: 1px solid rgba(126, 224, 104, 0.7);
+      opacity: 0;
+    }
+    #statement-label {
+      position: absolute;
+      left: 352px;
+      top: 92px;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 12.5px;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: #7f9184;
+    }
+    #statement-quote {
+      position: absolute;
+      left: 352px;
+      top: 344px;
+      width: 1520px;
+      font-family: "Gelasio", Georgia, serif;
+      font-weight: 400;
+      font-size: 90px;
+      line-height: 1.06;
+      letter-spacing: -0.038em;
+      color: #eef4ee;
+    }
+    #statement-quote .q-line {
+      display: block;
+    }
+    #statement-quote .q-w {
+      display: inline-block;
+    }
+    #statement-quote .leaf {
+      color: #7ee068;
+    }
+    #statement-rule {
+      position: absolute;
+      left: 352px;
+      top: 604px;
+      width: 240px;
+      height: 1px;
+      background: rgba(126, 224, 104, 0.5);
+      transform-origin: left center;
+    }
+    #statement-sig {
+      position: absolute;
+      left: 352px;
+      top: 628px;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 14px;
+      letter-spacing: 0.04em;
+      color: #7f9184;
+    }
+  </style>
+
+  <div id="statement" data-composition-id="statement" data-width="1920" data-height="1080">
+    <div id="statement-ring"></div>
+    <div id="statement-label">03 / Operating principles</div>
+
+    <div id="statement-quote">
+      <span class="q-line"><span class="q-w">Every</span> <span class="q-w">number</span> <span class="q-w">names</span> <span class="q-w">its</span> <span class="q-w leaf">source.</span></span>
+      <span class="q-line"><span class="q-w">Every</span> <span class="q-w">order</span> <span class="q-w">waits</span> <span class="q-w">for</span> <span class="q-w">a</span> <span class="q-w leaf">person.</span></span>
+    </div>
+
+    <div id="statement-rule"></div>
+    <div id="statement-sig">Omega AI — research and backtesting software, not advice.</div>
+  </div>
+
+  <script>
+    const tl = gsap.timeline({ paused: true });
+
+    tl.fromTo("#statement-ring", { opacity: 0.85, scale: 1 }, { opacity: 0, scale: 26, duration: 0.6, ease: "power2.out" }, 0);
+    tl.fromTo("#statement-label", { opacity: 0, filter: "blur(6px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.4, ease: "power3.out" }, 0.12);
+    tl.fromTo(
+      "#statement-quote .q-w",
+      { opacity: 0, filter: "blur(11px)", y: 14 },
+      { opacity: 1, filter: "blur(0px)", y: 0, duration: 0.6, stagger: 0.055, ease: "expo.out" },
+      0.24,
+    );
+    tl.fromTo("#statement-rule", { scaleX: 0 }, { scaleX: 1, duration: 0.6, ease: "expo.out" }, 1.5);
+    tl.fromTo("#statement-sig", { opacity: 0 }, { opacity: 1, duration: 0.4, ease: "power2.out" }, 1.7);
+
+    tl.to("#statement-quote .q-w", { opacity: 0, filter: "blur(9px)", duration: 0.32, stagger: 0.022, ease: "power2.in" }, 3.15);
+    tl.to("#statement-sig, #statement-label, #statement-rule", { opacity: 0, duration: 0.28, ease: "power2.in" }, 3.3);
+
+    window.__timelines["statement"] = tl;
+  </script>
+</template>

@@ -245,7 +245,7 @@ def register_system_routes(
     def _health_payload() -> HealthResponse:
         return HealthResponse(
             status="healthy",
-            service="Vibe-Trading API",
+            service="Omega AI API",
             timestamp=datetime.now(timezone.utc).isoformat(),
         )
 
@@ -277,7 +277,7 @@ def register_system_routes(
             raise HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail=reason)
         return {
             "status": "ready",
-            "service": "Vibe-Trading API",
+            "service": "Omega AI API",
             "timestamp": datetime.now(timezone.utc).isoformat(),
         }
 
@@ -413,7 +413,7 @@ def register_system_routes(
         background_tasks.add_task(_get_terminate_process())
         return {
             "status": "shutting-down",
-            "service": "Vibe-Trading API",
+            "service": "Omega AI API",
             "timestamp": datetime.now(timezone.utc).isoformat(),
         }
 
@@ -439,7 +439,7 @@ def register_system_routes(
     async def api_info():
         """Service metadata."""
         return {
-            "service": "Vibe-Trading API",
+            "service": "Omega AI API",
             "version": _app_version,
             "docs": "/docs",
             "health": "/health",

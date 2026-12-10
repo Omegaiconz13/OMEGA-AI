@@ -3,10 +3,10 @@
 </p>
 
 <p align="center">
-  <img src="assets/icon.png" width="120" alt="Vibe-Trading Logo"/>
+  <img src="assets/icon.png" width="120" alt="Omega AI Logo"/>
 </p>
 
-<h1 align="center">Vibe-Trading: あなた専用のトレーディングエージェント</h1>
+<h1 align="center">Omega AI: あなた専用のトレーディングエージェント</h1>
 
 <p align="center">
   <b>1つのコマンドで、包括的なトレーディング能力をエージェントに付与</b>
@@ -119,7 +119,7 @@
 - **2026-11-20** 📈 **米国株の株式クラスと騰訊の日足履歴** — 東方財富と Yahoo のどちらでもバークシャーのクラス B 株を `BRK-B.US` として検索できます。東方財富から株価を取得する前に銘柄コードを照合し、`BW-A.US` と `BWA.US` を区別します。騰訊の日足は `2023-1-5` のような日付でも全ページを取得します。 [#2270](https://github.com/HKUDS/Vibe-Trading/pull/2270) · [#2266](https://github.com/HKUDS/Vibe-Trading/pull/2266) · [#2268](https://github.com/HKUDS/Vibe-Trading/pull/2268)
   戦略比較ではドローダウン −10% を −30% より上に評価します。バックテストで負の価格を使うには `allow_nonpositive_prices: true` を指定します。CLI では履歴を引き継いでチャットを再開できます。
 
-- **2026-11-19** 📄 **技術レポートを公開** — Vibe-Trading が分析結果を元データと実行記録に結び付け、研究の改訂履歴を保持し、実取引をユーザーが許可した範囲に制限する仕組みを解説しています。 [Vibe-Trading: Towards Agent-Native Trading](https://arxiv.org/abs/2611.24845)
+- **2026-11-19** 📄 **技術レポートを公開** — Omega AI が分析結果を元データと実行記録に結び付け、研究の改訂履歴を保持し、実取引をユーザーが許可した範囲に制限する仕組みを解説しています。 [Omega AI: Towards Agent-Native Trading](https://arxiv.org/abs/2611.24845)
 
 - **2026-11-18** 📈 **台湾株のバックテストと値幅制限の修正** — Yahoo Finance の日足で台湾証券取引所（`.TW`）と台北取引所（`.TWO`）の株式をバックテストできます。韓国・台湾・ベトナム株のバックテストでは、追加のスリッページを含む約定価格で日次の値幅制限を判定します。これらの市場の日中足バックテストはデータ取得前に拒否します。 [#2174](https://github.com/HKUDS/Vibe-Trading/pull/2174) · [#2175](https://github.com/HKUDS/Vibe-Trading/pull/2175)
   表示済みのセッションを切り替えるときはサイドバーの一覧を再利用します。組み込みの AKShare スキルは新旧の API 名に対応しました。添付ファイル名、設定ファイルの探索順序、MCP 市場データのプレビューと分割ファイルの復元を回帰テストで確認します。
@@ -184,7 +184,7 @@
 <a href="assets/features/ja/feature-quant-lab-card.svg"><img src="assets/features/ja/feature-quant-lab-card.svg" width="50%" alt="📊 クオンツラボ · 5つのライブラリの478因子を比較 · 複数市場でバックテストし、標本外で検証 · オプションの損益・感応度とポートフォリオリスクを分析"/></a><a href="assets/features/ja/feature-trading-portfolio-card.svg"><img src="assets/features/ja/feature-trading-portfolio-card.svg" width="50%" alt="👥 取引とポートフォリオ · 20のブローカー接続に個別の取引権限 · 模擬約定を追跡し、対応する実取引に上限を設定 · シャドー口座で自分の売買ルールを再現"/></a>
 </div>
 
-## 💡 Vibe-Trading とは
+## 💡 Omega AI とは
 
 金融に関する質問からレポート、実行可能なバックテスト、模擬ポートフォリオを作成できます。対応ブローカーには上限を定めて実取引を許可でき、いつでも停止できます。資金はブローカーの口座に留まります。
 
@@ -344,7 +344,7 @@ Docker はフロントエンドと API を `http://localhost:8899` で公開し�
 
 ```bash
 git clone https://github.com/HKUDS/Vibe-Trading.git
-cd Vibe-Trading
+cd Omega AI
 cp agent/.env.example agent/.env
 # agent/.env にモデル提供元と API キーを設定します。
 docker compose up --build
@@ -441,11 +441,11 @@ Vibe-Trading は **[HKUDS](https://github.com/HKUDS)** agent ecosystem の一部
 
 ## 引用
 
-研究で Vibe-Trading を利用する際は、この技術レポートを引用してください。
+研究で Omega AI を利用する際は、この技術レポートを引用してください。
 
 ```bibtex
 @misc{wu2026vibetradingagentnativetrading,
-  title         = {Vibe-Trading: Towards Agent-Native Trading},
+  title         = {Omega AI: Towards Agent-Native Trading},
   author        = {Haozhe Wu and Zhonghang Li and Chao Huang},
   year          = {2026},
   eprint        = {2611.24845},
@@ -461,7 +461,7 @@ Vibe-Trading は **[HKUDS](https://github.com/HKUDS)** agent ecosystem の一部
 
 ## 貢献者
 
-Vibe-Trading に貢献してくださった皆さまに感謝します。
+Omega AI に貢献してくださった皆さまに感謝します。
 
 ### v0.1.20 · 貢献者
 
@@ -800,7 +800,7 @@ Vibe-Trading に貢献してくださった皆さまに感謝します。
 
 ## 免責事項
 
-Vibe-Trading は研究・取引ソフトウェアです。投資助言ではなく、資金を一切保管せず、取引所も運営しません。取引はご自身が明示的に認可したブローカーチャネル（例: Robinhood Agentic Trading）を通じてのみ行われ、設定した制限の範囲内で、いつでも停止できます。このブローカー取引機能は実験的であり、当方が実際のブローカー口座で検証したものではありません——自己責任でご利用ください。過去の成績は将来の結果を保証しません。
+Omega AI は研究・取引ソフトウェアです。投資助言ではなく、資金を一切保管せず、取引所も運営しません。取引はご自身が明示的に認可したブローカーチャネル（例: Robinhood Agentic Trading）を通じてのみ行われ、設定した制限の範囲内で、いつでも停止できます。このブローカー取引機能は実験的であり、当方が実際のブローカー口座で検証したものではありません——自己責任でご利用ください。過去の成績は将来の結果を保証しません。
 
 ## ライセンス
 

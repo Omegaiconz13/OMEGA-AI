@@ -1,4 +1,4 @@
-# Updating Omega AI from Vibe-Trading
+# Updating Omega AI from Omega AI
 
 Omega AI is a fork of [HKUDS/Vibe-Trading](https://github.com/HKUDS/Vibe-Trading).
 The fork keeps product work on its own branch and treats upstream `main` as

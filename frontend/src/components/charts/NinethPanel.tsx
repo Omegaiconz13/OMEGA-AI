@@ -2,11 +2,12 @@ import { createRoot, type Root } from "react-dom/client";
 import { registerIcon } from "@luxalgo/vela-ui/icons";
 import { registerSidePanel, unregisterSidePanel, type SidePanelHandle } from "@luxalgo/vela/plugin";
 import { NinethChat } from "./NinethChat";
-import { ReplayWorkbench } from "./ReplayWorkbench";
+import { PineStudio } from "./PineStudio";
 
 /**
- * The "Nineth" side panel — the workspace's own quant, opened from the chart
- * sidebar. The shell owns the header chrome; the body is a React chat mount.
+ * The workspace's two contributed columns: "Nineth", the quant chat, and
+ * "Pine Script", the Pine Studio. The shell owns both headers; each body is a
+ * React mount.
  */
 const PANEL_ID = "vibe.nineth";
 const ICON_ID = "vibe-nineth";
@@ -71,7 +72,7 @@ export function ensureNinethPanel(): void {
     placement: "column",
     mount: (context, body): SidePanelHandle => {
       const workbenchRoot = createRoot(body);
-      workbenchRoot.render(<ReplayWorkbench context={context} />);
+      workbenchRoot.render(<PineStudio context={context} />);
       return { destroy: () => { queueMicrotask(() => { void workbenchRoot.unmount(); }); } };
     },
   });

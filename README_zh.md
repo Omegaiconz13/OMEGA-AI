@@ -3,10 +3,10 @@
 </p>
 
 <p align="center">
-  <img src="assets/icon.png" width="120" alt="Vibe-Trading Logo"/>
+  <img src="assets/icon.png" width="120" alt="Omega AI Logo"/>
 </p>
 
-<h1 align="center">Vibe-Trading：你的个人交易智能体</h1>
+<h1 align="center">Omega AI：你的个人交易智能体</h1>
 
 <p align="center">
   <b>一条命令，让你的智能体具备完整交易研究能力</b>
@@ -119,7 +119,7 @@
 - **2026-11-20** 📈 **美股多股类代码与腾讯历史行情** — 东财和 Yahoo 现在都能搜到伯克希尔 B 股 `BRK-B.US`。东财取行情前会核对代码，区分 `BW-A.US` 和 `BWA.US` 等不同证券。用 `2023-1-5` 这样的日期查询腾讯日线，也能取回完整的分页数据。 [#2270](https://github.com/HKUDS/Vibe-Trading/pull/2270) · [#2266](https://github.com/HKUDS/Vibe-Trading/pull/2266) · [#2268](https://github.com/HKUDS/Vibe-Trading/pull/2268)
   策略对比页会把 −10% 的回撤排在 −30% 之前。回测仅在显式设置 `allow_nonpositive_prices: true` 时保留负价。命令行也能带着历史消息继续已有会话。
 
-- **2026-11-19** 📄 **技术报告发布** — 报告介绍了 Vibe-Trading 如何将研究结果追溯到数据来源和运行记录、保留研究修订历史，并将实盘交易限制在用户授权的范围内。 [Vibe-Trading: Towards Agent-Native Trading](https://arxiv.org/abs/2611.24845)
+- **2026-11-19** 📄 **技术报告发布** — 报告介绍了 Omega AI 如何将研究结果追溯到数据来源和运行记录、保留研究修订历史，并将实盘交易限制在用户授权的范围内。 [Omega AI: Towards Agent-Native Trading](https://arxiv.org/abs/2611.24845)
 
 - **2026-11-18** 📈 **台股回测与涨跌停修复** — 通过 Yahoo Finance 日线回测台湾证券交易所（`.TW`）和柜买中心（`.TWO`）股票。韩国、台湾和越南回测用包含额外滑点的模拟成交价检查日涨跌停，并在取数前拒绝这三个市场的盘中回测。 [#2174](https://github.com/HKUDS/Vibe-Trading/pull/2174) · [#2175](https://github.com/HKUDS/Vibe-Trading/pull/2175)
   切换已列出的会话时复用侧栏列表。内置 AKShare 技能兼容新旧接口名。新增回归测试覆盖附件文件名、配置查找顺序，以及 MCP 市场数据摘要预览和分片重组。
@@ -184,7 +184,7 @@
 <a href="assets/features/zh/feature-quant-lab-card.svg"><img src="assets/features/zh/feature-quant-lab-card.svg" width="50%" alt="📊 量化实验室 · 评测五个因子库中的 478 个 Alpha · 跨市场回测，检验样本外表现 · 分析期权损益、希腊字母和组合风险"/></a><a href="assets/features/zh/feature-trading-portfolio-card.svg"><img src="assets/features/zh/feature-trading-portfolio-card.svg" width="50%" alt="👥 交易与组合 · 20 个券商连接器，可按券商查看权限 · 跟踪模拟成交，为支持的实盘交易设限 · 用影子账户回放自己的交易规则"/></a>
 </div>
 
-## 💡 Vibe-Trading 是什么？
+## 💡 Omega AI 是什么？
 
 把金融问题变成研究报告、可运行的回测或模拟投资组合。你也可以授权支持的券商在指定限额内执行实盘交易，并随时叫停。资金始终留在券商账户。
 
@@ -354,7 +354,7 @@ Docker 将前端和 API 部署在 `http://localhost:8899`。首次克隆后，�
 
 ```bash
 git clone https://github.com/HKUDS/Vibe-Trading.git
-cd Vibe-Trading
+cd Omega AI
 cp agent/.env.example agent/.env
 # 在 agent/.env 中设置服务商和 API 密钥。
 docker compose up --build
@@ -455,11 +455,11 @@ Vibe-Trading 是 **[HKUDS](https://github.com/HKUDS)** 智能体生态的一部�
 
 ## 引用
 
-如果你在研究中使用了 Vibe-Trading，请引用这篇技术报告。
+如果你在研究中使用了 Omega AI，请引用这篇技术报告。
 
 ```bibtex
 @misc{wu2026vibetradingagentnativetrading,
-  title         = {Vibe-Trading: Towards Agent-Native Trading},
+  title         = {Omega AI: Towards Agent-Native Trading},
   author        = {Haozhe Wu and Zhonghang Li and Chao Huang},
   year          = {2026},
   eprint        = {2611.24845},
@@ -475,7 +475,7 @@ Vibe-Trading 是 **[HKUDS](https://github.com/HKUDS)** 智能体生态的一部�
 
 ## 贡献者
 
-感谢所有为 Vibe-Trading 做出贡献的人！
+感谢所有为 Omega AI 做出贡献的人！
 
 ### v0.1.20 · 贡献者
 
@@ -815,7 +815,7 @@ Vibe-Trading 是 **[HKUDS](https://github.com/HKUDS)** 智能体生态的一部�
 
 ## 免责声明
 
-Vibe-Trading 是研究与交易软件。它不是投资建议，不托管任何资金，也不运营执行场所。仅通过你自己明确授权的券商通道（如 Robinhood Agentic Trading）进行交易，且只在你设定的限额内、你可随时停止。该券商交易能力为实验性，未经我们对接真实券商账户验证——风险自负。历史表现不代表未来结果。
+Omega AI 是研究与交易软件。它不是投资建议，不托管任何资金，也不运营执行场所。仅通过你自己明确授权的券商通道（如 Robinhood Agentic Trading）进行交易，且只在你设定的限额内、你可随时停止。该券商交易能力为实验性，未经我们对接真实券商账户验证——风险自负。历史表现不代表未来结果。
 
 ## 许可证
 

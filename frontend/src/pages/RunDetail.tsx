@@ -239,7 +239,7 @@ export function RunDetail() {
       </p>
       <button
         onClick={() => navigate(-1)}
-        className="text-sm text-primary hover:underline inline-flex items-center gap-1.5"
+        className="text-sm text-brand hover:underline inline-flex items-center gap-1.5"
       >
         <ArrowLeft className="h-3.5 w-3.5" /> {i18n.t("runDetail.goBack")}
       </button>
@@ -370,7 +370,7 @@ export function RunDetail() {
             <div className="flex flex-wrap items-center gap-2">
               <h1 className="truncate text-xl font-semibold tracking-tight">{reportIdentity.title}</h1>
               {reportIdentity.strategyInferred && (
-                <span className="inline-flex items-center gap-1 rounded-full border border-primary/30 bg-primary/10 px-2 py-0.5 text-[11px] text-primary">
+                <span className="inline-flex items-center gap-1 rounded-full border border-brand/30 bg-brand/10 px-2 py-0.5 text-[11px] text-brand">
                   {t("runDashboard.strategyInferred")}
                 </span>
               )}
@@ -388,7 +388,7 @@ export function RunDetail() {
               type="button"
               aria-expanded={promptExpanded}
               onClick={() => setPromptExpanded((v) => !v)}
-              className="mt-1 text-xs text-primary hover:underline"
+              className="mt-1 text-xs text-brand hover:underline"
             >
               {promptExpanded ? t("runDetail.showLessPrompt") : t("runDetail.showFullPrompt")}
             </button>
@@ -406,7 +406,7 @@ export function RunDetail() {
                 onClick={() => setTab(id)}
                 className={cn(
                   "flex items-center gap-1.5 px-3 py-1.5 rounded-md text-sm transition-colors",
-                  tab === id ? "bg-primary/10 text-primary font-medium" : "text-muted-foreground hover:bg-muted/60"
+                  tab === id ? "bg-brand/10 text-brand font-medium" : "text-muted-foreground hover:bg-muted/60"
                 )}
               >
                 <Icon className="h-3.5 w-3.5" aria-hidden="true" /> {label}
@@ -939,7 +939,7 @@ function ChartTab({
                 <span>{bulkProgress.done}/{bulkProgress.total}</span>
               </div>
               <div className="h-2 overflow-hidden rounded-full bg-muted">
-                <div className="h-full bg-primary transition-all" style={{ width: `${progressPercent}%` }} />
+                <div className="h-full bg-brand transition-all" style={{ width: `${progressPercent}%` }} />
               </div>
             </div>
           )}
@@ -1060,7 +1060,7 @@ function TradesTab({ run }: { run: RunData }) {
                 className={cn(
                   "rounded-full border px-2.5 py-1 transition-colors",
                   sideFilter === chip.id
-                    ? "border-primary/30 bg-primary/10 font-medium text-primary"
+                    ? "border-brand/30 bg-brand/10 font-medium text-brand"
                     : "border-border/60 hover:bg-muted/60",
                 )}
               >
@@ -1186,7 +1186,7 @@ function CodeTab({ code }: { code: Record<string, string> }) {
       <div className="flex items-center gap-2 p-2 border-b border-border/60">
         <div className="flex min-w-0 flex-wrap gap-1">
           {files.map(([name]) => (
-            <button key={name} onClick={() => setActive(name)} className={cn("px-3 py-1 rounded text-xs font-mono", active === name ? "bg-primary/10 text-primary" : "text-muted-foreground hover:bg-muted/60")}>{name}</button>
+            <button key={name} onClick={() => setActive(name)} className={cn("px-3 py-1 rounded text-xs font-mono", active === name ? "bg-brand/10 text-brand" : "text-muted-foreground hover:bg-muted/60")}>{name}</button>
           ))}
         </div>
         <div className="ms-auto flex shrink-0 items-center gap-2">

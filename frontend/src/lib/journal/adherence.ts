@@ -39,6 +39,10 @@ export function analyzeAdherence(
     }));
     const followed: AnnotatedTrade[] = [],
       broken: AnnotatedTrade[] = [];
+    // Trade-level counts: a trade is "evaluated" only once every rule is
+    // assessed, and "positive" when it is evaluated with no rule broken. Every
+    // other field in this return value is trade-level too, so the rate and the
+    // unassessed remainder stay in the same unit.
     let evaluated = 0,
       positive = 0;
     for (const trade of ts) {
@@ -51,14 +55,15 @@ export function analyzeAdherence(
           complete = false;
           continue;
         }
-        evaluated++;
-        if (result) {
-          positive++;
-          rule.followed.push(trade);
-        } else {
+        if (result) rule.followed.push(trade);
+        else {
           hasBroken = true;
           rule.broken.push(trade);
         }
+      }
+      if (complete) {
+        evaluated++;
+        if (!hasBroken) positive++;
       }
       if (hasBroken) broken.push(trade);
       else if (complete) followed.push(trade);
@@ -67,12 +72,12 @@ export function analyzeAdherence(
       id: book.id,
       total: ts.length,
       evaluated,
-      possible: ts.length * rules.length,
+      possible: ts.length,
       rate: evaluated ? positive / evaluated : null,
       accountIds: [...new Set(ts.map((t) => t.accountId))],
       followed: summarizeGroup(followed),
       broken: summarizeGroup(broken),
-      unassessed: ts.length - followed.length - broken.length,
+      unassessed: ts.length - evaluated,
       rules: rules.map((rule) => ({
         rule: rule.rule,
         evaluated: rule.followed.length + rule.broken.length,

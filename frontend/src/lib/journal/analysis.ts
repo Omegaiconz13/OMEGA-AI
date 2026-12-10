@@ -85,6 +85,11 @@ const list = (value?: string) =>
     .split(",")
     .map((s) => s.trim())
     .filter(Boolean);
+/** Calendar weekday (0 = Sun) of a day key, or -1 when the key is malformed. */
+const weekdayIndexOf = (dayKey: string): number => {
+  const date = new Date(`${dayKey}T12:00:00Z`);
+  return Number.isNaN(date.getTime()) ? -1 : date.getUTCDay();
+};
 const within = (value: number | null | undefined, min?: string, max?: string) => {
   if (!min && !max) return true;
   if (value == null || !Number.isFinite(value)) return false;
@@ -102,6 +107,7 @@ function inTime(
   if (!after && !before) return true;
   if (!iso) return false;
   const t = clockTime(iso, tz);
+  // after > before is an overnight window (e.g. 22:00 → 06:00), so it wraps.
   return after && before && after > before
     ? t >= after || t <= before
     : (!after || t >= after) && (!before || t <= before);
@@ -135,7 +141,7 @@ export function matchesFilters(t: AnnotatedTrade, f: AnalysisFilters, tz = "UTC"
   )
     return false;
   if (f.weekdays) {
-    const dayIndex = new Date(dayKeyOf(t.openedAt, tz) + "T12:00:00Z").getUTCDay();
+    const dayIndex = weekdayIndexOf(dayKeyOf(t.openedAt, tz));
     if (!list(f.weekdays).includes(String(dayIndex))) return false;
   }
   return (
@@ -196,9 +202,8 @@ export function dimensionKeys(t: AnnotatedTrade, dimension: Dimension, tz: strin
       return [dayKeyOf(t.closedAt ?? t.openedAt, tz).slice(0, 7)];
     case "weekday":
       return [
-        ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"][
-          new Date(dayKeyOf(t.openedAt, tz) + "T12:00:00Z").getUTCDay()
-        ]!,
+        ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"][weekdayIndexOf(dayKeyOf(t.openedAt, tz))] ??
+          "Unknown",
       ];
     case "entryHour":
       return [bucketTime(t.openedAt, 60)];

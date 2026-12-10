@@ -291,8 +291,13 @@ def _okx_spot_rows(account_payload: dict[str, Any], existing_rows: list[object])
 
 
 def _decimal(value: Any) -> Decimal:
-    try:
-        result = Decimal(str(value or "0"))
-        return result if result.is_finite() else Decimal("0")
-    except (InvalidOperation, TypeError, ValueError):
+    # Fail closed: zero here silently hides a holding or a non-equity account.
+    if value is None or value == "":
         return Decimal("0")
+    try:
+        result = Decimal(str(value))
+        if result.is_finite():
+            return result
+    except (InvalidOperation, TypeError, ValueError):
+        pass
+    raise PortfolioContractError(f"unreadable decimal value: {value!r}")

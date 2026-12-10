@@ -174,7 +174,7 @@ _ALPHA_PAGE_TEMPLATE = """<!doctype html>
   <meta charset="utf-8">
   <meta http-equiv="Content-Security-Policy" content="{{ csp }}">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{{ alpha.id }} | {{ zoo_display.name }} | Vibe-Trading</title>
+  <title>{{ alpha.id }} | {{ zoo_display.name }} | Omega AI</title>
   <meta name="description" content="{{ alpha.id }} — {{ zoo_display.name }} alpha definition.">
   <meta name="robots" content="index, follow">
   <link rel="canonical" href="https://vibetrading.wiki/alpha-library/content/{{ zoo.zoo_id }}/{{ alpha.id }}.html">
@@ -254,7 +254,7 @@ _ZOO_PAGE_TEMPLATE = """<!doctype html>
   <meta charset="utf-8">
   <meta http-equiv="Content-Security-Policy" content="{{ csp }}">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{{ zoo_display.name }} | Alpha Library | Vibe-Trading</title>
+  <title>{{ zoo_display.name }} | Alpha Library | Omega AI</title>
   <meta name="description" content="{{ zoo_display.tagline }}">
   <meta name="robots" content="index, follow">
   <link rel="canonical" href="https://vibetrading.wiki/alpha-library/content/{{ zoo.zoo_id }}/index.html">

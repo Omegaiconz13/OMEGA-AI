@@ -3,10 +3,10 @@
 </p>
 
 <p align="center">
-  <img src="assets/icon.png" width="120" alt="Vibe-Trading 로고"/>
+  <img src="assets/icon.png" width="120" alt="Omega AI 로고"/>
 </p>
 
-<h1 align="center">Vibe-Trading: 당신의 개인 트레이딩 에이전트</h1>
+<h1 align="center">Omega AI: 당신의 개인 트레이딩 에이전트</h1>
 
 <p align="center">
   <b>한 번의 명령으로 에이전트에 종합적인 트레이딩 역량을 더하세요</b>
@@ -119,7 +119,7 @@
 - **2026-11-20** 📈 **미국 주식 종목 코드와 텐센트 일봉 이력** — 이스트머니와 야후에서 버크셔 해서웨이 B주를 검색하면 모두 `BRK-B.US`로 표시됩니다. 이스트머니 시세를 가져오기 전에 종목 코드를 대조해 `BW-A.US`와 `BWA.US`를 구분합니다. 텐센트 일봉은 `2023-1-5`처럼 날짜를 입력해도 모든 페이지를 가져옵니다. [#2270](https://github.com/HKUDS/Vibe-Trading/pull/2270) · [#2266](https://github.com/HKUDS/Vibe-Trading/pull/2266) · [#2268](https://github.com/HKUDS/Vibe-Trading/pull/2268)
   전략 비교에서 최대 낙폭 −10%를 −30%보다 높게 평가합니다. 백테스트는 `allow_nonpositive_prices: true`를 명시한 경우에만 음수 가격을 유지합니다. CLI에서 이전 메시지를 불러와 대화를 이어갈 수 있습니다.
 
-- **2026-11-19** 📄 **기술 보고서 공개** — 이 보고서는 Vibe-Trading이 결과를 원본 데이터와 실행 기록에 연결하고, 연구의 수정 이력을 보존하며, 실거래를 사용자가 승인한 범위로 제한하는 방식을 설명합니다. [Vibe-Trading: Towards Agent-Native Trading](https://arxiv.org/abs/2611.24845)
+- **2026-11-19** 📄 **기술 보고서 공개** — 이 보고서는 Vibe-Trading이 결과를 원본 데이터와 실행 기록에 연결하고, 연구의 수정 이력을 보존하며, 실거래를 사용자가 승인한 범위로 제한하는 방식을 설명합니다. [Omega AI: Towards Agent-Native Trading](https://arxiv.org/abs/2611.24845)
 
 - **2026-11-18** 📈 **대만 주식 백테스트와 가격제한폭 검사 수정** — Yahoo Finance 일봉으로 대만증권거래소(`.TW`)와 타이베이거래소(`.TWO`) 주식을 백테스트할 수 있습니다. 한국·대만·베트남 주식 백테스트는 추가 슬리피지를 반영한 모의 체결가로 일일 가격제한폭을 검사합니다. 이 시장의 장중 백테스트 요청은 데이터 조회 전에 거부합니다. [#2174](https://github.com/HKUDS/Vibe-Trading/pull/2174) · [#2175](https://github.com/HKUDS/Vibe-Trading/pull/2175)
   목록에 있는 세션 사이를 전환할 때 사이드바 목록을 재사용합니다. 내장 AKShare 스킬은 이전 및 최신 엔드포인트 이름을 지원합니다. 첨부 파일명, 설정 검색 순서, MCP 시장 데이터 미리보기와 분할 파일 재조립을 회귀 테스트로 검증합니다.
@@ -184,7 +184,7 @@
 <a href="assets/features/ko/feature-quant-lab-card.svg"><img src="assets/features/ko/feature-quant-lab-card.svg" width="50%" alt="📊 퀀트 랩 · 5개 라이브러리의 알파 478개 비교 · 여러 시장에서 백테스트하고 표본 밖에서 검증 · 옵션 손익·그릭스·포트폴리오 위험 분석"/></a><a href="assets/features/ko/feature-trading-portfolio-card.svg"><img src="assets/features/ko/feature-trading-portfolio-card.svg" width="50%" alt="👥 거래와 포트폴리오 · 브로커 연결 20종의 권한 확인 · 모의 체결 추적 및 지원되는 실거래 한도 설정 · 섀도 계좌에서 내 매매 규칙 재현"/></a>
 </div>
 
-## 💡 Vibe-Trading 소개
+## 💡 Omega AI 소개
 
 금융 질문으로 리서치 보고서와 실행 가능한 백테스트, 모의 포트폴리오를 만듭니다. 지원되는 브로커에는 한도를 정해 실거래를 허용하고 언제든 중단할 수 있습니다. 자금은 브로커 계좌에 보관됩니다.
 
@@ -344,7 +344,7 @@ Docker로 웹과 API를 `http://localhost:8899`에서 함께 실행합니다. �
 
 ```bash
 git clone https://github.com/HKUDS/Vibe-Trading.git
-cd Vibe-Trading
+cd Omega AI
 cp agent/.env.example agent/.env
 # agent/.env에 제공자와 API 키를 설정하세요.
 docker compose up --build
@@ -445,7 +445,7 @@ Vibe-Trading은 **[HKUDS](https://github.com/HKUDS)** agent ecosystem의 일부�
 
 ```bibtex
 @misc{wu2026vibetradingagentnativetrading,
-  title         = {Vibe-Trading: Towards Agent-Native Trading},
+  title         = {Omega AI: Towards Agent-Native Trading},
   author        = {Haozhe Wu and Zhonghang Li and Chao Huang},
   year          = {2026},
   eprint        = {2611.24845},

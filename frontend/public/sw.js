@@ -1,5 +1,5 @@
 /* Omega AI PWA shell. API and SSE traffic is deliberately left on the network. */
-const CACHE_NAME = "omega-ai-shell-v1";
+const CACHE_NAME = "omega-ai-shell-v2";
 const SHELL = [
   "/",
   "/index.html",

@@ -416,7 +416,7 @@ in either.
 <summary><b>Click to expand</b></summary>
 
 ```
-Vibe-Trading/
+Omega AI/
 ├── agent/                          # Backend (Python)
 │   ├── cli/                        # CLI package — interactive TUI + subcommands
 │   ├── api_server.py               # FastAPI server — runs, sessions, upload, swarm, SSE

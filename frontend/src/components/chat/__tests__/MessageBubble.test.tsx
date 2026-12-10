@@ -35,7 +35,7 @@ describe("MessageBubble", () => {
   });
 
   describe("user messages", () => {
-    it("renders user content in the bounded neutral bubble without an avatar or timestamp", () => {
+    it("renders user content in the bounded brand-tinted bubble without an avatar or timestamp", () => {
       render(
         <MessageBubble msg={makeMsg({ type: "user", content: "Hello agent!" })} />,
       );
@@ -45,7 +45,8 @@ describe("MessageBubble", () => {
         "overflow-y-auto",
         "break-words",
         "rounded-[18px]",
-        "bg-muted",
+        "border-brand/20",
+        "bg-brand/[0.11]",
         "px-4",
         "py-3",
         "text-[15px]",

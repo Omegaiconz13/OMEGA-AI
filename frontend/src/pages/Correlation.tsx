@@ -1,6 +1,7 @@
 import i18n from '@/i18n';
 import { useEffect, useRef, useState } from "react";
-import { BarChart3 } from "lucide-react";
+import { AlertCircle, BarChart3, Loader2, Play } from "lucide-react";
+import { cn } from "@/lib/utils";
 import { CorrelationMatrix } from "@/components/charts/CorrelationMatrix";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { RegimeTimeline } from "@/components/charts/RegimeTimeline";
@@ -10,6 +11,9 @@ import { shannon } from "@/lib/shannon";
 import { ShannonPortfolio } from "@/components/charts/ShannonPortfolio";
 
 const WINDOWS = [30, 60, 90, 180, 365] as const;
+
+const SEGMENT_ACTIVE = "bg-brand/10 text-brand";
+const SEGMENT_IDLE = "text-muted-foreground hover:bg-muted/70 hover:text-foreground";
 
 export function Correlation() {
   const [tab, setTab] = useState("correlation");
@@ -34,8 +38,27 @@ export function Correlation() {
     };
   }, []);
   return <>
-    {available && <div className="mx-auto flex max-w-5xl gap-2 px-4 pt-6 sm:px-6" role="tablist" aria-label={i18n.t("correlation.title")}>
-      {[["correlation", i18n.t("correlation.title")], ["shannon", i18n.t("gildata.shannon")]].map(([key, label]) => <button key={key} role="tab" aria-selected={tab === key} onClick={() => setTab(key)} className={`min-h-11 rounded-lg border px-4 py-2 text-sm transition-colors ${tab === key ? "border-brand/40 bg-brand/10 text-brand" : "hover:bg-muted"}`}>{label}</button>)}
+    {available && <div className="mx-auto w-full max-w-5xl px-4 pt-6 sm:px-6">
+      <div
+        role="tablist"
+        aria-label={i18n.t("correlation.title")}
+        className="inline-flex gap-1 rounded-xl border border-border/60 bg-card p-1 shadow-sm"
+      >
+        {[["correlation", i18n.t("correlation.title")], ["shannon", i18n.t("gildata.shannon")]].map(([key, label]) => (
+          <button
+            key={key}
+            role="tab"
+            aria-selected={tab === key}
+            onClick={() => setTab(key)}
+            className={cn(
+              "min-h-10 rounded-lg px-4 py-2 text-sm font-medium transition-colors duration-150 ease-out",
+              tab === key ? SEGMENT_ACTIVE : SEGMENT_IDLE,
+            )}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
     </div>}
     <div hidden={tab !== "correlation"}><CorrelationAnalysis /></div>
     {tab === "shannon" && <div className="mx-auto max-w-5xl p-6"><ShannonPortfolio /></div>}
@@ -106,8 +129,8 @@ function CorrelationAnalysis() {
       />
 
       {/* Controls */}
-      <div className="flex flex-col gap-4 border rounded-lg p-4">
-        <div className="flex flex-col gap-1.5">
+      <section className="flex flex-col rounded-xl border border-border/60 bg-card shadow-sm">
+        <div className="flex flex-col gap-1.5 p-4 sm:p-5">
           <label htmlFor="correlation-codes" className="text-sm font-medium">{i18n.t("correlation.assetCodes")}</label>
           <input
             id="correlation-codes"
@@ -118,29 +141,29 @@ function CorrelationAnalysis() {
               setCodes(e.target.value);
             }}
             placeholder="000001.SZ,600519.SH,000858.SZ"
-            className="w-full px-3 py-2 rounded-md border bg-background text-sm"
+            className="w-full rounded-lg border border-border/60 bg-background px-3 py-2 text-sm transition-colors duration-150 focus-visible:border-brand/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/20"
           />
           <p className="text-xs text-muted-foreground">
             {i18n.t("correlation.assetCodesHint")}
           </p>
         </div>
 
-        <div className="flex flex-wrap gap-4">
-          <div className="flex flex-col gap-1.5">
-            <label className="text-sm font-medium">{i18n.t("analysis.windowObservations")}</label>
-            <div className="flex gap-1.5">
+        <div className="grid gap-4 border-t border-border/60 p-4 sm:grid-cols-2 sm:p-5">
+          <div className="flex flex-col gap-2">
+            <span className="text-sm font-medium">{i18n.t("analysis.windowObservations")}</span>
+            <div className="inline-flex flex-wrap gap-1 self-start rounded-lg border border-border/60 bg-muted/30 p-1">
               {WINDOWS.map((w) => (
                 <button
                   key={w}
+                  aria-pressed={days === w}
                   onClick={() => {
                     invalidateResult();
                     setDays(w);
                   }}
-                  className={`min-h-11 rounded border px-3 py-1.5 text-sm transition-colors md:min-h-0 ${
-                    days === w
-                      ? "border-brand/40 bg-brand/10 text-brand"
-                      : "border-muted-foreground/30 hover:border-brand/40"
-                  }`}
+                  className={cn(
+                    "min-h-9 rounded-md px-2.5 py-1 text-sm tabular-nums transition-colors duration-150 ease-out",
+                    days === w ? SEGMENT_ACTIVE : SEGMENT_IDLE,
+                  )}
                 >
                   {w}d
                 </button>
@@ -148,21 +171,21 @@ function CorrelationAnalysis() {
             </div>
           </div>
 
-          <div className="flex flex-col gap-1.5">
-            <label className="text-sm font-medium">{i18n.t("correlation.method")}</label>
-            <div className="flex gap-1.5">
+          <div className="flex flex-col gap-2">
+            <span className="text-sm font-medium">{i18n.t("correlation.method")}</span>
+            <div className="inline-flex flex-wrap gap-1 self-start rounded-lg border border-border/60 bg-muted/30 p-1">
               {(["pearson", "spearman"] as const).map((m) => (
                 <button
                   key={m}
+                  aria-pressed={method === m}
                   onClick={() => {
                     invalidateResult();
                     setMethod(m);
                   }}
-                  className={`min-h-11 rounded border px-3 py-1.5 text-sm capitalize transition-colors md:min-h-0 ${
-                    method === m
-                      ? "border-brand/40 bg-brand/10 text-brand"
-                      : "border-muted-foreground/30 hover:border-brand/40"
-                  }`}
+                  className={cn(
+                    "min-h-9 rounded-md px-2.5 py-1 text-sm transition-colors duration-150 ease-out",
+                    method === m ? SEGMENT_ACTIVE : SEGMENT_IDLE,
+                  )}
                 >
                   {i18n.t(`correlation.method_${m}`)}
                 </button>
@@ -171,45 +194,69 @@ function CorrelationAnalysis() {
           </div>
         </div>
 
-        <div className="flex flex-col gap-1.5">
-          <label className="flex items-center gap-2 text-sm font-medium cursor-pointer">
-            <input
-              type="checkbox"
-              checked={showRegime}
-              onChange={(e) => {
-                invalidateResult();
-                setShowRegime(e.target.checked);
-              }}
-              className="h-4 w-4"
-            />
-            {i18n.t("correlation.regimeTimeline")}
-          </label>
-          {showRegime && (
-            <p className="text-xs text-muted-foreground">
-              {i18n.t("correlation.regimeTimelineHint")}
-            </p>
-          )}
-        </div>
+        <div className="flex flex-col gap-4 border-t border-border/60 p-4 sm:p-5">
+          <div className="flex flex-col gap-1.5">
+            <label className="flex w-fit cursor-pointer items-center gap-2 text-sm font-medium">
+              <input
+                type="checkbox"
+                checked={showRegime}
+                onChange={(e) => {
+                  invalidateResult();
+                  setShowRegime(e.target.checked);
+                }}
+                className="h-4 w-4 accent-[var(--brand)]"
+              />
+              {i18n.t("correlation.regimeTimeline")}
+            </label>
+            {showRegime && (
+              <p className="pl-6 text-xs text-muted-foreground">
+                {i18n.t("correlation.regimeTimelineHint")}
+              </p>
+            )}
+          </div>
 
-        <button
-          onClick={compute}
-          disabled={loading || !inputValid}
-          className="min-h-11 self-start rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-opacity hover:opacity-90 disabled:opacity-50"
-        >
-          {loading ? i18n.t("correlation.loading") : i18n.t("correlation.compute")}
-        </button>
-        {!inputValid && <p role="alert" className="text-sm text-warning">{i18n.t("analysis.assetsValidation")}</p>}
-      </div>
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+            <button
+              onClick={compute}
+              disabled={loading || !inputValid}
+              className="inline-flex min-h-11 items-center justify-center gap-2 self-start rounded-lg bg-primary px-5 py-2 text-sm font-semibold text-primary-foreground transition-opacity duration-150 hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              {loading
+                ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden />
+                : <Play className="h-4 w-4" aria-hidden />}
+              {loading ? i18n.t("correlation.loading") : i18n.t("correlation.compute")}
+            </button>
+            {!inputValid && (
+              <p role="alert" className="flex items-start gap-1.5 text-sm text-warning">
+                <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
+                {i18n.t("analysis.assetsValidation")}
+              </p>
+            )}
+          </div>
+        </div>
+      </section>
 
       {/* Error */}
       {error && (
-        <div className="text-sm text-danger border border-danger/30 rounded p-3 bg-danger/5">
-          {error}
+        <div role="alert" className="flex items-start gap-2 rounded-xl border border-danger/30 bg-danger/5 p-4 text-sm text-danger">
+          <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
+          <span>{error}</span>
         </div>
       )}
 
-      {result && <div className="space-y-2 rounded-lg border bg-card p-3 text-sm" role="status">
-        <p>{fresh ? i18n.t("analysis.updated") : i18n.t("analysis.previousResult")} · {i18n.t("analysis.lastComputed", { time: new Date(computedAt).toLocaleTimeString() })}</p>
+      {result && <div className="space-y-3 rounded-xl border border-border/60 bg-card p-4 text-sm shadow-sm" role="status">
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+          <span className={cn(
+            "inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-xs font-medium",
+            fresh ? "bg-success/10 text-success" : "bg-warning/10 text-warning",
+          )}>
+            <span className="h-1.5 w-1.5 rounded-full bg-current" aria-hidden />
+            {fresh ? i18n.t("analysis.updated") : i18n.t("analysis.previousResult")}
+          </span>
+          <span className="text-xs text-muted-foreground">
+            {i18n.t("analysis.lastComputed", { time: new Date(computedAt).toLocaleTimeString() })}
+          </span>
+        </div>
         <p className="text-muted-foreground">{i18n.t("analysis.coverage", { count: result.coverage.observations, start: result.coverage.first_date ?? "–", end: result.coverage.last_date ?? "–" })}</p>
         <p className="text-xs">{i18n.t("analysis.usedAssets", { assets: labels.join(", ") || "–" })}</p>
         {result.coverage.missing.length > 0 && <p className="text-warning">{i18n.t("analysis.missingAssets", { assets: result.coverage.missing.join(", ") })}</p>}

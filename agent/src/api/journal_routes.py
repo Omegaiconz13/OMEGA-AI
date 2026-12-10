@@ -38,7 +38,27 @@ class ExecutionIn(BaseModel):
 class ExecutionsIn(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
-    items: list[ExecutionIn] = Field(min_length=1, max_length=5000)
+    items: list[ExecutionIn] = Field(min_length=1, max_length=20000)
+
+
+class AnnotationIn(BaseModel):
+    """Per-trade annotations keyed by ``RoundTrip.key``.
+
+    Every field is optional except the key so the UI can patch one aspect
+    (a rating, a stop) without resending the rest.
+    """
+
+    model_config = ConfigDict(extra="forbid")
+
+    tradeKey: str = Field(min_length=1, max_length=256)
+    tags: list[str] = Field(default_factory=list, max_length=64)
+    mistakes: list[str] = Field(default_factory=list, max_length=64)
+    playbook: str | None = Field(default=None, max_length=64)
+    notes: str | None = Field(default=None, max_length=20000)
+    rating: int | None = Field(default=None, ge=0, le=5)
+    stopLoss: float | None = Field(default=None, ge=0)
+    profitTarget: float | None = Field(default=None, ge=0)
+    reviewed: bool = False
 
 
 class EntryIn(BaseModel):
@@ -116,6 +136,23 @@ def register_journal_routes(
         if not store.delete_entry(date):
             raise HTTPException(404, "Entry not found")
         return {"deleted": date}
+
+    @app.get("/journal/annotations", dependencies=[Depends(require_auth)])
+    def list_annotations() -> list[dict[str, Any]]:
+        return store.list_annotations()
+
+    @app.post("/journal/annotations", dependencies=[Depends(require_write)])
+    def upsert_annotation(body: AnnotationIn) -> dict[str, Any]:
+        try:
+            return store.upsert_annotation(body.model_dump())
+        except (KeyError, ValueError) as exc:
+            raise HTTPException(422, str(exc)) from exc
+
+    @app.delete("/journal/annotations/{trade_key}", dependencies=[Depends(require_write)])
+    def delete_annotation(trade_key: str) -> dict[str, Any]:
+        if not store.delete_annotation(trade_key):
+            raise HTTPException(404, "Annotation not found")
+        return {"deleted": trade_key}
 
     @app.get("/journal/summary", dependencies=[Depends(require_auth)])
     def summary(

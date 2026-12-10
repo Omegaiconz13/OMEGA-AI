@@ -12,7 +12,7 @@ def build_parser() -> argparse.ArgumentParser:
     Returns:
         Argument parser with top-level flags and all command families registered.
     """
-    parser = argparse.ArgumentParser(description="Vibe-Trading CLI")
+    parser = argparse.ArgumentParser(description="Omega AI CLI")
     core.register_global_arguments(parser)
     parser.add_argument("--swarm-presets", action="store_true", help="List swarm presets")
     parser.add_argument("--swarm-inspect", metavar="PRESET", help="Inspect a swarm preset without running it")

@@ -58,7 +58,7 @@ Electron Builder's supported compression-level override at level 7 to bound
 build time without changing installed build-tool code.
 Python dependencies are installed from
 `desktop/electron/requirements-windows-lock.txt` with `--require-hashes`; the
-checked-out Vibe-Trading package is then installed with `--no-deps` so
+checked-out Omega AI package is then installed with `--no-deps` so
 packaging cannot silently resolve versions outside that lock.
 
 `prepare:electron` downloads the official Windows x64 Electron archive with

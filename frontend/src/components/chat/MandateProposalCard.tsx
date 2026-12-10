@@ -81,13 +81,13 @@ function ProfileTile({
       className={[
         "rounded-xl border p-3 transition-colors",
         active
-          ? "border-primary/60 bg-primary/5"
-          : "border-border/60 bg-muted/20 hover:border-primary/40",
+          ? "border-brand/60 bg-brand/5"
+          : "border-border/60 bg-muted/20 hover:border-brand/40",
       ].join(" ")}
     >
       <div className="flex items-start justify-between gap-2">
         <div className="flex items-center gap-1.5">
-          <span className="flex h-5 w-5 items-center justify-center rounded-full bg-primary/10 font-mono text-[11px] font-semibold text-primary">
+          <span className="flex h-5 w-5 items-center justify-center rounded-full bg-brand/10 font-mono text-[11px] font-semibold text-brand">
             {profile.ordinal}
           </span>
           <span className="text-sm font-semibold text-foreground">{profile.label}</span>
@@ -150,7 +150,7 @@ function ProfileTile({
               }
             }}
             placeholder={i18n.t("mandate.adjustPlaceholder")}
-            className="w-full rounded-lg border bg-background px-3 py-1.5 text-xs text-foreground outline-none focus:ring-2 focus:ring-primary/30"
+            className="w-full rounded-lg border bg-background px-3 py-1.5 text-xs text-foreground outline-none focus:ring-2 focus:ring-brand/30"
           />
           <div className="flex justify-end gap-2">
             <button
@@ -304,12 +304,12 @@ export const MandateProposalCard = memo(function MandateProposalCard({ proposal,
   return (
     <div className="flex gap-3">
       <AgentAvatar />
-      <div className="flex-1 min-w-0 space-y-3 rounded-2xl border border-primary/20 bg-background/95 p-4 shadow-sm">
+      <div className="flex-1 min-w-0 space-y-3 rounded-2xl border border-brand/20 bg-background/95 p-4 shadow-sm">
         <div className="flex items-start gap-2">
           {isReauth ? (
             <ShieldAlert className="h-4 w-4 shrink-0 text-amber-500" />
           ) : (
-            <ShieldCheck className="h-4 w-4 shrink-0 text-primary" />
+            <ShieldCheck className="h-4 w-4 shrink-0 text-brand" />
           )}
           <div className="min-w-0">
             <p className="text-sm font-semibold text-foreground">

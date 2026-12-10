@@ -348,7 +348,7 @@ def _get_codex_token(
         except _CodexRefreshError as exc:
             if exc.permanent:
                 _clear_codex_token(storage)
-                raise CodexAuthenticationError("The Vibe-Trading Codex OAuth session was invalidated") from exc
+                raise CodexAuthenticationError("The Omega AI Codex OAuth session was invalidated") from exc
             if not force_refresh and _token_expiry_ms(token) > now_ms:
                 return token
             raise CodexStreamError(

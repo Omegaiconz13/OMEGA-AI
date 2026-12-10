@@ -1,0 +1,71 @@
+{
+  "skills": {
+    "adding-vela-indicators": {
+      "computedHash": "c6a1c9d9fbe7048018ed28f3dcc579aae6c9e96c64008d71911de495fa913e05",
+      "skillPath": "skills/adding-vela-indicators/SKILL.md",
+      "source": "@luxalgo/vela",
+      "sourceType": "node_modules",
+      "version": "0.11.1"
+    },
+    "building-vela-charts": {
+      "computedHash": "e6b519c5a6aa1df00d4f3a12cbfbcaa570b19789c3feb85719a9a1b0de80f1b2",
+      "skillPath": "skills/building-vela-charts/SKILL.md",
+      "source": "@luxalgo/vela",
+      "sourceType": "node_modules",
+      "version": "0.11.1"
+    },
+    "extending-vela-with-plugins": {
+      "computedHash": "a9358bc8b35c7f9d500f834c127278e90c1dd5cab91c0eae9f82e38a03510bd6",
+      "skillPath": "skills/extending-vela-with-plugins/SKILL.md",
+      "source": "@luxalgo/vela",
+      "sourceType": "node_modules",
+      "version": "0.11.1"
+    },
+    "theming-vela-ui": {
+      "computedHash": "41a36ae186b6a7233b09a8bba8b7163732bee398fa00280e94e8bab6773b35ee",
+      "skillPath": "skills/theming-vela-ui/SKILL.md",
+      "source": "@luxalgo/vela-ui",
+      "sourceType": "node_modules",
+      "version": "0.4.7",
+      "via": "@luxalgo/vela"
+    },
+    "upgrading-vela": {
+      "computedHash": "c265a9646ba09d008afc517b51ecef7b450d30ea5033d107517f7b16eb08521e",
+      "skillPath": "skills/upgrading-vela/SKILL.md",
+      "source": "@luxalgo/vela",
+      "sourceType": "node_modules",
+      "version": "0.11.1"
+    },
+    "using-vela-data-providers": {
+      "computedHash": "dc7b9e5d22f413b5d3e1f340f48b55208f23fbd732a2f83ad1a31be6dafc2be9",
+      "skillPath": "skills/using-vela-data-providers/SKILL.md",
+      "source": "@luxalgo/vela",
+      "sourceType": "node_modules",
+      "version": "0.11.1"
+    },
+    "using-vela-drawing-tools": {
+      "computedHash": "5dac9e129ddc5a0e9699e96b3ec6345f6971e68c061843c0ac09405104fc7095",
+      "skillPath": "skills/using-vela-drawing-tools/SKILL.md",
+      "source": "@luxalgo/vela",
+      "sourceType": "node_modules",
+      "version": "0.11.1"
+    },
+    "using-vela-ui-components": {
+      "computedHash": "2507514ed766c5c0324ef638ad76522c44415ab5d0e38373cea3bf6fe7811207",
+      "skillPath": "skills/using-vela-ui-components/SKILL.md",
+      "source": "@luxalgo/vela-ui",
+      "sourceType": "node_modules",
+      "version": "0.4.7",
+      "via": "@luxalgo/vela"
+    },
+    "writing-vela-ui-components": {
+      "computedHash": "ba6853650c5c5835960dc73a1b078d1b7b6b633a5d4eb4b915ddc73ea85c90b9",
+      "skillPath": "skills/writing-vela-ui-components/SKILL.md",
+      "source": "@luxalgo/vela-ui",
+      "sourceType": "node_modules",
+      "version": "0.4.7",
+      "via": "@luxalgo/vela"
+    }
+  },
+  "version": 2
+}

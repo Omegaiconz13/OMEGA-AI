@@ -1,4 +1,4 @@
-# Vibe-Trading on ZimaOS
+# Omega AI on ZimaOS
 
 Import `docker-compose.yml` as a custom app, or run it with Docker Compose.
 Set `VIBE_TRADING_IMAGE` to an image and version you have reviewed,

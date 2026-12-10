@@ -1,6 +1,7 @@
 import { describe, expect, it, vi, beforeEach } from "vitest";
 import { ApiError } from "@/lib/api";
 import { VibeProvider, resetVibeWindowCache } from "../VibeProvider";
+import { BinanceCryptoProvider, normalizeCryptoTimeframe } from "../BinanceCryptoProvider";
 
 const fetchChartBars = vi.hoisted(() => vi.fn());
 
@@ -98,5 +99,39 @@ describe("VibeProvider.getBars", () => {
     const second = await provider.getBars("BTCUSDT", "1D", range);
     expect(second.length).toBe(2);
     expect(second[second.length - 1].close).toBe(100);
+  });
+});
+
+describe("provider routing for crypto", () => {
+  it("keeps crypto out of the gateway's symbol index so Binance resolves it", async () => {
+    const provider = new VibeProvider(["BTCUSDT"]);
+    const tickers = (await provider.listSymbols()).map((row) => row.ticker);
+    expect(tickers).toContain("AAPL");
+    expect(tickers).not.toContain("BTCUSDT");
+    expect(tickers).not.toContain("ETHUSDT");
+  });
+
+  it("answers the crypto catalog synchronously, venue-prefixed for Binance", async () => {
+    const provider = new BinanceCryptoProvider();
+    const rows = await provider.listSymbols();
+    const btc = rows.find((row) => row.ticker === "BTCUSDT");
+    expect(btc).toMatchObject({ type: "crypto", prefix: "BINANCE" });
+    expect(rows.every((row) => row.type === "crypto")).toBe(true);
+  });
+
+  it("serves bars and a live stream from the bundled Binance provider", () => {
+    const info = new BinanceCryptoProvider().info();
+    expect(info.displayName).toBe("Binance");
+    expect(info.capabilities?.stream).toBe(true);
+  });
+});
+
+describe("Binance timeframe codes", () => {
+  it("sends the canonical month as the provider's month code, not a minute", () => {
+    expect(normalizeCryptoTimeframe("1M")).toBe("M");
+    expect(normalizeCryptoTimeframe("M")).toBe("M");
+    expect(normalizeCryptoTimeframe("1")).toBe("1");
+    expect(normalizeCryptoTimeframe("1D")).toBe("1D");
+    expect(normalizeCryptoTimeframe("W")).toBe("W");
   });
 });

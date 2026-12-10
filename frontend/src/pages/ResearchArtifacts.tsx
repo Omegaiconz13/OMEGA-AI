@@ -231,11 +231,11 @@ export function ResearchArtifacts() {
           description={t("researchArtifacts.subtitle")}
           actions={
             <>
-              <button type="button" className="inline-flex min-h-11 items-center rounded-md border px-3 py-2 text-sm transition hover:bg-muted md:min-h-9" onClick={() => setForm(blankForm())}>
-                <FilePlus2 className="me-2 inline h-4 w-4" />{t("researchArtifacts.newResearch")}
+              <button type="button" className="inline-flex min-h-11 items-center rounded-full border border-border/60 bg-card px-3.5 py-2 text-sm shadow-sm transition-[background-color,border-color,opacity] duration-150 ease-out hover:bg-muted md:min-h-9" onClick={() => setForm(blankForm())}>
+                <FilePlus2 aria-hidden="true" className="me-2 inline h-4 w-4" />{t("researchArtifacts.newResearch")}
               </button>
-              <button type="button" className="inline-flex min-h-11 items-center rounded-md border px-3 py-2 text-sm transition hover:bg-muted disabled:opacity-50 md:min-h-9" disabled={loading} onClick={() => void loadArtifacts(query.trim())}>
-                <RefreshCw className={`me-2 inline h-4 w-4 ${loading ? "animate-spin" : ""}`} />{t("reports.refresh")}
+              <button type="button" className="inline-flex min-h-11 items-center rounded-full border border-border/60 bg-card px-3.5 py-2 text-sm shadow-sm transition-[background-color,border-color,opacity] duration-150 ease-out hover:bg-muted disabled:opacity-50 md:min-h-9" disabled={loading} onClick={() => void loadArtifacts(query.trim())}>
+                <RefreshCw aria-hidden="true" className={`me-2 inline h-4 w-4 ${loading ? "animate-spin" : ""}`} />{t("reports.refresh")}
               </button>
             </>
           }
@@ -243,47 +243,47 @@ export function ResearchArtifacts() {
 
         <form className="flex gap-2" onSubmit={(event) => { event.preventDefault(); void loadArtifacts(query.trim()); }}>
           <label className="relative flex-1">
-            <Search className="absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-            <input className="w-full rounded-md border bg-background py-2 ps-9 pe-3 text-sm" value={query} onChange={(event) => setQuery(event.target.value)} placeholder={t("researchArtifacts.searchPlaceholder")} />
+            <Search aria-hidden="true" className="absolute start-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+            <input className="w-full rounded-full border border-border/60 bg-background py-2 ps-10 pe-4 text-sm transition-[border-color,box-shadow] duration-150 ease-out focus:border-brand/60 focus:outline-none" value={query} onChange={(event) => setQuery(event.target.value)} placeholder={t("researchArtifacts.searchPlaceholder")} />
           </label>
-          <button type="submit" className="rounded-md border px-4 py-2 text-sm">{t("alphaZoo.search")}</button>
+          <button type="submit" className="rounded-full border border-border/60 bg-card px-4 py-2 text-sm shadow-sm transition-[background-color,border-color] duration-150 ease-out hover:bg-muted">{t("alphaZoo.search")}</button>
         </form>
 
-        {error && <div role="alert" className="rounded-md border border-destructive/40 bg-destructive/10 p-3 text-sm text-destructive">{error}</div>}
-        {notice && <div role="status" className="rounded-md border border-emerald-500/40 bg-emerald-500/10 p-3 text-sm">{notice}</div>}
+        {error && <div role="alert" className="rounded-lg border border-destructive/30 bg-destructive/5 p-3 text-sm leading-relaxed text-destructive">{error}</div>}
+        {notice && <div role="status" className="rounded-lg border border-emerald-500/30 bg-emerald-500/5 p-3 text-sm leading-relaxed">{notice}</div>}
 
         <div className="grid gap-6 xl:grid-cols-[minmax(0,1.3fr)_minmax(320px,0.7fr)]">
           <div className="space-y-4">
-            {loading && <div className="flex justify-center p-8"><Loader2 className="h-5 w-5 animate-spin" /></div>}
+            {loading && <div className="flex justify-center p-10"><Loader2 aria-hidden="true" className="h-5 w-5 animate-spin text-muted-foreground" /></div>}
             {!loading && artifacts.length === 0 && (
-              <section className="rounded-lg border border-dashed p-8 text-center">
-                <h2 className="font-medium">{t("researchArtifacts.emptyTitle")}</h2>
-                <p className="mt-2 text-sm text-muted-foreground">{t("researchArtifacts.emptyHint")}</p>
+              <section className="rounded-xl border border-dashed border-border/70 p-10 text-center">
+                <h2 className="font-serif text-xl leading-tight tracking-[-0.01em]">{t("researchArtifacts.emptyTitle")}</h2>
+                <p className="mx-auto mt-2 max-w-sm text-sm leading-relaxed text-muted-foreground">{t("researchArtifacts.emptyHint")}</p>
               </section>
             )}
             {artifacts.map((item) => (
-              <button key={item.artifact_id} type="button" onClick={() => void openArtifact(item.artifact_id)} className="w-full rounded-lg border p-4 text-start transition hover:bg-muted/50">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <h2 className="font-medium">{item.subject}</h2>
-                  <span className="text-xs text-muted-foreground">r{item.revision_number}</span>
+              <button key={item.artifact_id} type="button" onClick={() => void openArtifact(item.artifact_id)} className="w-full rounded-xl border border-border/60 bg-card p-4 text-start shadow-sm transition-[background-color,border-color,transform] duration-200 ease-out hover:-translate-y-px hover:border-border hover:bg-muted/30">
+                <div className="flex flex-wrap items-baseline justify-between gap-2">
+                  <h2 className="font-serif text-lg leading-tight tracking-[-0.01em]">{item.subject}</h2>
+                  <span className="font-mono text-[11px] tabular-nums text-muted-foreground">r{item.revision_number}</span>
                 </div>
-                <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground">
+                <div className="mt-2.5 flex flex-wrap gap-x-4 gap-y-1 font-mono text-[11px] tabular-nums text-muted-foreground">
                   {item.universe && <span>{item.universe}</span>}
                   <span>{t("researchArtifacts.dataAsOf")}: {item.data_as_of}</span>
                   <span>{t("researchArtifacts.verification")}: {item.verification_status}</span>
                 </div>
-                {item.evidence_missing && <div className="mt-2 flex items-center gap-1 text-xs text-amber-600"><AlertTriangle className="h-3.5 w-3.5" />{t("researchArtifacts.evidenceMissing")}</div>}
+                {item.evidence_missing && <div className="mt-2.5 flex items-center gap-1.5 text-xs text-amber-600"><AlertTriangle aria-hidden="true" className="h-3.5 w-3.5" />{t("researchArtifacts.evidenceMissing")}</div>}
               </button>
             ))}
 
             {detail && (
-              <section className="rounded-lg border p-4">
+              <section className="rounded-xl border border-border/60 bg-card p-4 shadow-sm sm:p-5">
                 <div className="flex items-start justify-between gap-3">
-                  <div>
-                    <h2 className="font-medium">{detail.artifact.subject}</h2>
-                    <p className="mt-1 text-xs text-muted-foreground">{detail.artifact.artifact_id}</p>
+                  <div className="min-w-0">
+                    <h2 className="font-serif text-xl leading-tight tracking-[-0.01em]">{detail.artifact.subject}</h2>
+                    <p className="mt-1.5 break-all font-mono text-[11px] tabular-nums text-muted-foreground">{detail.artifact.artifact_id}</p>
                   </div>
-                  <button type="button" className="text-sm text-muted-foreground" onClick={() => {
+                  <button type="button" className="shrink-0 rounded-full border border-transparent px-3 py-1.5 text-sm text-muted-foreground transition-[background-color,border-color,color] duration-150 ease-out hover:border-border/60 hover:bg-muted/40 hover:text-foreground" onClick={() => {
                     detailRequest.current += 1;
                     comparisonRequest.current += 1;
                     setComparing(false);
@@ -291,26 +291,26 @@ export function ResearchArtifacts() {
                     setDetail(null);
                   }}>{t("researchArtifacts.close")}</button>
                 </div>
-                <pre className="mt-4 max-h-96 overflow-auto whitespace-pre-wrap rounded-md bg-muted/40 p-3 font-sans text-sm">{detail.artifact.content}</pre>
+                <pre className="mt-4 max-h-96 overflow-auto whitespace-pre-wrap rounded-lg border border-border/50 bg-muted/20 p-3.5 font-sans text-sm leading-relaxed">{detail.artifact.content}</pre>
                 <details className="mt-3 text-sm">
-                  <summary className="cursor-pointer">{t("researchArtifacts.evidence")}</summary>
-                  <pre className="mt-2 overflow-auto whitespace-pre-wrap">{JSON.stringify(detail.artifact.evidence, null, 2)}</pre>
+                  <summary className="cursor-pointer rounded-lg px-1 py-1 text-muted-foreground transition-colors duration-150 ease-out hover:text-foreground">{t("researchArtifacts.evidence")}</summary>
+                  <pre className="mt-2 max-h-72 overflow-auto whitespace-pre-wrap rounded-lg border border-border/50 bg-muted/20 p-3 font-mono text-xs leading-relaxed">{JSON.stringify(detail.artifact.evidence, null, 2)}</pre>
                 </details>
-                <div className="mt-3 flex flex-wrap gap-2">
-                  <button type="button" className="rounded-md border px-3 py-1.5 text-sm" onClick={() => setForm(revisionForm(detail.artifact))}>{t("researchArtifacts.revise")}</button>
-                  <button type="button" className="rounded-md border px-3 py-1.5 text-sm" disabled={exporting !== null} onClick={() => void exportArtifact("json")}>
-                    <Download className="me-1 inline h-4 w-4" />{exporting === "json" ? t("researchArtifacts.exporting") : t("researchArtifacts.exportJson")}
+                <div className="mt-4 flex flex-wrap gap-2">
+                  <button type="button" className="rounded-full border border-border/60 bg-card px-3.5 py-1.5 text-sm shadow-sm transition-[background-color,border-color,opacity] duration-150 ease-out hover:bg-muted" onClick={() => setForm(revisionForm(detail.artifact))}>{t("researchArtifacts.revise")}</button>
+                  <button type="button" className="inline-flex items-center rounded-full border border-border/60 bg-card px-3.5 py-1.5 text-sm shadow-sm transition-[background-color,border-color,opacity] duration-150 ease-out hover:bg-muted disabled:opacity-50" disabled={exporting !== null} onClick={() => void exportArtifact("json")}>
+                    <Download aria-hidden="true" className="me-1.5 inline h-4 w-4" />{exporting === "json" ? t("researchArtifacts.exporting") : t("researchArtifacts.exportJson")}
                   </button>
-                  <button type="button" className="rounded-md border px-3 py-1.5 text-sm" disabled={exporting !== null} onClick={() => void exportArtifact("markdown")}>
-                    <Download className="me-1 inline h-4 w-4" />{exporting === "markdown" ? t("researchArtifacts.exporting") : t("researchArtifacts.exportMarkdown")}
+                  <button type="button" className="inline-flex items-center rounded-full border border-border/60 bg-card px-3.5 py-1.5 text-sm shadow-sm transition-[background-color,border-color,opacity] duration-150 ease-out hover:bg-muted disabled:opacity-50" disabled={exporting !== null} onClick={() => void exportArtifact("markdown")}>
+                    <Download aria-hidden="true" className="me-1.5 inline h-4 w-4" />{exporting === "markdown" ? t("researchArtifacts.exporting") : t("researchArtifacts.exportMarkdown")}
                   </button>
                 </div>
                 {detail.revisions.length > 1 && (
-                  <div className="mt-4 rounded-md border p-3 text-sm">
-                    <h3 className="font-medium">{t("researchArtifacts.compareTitle")}</h3>
-                    <div className="mt-2 grid gap-2 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto]">
-                      <label className="text-xs text-muted-foreground">{t("researchArtifacts.fromRevision")}
-                        <select className="mt-1 w-full rounded-md border bg-background px-2 py-2 text-sm text-foreground" value={compareFrom} onChange={(event) => {
+                  <div className="mt-4 rounded-lg border border-border/60 bg-muted/20 p-3.5 text-sm">
+                    <h3 className="font-mono text-[11px] uppercase tracking-[0.14em] text-muted-foreground">{t("researchArtifacts.compareTitle")}</h3>
+                    <div className="mt-3 grid gap-2.5 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto]">
+                      <label className="font-mono text-[11px] uppercase tracking-[0.1em] text-muted-foreground">{t("researchArtifacts.fromRevision")}
+                        <select className="mt-1.5 w-full rounded-lg border border-border/60 bg-background px-2.5 py-2 text-sm text-foreground transition-[border-color] duration-150 ease-out focus:border-brand/60 focus:outline-none" value={compareFrom} onChange={(event) => {
                           setCompareFrom(event.target.value);
                           comparisonRequest.current += 1;
                           setComparing(false);
@@ -319,8 +319,8 @@ export function ResearchArtifacts() {
                           {detail.revisions.map((revision) => <option key={revision.revision_id} value={revision.revision_id}>r{revision.revision_number} · {revision.data_as_of}</option>)}
                         </select>
                       </label>
-                      <label className="text-xs text-muted-foreground">{t("researchArtifacts.toRevision")}
-                        <select className="mt-1 w-full rounded-md border bg-background px-2 py-2 text-sm text-foreground" value={compareTo} onChange={(event) => {
+                      <label className="font-mono text-[11px] uppercase tracking-[0.1em] text-muted-foreground">{t("researchArtifacts.toRevision")}
+                        <select className="mt-1.5 w-full rounded-lg border border-border/60 bg-background px-2.5 py-2 text-sm text-foreground transition-[border-color] duration-150 ease-out focus:border-brand/60 focus:outline-none" value={compareTo} onChange={(event) => {
                           setCompareTo(event.target.value);
                           comparisonRequest.current += 1;
                           setComparing(false);
@@ -329,55 +329,55 @@ export function ResearchArtifacts() {
                           {detail.revisions.map((revision) => <option key={revision.revision_id} value={revision.revision_id}>r{revision.revision_number} · {revision.data_as_of}</option>)}
                         </select>
                       </label>
-                      <button type="button" className="self-end rounded-md border px-3 py-2 disabled:opacity-50" disabled={comparing || !compareFrom || !compareTo} onClick={() => void compareSelectedRevisions()}>
+                      <button type="button" className="self-end rounded-full border border-border/60 bg-card px-4 py-2 shadow-sm transition-[background-color,border-color,opacity] duration-150 ease-out hover:bg-muted disabled:opacity-50" disabled={comparing || !compareFrom || !compareTo} onClick={() => void compareSelectedRevisions()}>
                         {comparing ? t("researchArtifacts.comparing") : t("researchArtifacts.compareAction")}
                       </button>
                     </div>
                     <p className="mt-2 text-xs text-muted-foreground">{t("researchArtifacts.comparisonOnly")}</p>
                     {comparison && (
-                      <div className="mt-3 space-y-3 border-t pt-3">
+                      <div className="mt-3.5 space-y-4 border-t border-border/60 pt-3.5">
                         {!comparison.content.changed && !comparison.evidence.changed && Object.keys(comparison.metadata).length === 0 && (
                           <p className="text-muted-foreground">{t("researchArtifacts.noChanges")}</p>
                         )}
                         {comparison.content.changed && (
                           <section>
-                            <h4 className="text-xs font-medium">{t("researchArtifacts.content")}</h4>
-                            <pre className="mt-1 max-h-96 overflow-auto whitespace-pre-wrap rounded-md bg-muted/40 p-2 font-mono text-xs">{comparison.content.diff.join("\n")}</pre>
+                            <h4 className="font-mono text-[11px] uppercase tracking-[0.1em] text-muted-foreground">{t("researchArtifacts.content")}</h4>
+                            <pre className="mt-1.5 max-h-96 overflow-auto whitespace-pre-wrap rounded-lg border border-border/50 bg-background/60 p-2.5 font-mono text-xs leading-relaxed">{comparison.content.diff.join("\n")}</pre>
                             {comparison.content.truncated && <p className="mt-1 text-xs text-amber-600">{t("researchArtifacts.compareTruncated")}</p>}
                           </section>
                         )}
                         {comparison.evidence.changed && (
                           <section>
-                            <h4 className="text-xs font-medium">{t("researchArtifacts.evidence")}</h4>
-                            <pre className="mt-1 max-h-64 overflow-auto whitespace-pre-wrap rounded-md bg-muted/40 p-2 text-xs">{JSON.stringify(comparison.evidence, null, 2)}</pre>
+                            <h4 className="font-mono text-[11px] uppercase tracking-[0.1em] text-muted-foreground">{t("researchArtifacts.evidence")}</h4>
+                            <pre className="mt-1.5 max-h-64 overflow-auto whitespace-pre-wrap rounded-lg border border-border/50 bg-background/60 p-2.5 font-mono text-xs leading-relaxed">{JSON.stringify(comparison.evidence, null, 2)}</pre>
                           </section>
                         )}
                         {Object.keys(comparison.metadata).length > 0 && (
                           <section>
-                            <h4 className="text-xs font-medium">{t("researchArtifacts.metadataChanges")}</h4>
-                            <pre className="mt-1 max-h-64 overflow-auto whitespace-pre-wrap rounded-md bg-muted/40 p-2 text-xs">{JSON.stringify(comparison.metadata, null, 2)}</pre>
+                            <h4 className="font-mono text-[11px] uppercase tracking-[0.1em] text-muted-foreground">{t("researchArtifacts.metadataChanges")}</h4>
+                            <pre className="mt-1.5 max-h-64 overflow-auto whitespace-pre-wrap rounded-lg border border-border/50 bg-background/60 p-2.5 font-mono text-xs leading-relaxed">{JSON.stringify(comparison.metadata, null, 2)}</pre>
                           </section>
                         )}
-                        <div className="flex flex-wrap gap-2 border-t pt-3">
-                          <button type="button" className="rounded-md border px-3 py-1.5 text-sm" disabled={comparisonExporting !== null} onClick={() => void exportComparison("json")}>
-                            <Download className="me-1 inline h-4 w-4" />{comparisonExporting === "json" ? t("researchArtifacts.exporting") : t("researchArtifacts.exportComparisonJson")}
+                        <div className="flex flex-wrap gap-2 border-t border-border/60 pt-3.5">
+                          <button type="button" className="inline-flex items-center rounded-full border border-border/60 bg-card px-3.5 py-1.5 text-sm shadow-sm transition-[background-color,border-color,opacity] duration-150 ease-out hover:bg-muted disabled:opacity-50" disabled={comparisonExporting !== null} onClick={() => void exportComparison("json")}>
+                            <Download aria-hidden="true" className="me-1.5 inline h-4 w-4" />{comparisonExporting === "json" ? t("researchArtifacts.exporting") : t("researchArtifacts.exportComparisonJson")}
                           </button>
-                          <button type="button" className="rounded-md border px-3 py-1.5 text-sm" disabled={comparisonExporting !== null} onClick={() => void exportComparison("markdown")}>
-                            <Download className="me-1 inline h-4 w-4" />{comparisonExporting === "markdown" ? t("researchArtifacts.exporting") : t("researchArtifacts.exportComparisonMarkdown")}
+                          <button type="button" className="inline-flex items-center rounded-full border border-border/60 bg-card px-3.5 py-1.5 text-sm shadow-sm transition-[background-color,border-color,opacity] duration-150 ease-out hover:bg-muted disabled:opacity-50" disabled={comparisonExporting !== null} onClick={() => void exportComparison("markdown")}>
+                            <Download aria-hidden="true" className="me-1.5 inline h-4 w-4" />{comparisonExporting === "markdown" ? t("researchArtifacts.exporting") : t("researchArtifacts.exportComparisonMarkdown")}
                           </button>
                         </div>
                       </div>
                     )}
                   </div>
                 )}
-                <h3 className="mt-5 text-sm font-medium">{t("researchArtifacts.history")}</h3>
-                <div className="mt-2 space-y-2">
+                <h3 className="mt-6 font-mono text-[11px] uppercase tracking-[0.14em] text-muted-foreground">{t("researchArtifacts.history")}</h3>
+                <div className="mt-3 space-y-2">
                   {detail.revisions.map((revision) => (
-                    <details key={revision.revision_id} className="rounded-md border p-3 text-sm">
-                      <summary className="cursor-pointer">r{revision.revision_number} · {revision.data_as_of} · {revision.created_at}</summary>
-                      <pre className="mt-3 whitespace-pre-wrap font-sans text-muted-foreground">{revision.content}</pre>
-                      <p className="mt-2 text-xs text-muted-foreground">{t("researchArtifacts.verification")}: {revision.verification_status}</p>
-                      <pre className="mt-2 overflow-auto whitespace-pre-wrap text-xs">{JSON.stringify(revision.evidence, null, 2)}</pre>
+                    <details key={revision.revision_id} className="rounded-lg border border-border/60 bg-muted/10 p-3 text-sm">
+                      <summary className="cursor-pointer font-mono text-[11px] tabular-nums text-muted-foreground transition-colors duration-150 ease-out hover:text-foreground">r{revision.revision_number} · {revision.data_as_of} · {revision.created_at}</summary>
+                      <pre className="mt-3 whitespace-pre-wrap font-sans leading-relaxed text-foreground/90">{revision.content}</pre>
+                      <p className="mt-2 font-mono text-[11px] tabular-nums text-muted-foreground">{t("researchArtifacts.verification")}: {revision.verification_status}</p>
+                      <pre className="mt-2 max-h-64 overflow-auto whitespace-pre-wrap rounded-lg border border-border/50 bg-background/60 p-2.5 font-mono text-xs leading-relaxed">{JSON.stringify(revision.evidence, null, 2)}</pre>
                     </details>
                   ))}
                 </div>
@@ -385,40 +385,40 @@ export function ResearchArtifacts() {
             )}
           </div>
 
-          <form className="space-y-3 rounded-lg border p-4" onSubmit={(event) => void save(event)}>
-            <h2 className="font-medium">{t(form.artifact_id ? "researchArtifacts.formTitleRevision" : "researchArtifacts.formTitleNew")}</h2>
-            <label className="block text-sm">{t("researchArtifacts.subject")}
-              <input required className="mt-1 w-full rounded-md border bg-background px-3 py-2" disabled={Boolean(form.artifact_id)} value={form.subject} onChange={(event) => update("subject", event.target.value)} />
+          <form className="h-fit space-y-4 rounded-xl border border-border/60 bg-card p-4 shadow-sm sm:p-5" onSubmit={(event) => void save(event)}>
+            <h2 className="font-serif text-xl leading-tight tracking-[-0.01em]">{t(form.artifact_id ? "researchArtifacts.formTitleRevision" : "researchArtifacts.formTitleNew")}</h2>
+            <label className="block font-mono text-[11px] uppercase tracking-[0.1em] text-muted-foreground">{t("researchArtifacts.subject")}
+              <input required className="mt-1.5 w-full rounded-lg border border-border/60 bg-background px-3 py-2 text-sm normal-case tracking-normal text-foreground transition-[border-color] duration-150 ease-out focus:border-brand/60 focus:outline-none disabled:opacity-60" disabled={Boolean(form.artifact_id)} value={form.subject} onChange={(event) => update("subject", event.target.value)} />
             </label>
-            <label className="block text-sm">{t("researchArtifacts.universe")}
-              <input className="mt-1 w-full rounded-md border bg-background px-3 py-2" disabled={Boolean(form.artifact_id)} value={form.universe} onChange={(event) => update("universe", event.target.value)} />
+            <label className="block font-mono text-[11px] uppercase tracking-[0.1em] text-muted-foreground">{t("researchArtifacts.universe")}
+              <input className="mt-1.5 w-full rounded-lg border border-border/60 bg-background px-3 py-2 text-sm normal-case tracking-normal text-foreground transition-[border-color] duration-150 ease-out focus:border-brand/60 focus:outline-none disabled:opacity-60" disabled={Boolean(form.artifact_id)} value={form.universe} onChange={(event) => update("universe", event.target.value)} />
             </label>
-            <label className="block text-sm">{t("researchArtifacts.dataAsOf")}
-              <input required className="mt-1 w-full rounded-md border bg-background px-3 py-2" value={form.data_as_of} onChange={(event) => update("data_as_of", event.target.value)} />
+            <label className="block font-mono text-[11px] uppercase tracking-[0.1em] text-muted-foreground">{t("researchArtifacts.dataAsOf")}
+              <input required className="mt-1.5 w-full rounded-lg border border-border/60 bg-background px-3 py-2 text-sm normal-case tracking-normal text-foreground transition-[border-color] duration-150 ease-out focus:border-brand/60 focus:outline-none" value={form.data_as_of} onChange={(event) => update("data_as_of", event.target.value)} />
             </label>
-            <label className="block text-sm">{t("researchArtifacts.content")}
-              <textarea required rows={7} className="mt-1 w-full rounded-md border bg-background px-3 py-2" value={form.content} onChange={(event) => update("content", event.target.value)} />
+            <label className="block font-mono text-[11px] uppercase tracking-[0.1em] text-muted-foreground">{t("researchArtifacts.content")}
+              <textarea required rows={7} className="mt-1.5 w-full rounded-lg border border-border/60 bg-background px-3 py-2 text-sm normal-case tracking-normal text-foreground transition-[border-color] duration-150 ease-out focus:border-brand/60 focus:outline-none" value={form.content} onChange={(event) => update("content", event.target.value)} />
             </label>
             <div className="grid grid-cols-2 gap-3">
-              <label className="block text-sm">{t("researchArtifacts.verification")}
-                <input className="mt-1 w-full rounded-md border bg-background px-3 py-2" value={form.verification_status} onChange={(event) => update("verification_status", event.target.value)} />
+              <label className="block font-mono text-[11px] uppercase tracking-[0.1em] text-muted-foreground">{t("researchArtifacts.verification")}
+                <input className="mt-1.5 w-full rounded-lg border border-border/60 bg-background px-3 py-2 text-sm normal-case tracking-normal text-foreground transition-[border-color] duration-150 ease-out focus:border-brand/60 focus:outline-none" value={form.verification_status} onChange={(event) => update("verification_status", event.target.value)} />
               </label>
-              <label className="block text-sm">{t("researchArtifacts.completeness")}
-                <input className="mt-1 w-full rounded-md border bg-background px-3 py-2" value={form.completeness} onChange={(event) => update("completeness", event.target.value)} />
+              <label className="block font-mono text-[11px] uppercase tracking-[0.1em] text-muted-foreground">{t("researchArtifacts.completeness")}
+                <input className="mt-1.5 w-full rounded-lg border border-border/60 bg-background px-3 py-2 text-sm normal-case tracking-normal text-foreground transition-[border-color] duration-150 ease-out focus:border-brand/60 focus:outline-none" value={form.completeness} onChange={(event) => update("completeness", event.target.value)} />
               </label>
             </div>
-            <label className="block text-sm">{t("researchArtifacts.additionalEvidence")}
-              <textarea rows={3} className="mt-1 w-full rounded-md border bg-background px-3 py-2" value={form.newEvidence} onChange={(event) => update("newEvidence", event.target.value)} />
+            <label className="block font-mono text-[11px] uppercase tracking-[0.1em] text-muted-foreground">{t("researchArtifacts.additionalEvidence")}
+              <textarea rows={3} className="mt-1.5 w-full rounded-lg border border-border/60 bg-background px-3 py-2 font-mono text-xs normal-case tracking-normal text-foreground transition-[border-color] duration-150 ease-out focus:border-brand/60 focus:outline-none" value={form.newEvidence} onChange={(event) => update("newEvidence", event.target.value)} />
             </label>
-            <details className="text-sm">
-              <summary className="flex min-h-11 cursor-pointer items-center md:min-h-0">{t("researchArtifacts.optionalLinks")}</summary>
-              <div className="mt-2 grid grid-cols-2 gap-2">
+            <details className="border-t border-border/60 pt-3 text-sm">
+              <summary className="flex min-h-11 cursor-pointer items-center text-muted-foreground transition-colors duration-150 ease-out hover:text-foreground md:min-h-0">{t("researchArtifacts.optionalLinks")}</summary>
+              <div className="mt-2.5 grid grid-cols-2 gap-2">
                 {(["hypothesis_id", "goal_id", "session_id", "run_id"] as const).map((key) => (
-                  <input key={key} aria-label={t(`researchArtifacts.${key}`)} placeholder={t(`researchArtifacts.${key}`)} className="rounded-md border bg-background px-3 py-2" value={form[key]} onChange={(event) => update(key, event.target.value)} />
+                  <input key={key} aria-label={t(`researchArtifacts.${key}`)} placeholder={t(`researchArtifacts.${key}`)} className="rounded-lg border border-border/60 bg-background px-3 py-2 text-sm transition-[border-color] duration-150 ease-out focus:border-brand/60 focus:outline-none" value={form[key]} onChange={(event) => update(key, event.target.value)} />
                 ))}
               </div>
             </details>
-            <button type="submit" disabled={saving} className="min-h-11 w-full rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground disabled:opacity-50 md:min-h-0">
+            <button type="submit" disabled={saving} className="min-h-11 w-full rounded-full bg-signal px-4 py-2 text-sm font-medium text-signal-foreground shadow-sm transition-[background-color,opacity,transform] duration-150 ease-out hover:bg-signal-hover active:scale-[0.995] disabled:opacity-50 md:min-h-0">
               {saving ? t("researchArtifacts.saving") : t("researchArtifacts.save")}
             </button>
           </form>
